@@ -1,3 +1,4 @@
+import { handleApi } from "./backend/api.mjs";
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 //   unset / anything else -> no script-src of either kind (the default). The
 //                            enforced header still carries base-uri,
@@ -202,6 +203,12 @@ export default {
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const canonical = publicHostRedirect(request, env);
     if (canonical) return Response.redirect(canonical, 308);
+    const api = await handleApi(request, env, ctx);
+    if (api) {
+      const apiHeaders = new Headers(api.headers);
+      apiHeaders.set("X-Content-Type-Options", "nosniff");
+      return new Response(api.body, { status: api.status, statusText: api.statusText, headers: apiHeaders });
+    }
     const response = await retainedStyle(request, await env.ASSETS.fetch(request), env, ctx);
     const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);

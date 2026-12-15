@@ -21,6 +21,7 @@ binding = "CF_VERSION_METADATA"
 [vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-01cf601d-7b6-schedule-maker.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+SHIPSITE_PROJECT_ID = "prj_01cf601d-7b6"
 
 [env.preview]
 name = "schedule-maker-preview"
@@ -41,6 +42,12 @@ binding = "CF_VERSION_METADATA"
 [env.preview.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-01cf601d-7b6-schedule-maker.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
+SHIPSITE_PROJECT_ID = "prj_01cf601d-7b6"
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "schedule-maker-preview"
+database_id = "46b902d1-457c-460c-833f-0ef68a3652ba"
 
 [env.production]
 name = "schedule-maker"
@@ -61,3 +68,9 @@ binding = "CF_VERSION_METADATA"
 [env.production.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-01cf601d-7b6-schedule-maker.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+SHIPSITE_PROJECT_ID = "prj_01cf601d-7b6"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "schedule-maker-prod"
+database_id = "22a879b0-0aa1-47d3-9618-21c68ec959c8"

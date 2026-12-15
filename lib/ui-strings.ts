@@ -1,54 +1,108 @@
-// The words the site's own code writes, in every language the site serves.
-//
-// Page copy lives in content/*.json. Everything else a visitor reads comes
-// from here: a tool's labels, buttons, placeholders, progress and result
-// states, error messages and their fixes, aria-labels, the header's and the
-// footer's own words. A component never writes a sentence inline.
-//
-// How a page uses it: the page (a server component) knows its language
-// (the resolved locale's code, or siteConfig.language) and passes
-// `uiStringsFor(language)` to its "use client" tool as a prop; the tool
-// renders `t.someKey`. This module imports nothing, so a client component
-// that does import it ships only these strings, never lib/site-config.json.
-// A new language is then a data change: add its entry below and its pages
-// under /{code}/, and no component changes.
-//
-// The site's to write and extend: the starter ships it empty.
+// Schedule Maker's own words, by key. Client tools receive these as props
+// (uiStringsFor(language)); a client component never writes its own labels.
 
-/** Every string the site's code uses, in the primary language. */
-const primary = {
-  // toolStart: "Start",
-  // toolErrorTooLarge: "This file is over {limit}. Trim it or pick a smaller one.",
-} satisfies Record<string, string>;
-
-export type UiStringKey = keyof typeof primary;
-export type UiStrings = Record<UiStringKey, string>;
-
-/** Each secondary language, keyed by its locale code ("es", "pt"). Written
- * for that market, not translated word for word: its examples, units and
- * genres are the ones its visitors know. A key left out shows the primary
- * text, which QA reports on that locale's pages. */
-const translations: Record<string, Partial<UiStrings>> = {
+export type ScheduleToolStrings = {
+  toolLabel: string;
+  scheduleName: string;
+  scheduleNameHint: string;
+  blockTitle: string;
+  blockTitleHint: string;
+  day: string;
+  blockType: string;
+  typeFixed: string;
+  typeFlexible: string;
+  start: string;
+  end: string;
+  duration: string;
+  windowStart: string;
+  windowEnd: string;
+  occurrences: string;
+  repeat: string;
+  repeatEveryWeek: string;
+  repeatThisWeek: string;
+  weekStart: string;
+  paperSize: string;
+  paperA4: string;
+  paperLetter: string;
+  addBlock: string;
+  addBlockWaiting: string;
+  addBlockHint: string;
+  ready: string;
+  outputLabel: string;
+  gridLabel: string;
+  blocksEmpty: string;
+  overlapsTitle: string;
+  saveSaving: string;
+  saveSaved: string;
+  saveOffline: string;
+  exportPng: string;
+  exportIcs: string;
+  print: string;
+  statusAdded: (block: string) => string;
+  statusOverlap: (reason: string) => string;
+  statusPlacedSingle: (block: string) => string;
+  statusPlacedMany: (block: string, times: number) => string;
+  statusPlacedGap: (block: string, gap: number, placed: string) => string;
+  errBadTime: string;
+  errEndBeforeStart: string;
+  errNoFit: (message: string) => string;
+  errEmptyName: string;
+  timePlaceholder: string;
 };
 
-/** The strings of one language, the primary text filling any key it lacks. */
+const en: ScheduleToolStrings = {
+  toolLabel: "Weekly schedule builder",
+  scheduleName: "Schedule name",
+  scheduleNameHint: "Shown at the top of the printed schedule.",
+  blockTitle: "Class, shift or routine",
+  blockTitleHint: "e.g. Chemistry",
+  day: "Day",
+  blockType: "Time type",
+  typeFixed: "Fixed time",
+  typeFlexible: "Flexible — find a slot",
+  start: "Start time",
+  end: "End time",
+  duration: "Duration in minutes",
+  windowStart: "Earliest start",
+  windowEnd: "Latest end",
+  occurrences: "Times per week",
+  repeat: "Repeats",
+  repeatEveryWeek: "Every week",
+  repeatThisWeek: "This week only",
+  weekStart: "Week starts on",
+  paperSize: "Paper size",
+  paperA4: "A4",
+  paperLetter: "US Letter",
+  addBlock: "Add to schedule",
+  addBlockWaiting: "Add to schedule",
+  addBlockHint: "Name the class, shift or routine first.",
+  ready: "Ready for your first block.",
+  outputLabel: "Your weekly schedule",
+  gridLabel: "Weekly schedule grid",
+  blocksEmpty: "Your week is empty. Add the first class, shift or routine above.",
+  overlapsTitle: "Overlaps",
+  saveSaving: "Saving…",
+  saveSaved: "Saved on this device",
+  saveOffline: "Works offline after the first load",
+  exportPng: "Download PNG",
+  exportIcs: "Add to calendar (.ics)",
+  print: "Print",
+  statusAdded: (block) => `Added ${block}.`,
+  statusOverlap: (reason) => reason,
+  statusPlacedSingle: (block) => `Placed ${block}.`,
+  statusPlacedMany: (block, times) => `Placed ${block} ${times} times.`,
+  statusPlacedGap: (block, gap, placed) => `Placed ${block} after the ${gap}-minute gap — ${placed}.`,
+  errBadTime: "Enter a time like 9:00 AM.",
+  errEndBeforeStart: "End time must be after start time.",
+  errNoFit: (message) => message,
+  errEmptyName: "Give the block a name first.",
+  timePlaceholder: "09:00",
+};
+
+export type UiStrings = { scheduleTool: ScheduleToolStrings };
+
 export function uiStringsFor(language: string): UiStrings {
-  const code = (language || "").trim().toLowerCase();
-  const own = translations[code] ?? translations[code.split("-")[0]] ?? {};
-  return { ...primary, ...own } as UiStrings;
-}
-
-/** Fill "{name}" slots: formatMessage(t.toolErrorTooLarge, { limit: "50 MB" }). */
-export function formatMessage(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (slot, name: string) => (name in values ? String(values[name]) : slot));
-}
-
-/** A number as this language writes it (1,234.5 or 1.234,5). */
-export function formatNumber(value: number, language: string, options?: Intl.NumberFormatOptions): string {
-  return new Intl.NumberFormat(language || "en", options).format(value);
-}
-
-/** A price in its own currency, as this language writes it (R$ 29,90, 9,99 €). */
-export function formatPrice(amount: number, currency: string, language: string): string {
-  return new Intl.NumberFormat(language || "en", { style: "currency", currency }).format(amount);
+  // English is the site's only language today; the structure keeps later
+  // locales a one-object addition.
+  return { scheduleTool: en };
 }

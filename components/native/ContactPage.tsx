@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import contact from "@/content/contact.json";
-import { Section } from "@/components/Layout";
+import { Section, inline } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
-import { richText } from "./LegalDoc";
 
 type Item = { title?: string; body?: string };
 type ContactSection = { id: string; title: string; body?: string; items?: Item[] };
@@ -58,7 +57,7 @@ export default function ContactPage() {
         <div className="ss-page-head">
           <div className="ss-container">
             <h1>{c.h1}</h1>
-            <p className="ss-body">{c.heroText ? richText(c.heroText, "hero") : null}</p>
+            <p className="ss-body">{c.heroText ? inline(c.heroText) : null}</p>
             {cta ? (
               <p className="ss-cta-row">
                 <a className="ss-button" href={cta.href}>
@@ -113,7 +112,7 @@ export default function ContactPage() {
                 {section.items.map((item, i) => (
                   <div key={item.title ?? i} className="ss-legal-item">
                     <dt>{item.title}</dt>
-                    <dd>{item.body ? richText(item.body, `${section.id}-${i}`) : null}</dd>
+                    <dd>{item.body ? inline(item.body) : null}</dd>
                   </div>
                 ))}
               </dl>

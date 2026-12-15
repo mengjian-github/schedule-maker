@@ -36,7 +36,7 @@ export function fmtClock(minutes: number): string {
   const suffix = h < 12 ? "AM" : "PM";
   h = h % 12;
   if (h === 0) h = 12;
-  return m === 0 ? `${h} ${suffix}` : `${h}:${String(m).padStart(2, "0")} ${suffix}`;
+  return `${h}:${String(m).padStart(2, "0")} ${suffix}`;
 }
 
 export function fmtRange(start: number, end: number): string {

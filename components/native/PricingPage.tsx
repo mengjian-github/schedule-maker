@@ -3,7 +3,7 @@
 import pricing from "@/content/pricing.json";
 import { Section, Faq } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
-import { richText } from "./LegalDoc";
+import { inline } from "@/components/Layout";
 import { useEffect, useState } from "react";
 
 type Item = { title?: string; body?: string };
@@ -84,7 +84,7 @@ export default function PricingPage() {
         <div className="ss-page-head">
           <div className="ss-container">
             <h1>{pricing.h1}</h1>
-            <p className="ss-body">{richText(pricing.heroText, "hero")}</p>
+            <p className="ss-body">{inline(pricing.heroText)}</p>
             <p className="ss-cta-row">
               <a className="ss-button" href="/">
                 {pricing.ctas.find((c) => !c.primary)?.label ?? "Build my schedule free"}

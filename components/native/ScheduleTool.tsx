@@ -312,7 +312,7 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
       <Field label={strings.blockTitle} htmlFor="sm-block-title">
         <input
           id="sm-block-title"
-          data-input="block_title"
+          data-tool-input="block-title" data-input="block_title"
           type="text"
           value={form.blockTitle}
           onChange={set("blockTitle")}
@@ -324,7 +324,7 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
       <Field label={strings.day} htmlFor="sm-day">
         <div className="sm-pair">
           <span className="ss-field-select sm-grow">
-            <select id="sm-day" data-input="day" value={form.day} onChange={set("day")}>
+            <select id="sm-day" data-tool-input="day" data-input="day" value={form.day} onChange={set("day")}>
               {["Any day", ...days].map((d) => (
                 <option key={d} value={d}>{d}</option>
               ))}
@@ -332,7 +332,7 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
           </span>
           <span className="ss-field-select sm-grow">
             <label className="sr-only" htmlFor="sm-type">{strings.blockType}</label>
-            <select id="sm-type" data-input="block_type" value={form.blockType} onChange={set("blockType")}>
+            <select id="sm-type" data-tool-input="block-type" data-input="block_type" value={form.blockType} onChange={set("blockType")}>
               <option value="fixed">{strings.typeFixed}</option>
               <option value="flexible">{strings.typeFlexible}</option>
             </select>
@@ -342,35 +342,35 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
       {form.blockType === "fixed" ? (
         <Field label={`${strings.start} – ${strings.end}`} htmlFor="sm-start">
           <div className="sm-pair">
-            <input id="sm-start" data-input="start" type="text" inputMode="numeric" value={form.start}
+            <input id="sm-start" data-tool-input="start" data-input="start" type="text" inputMode="numeric" value={form.start}
               onChange={set("start")} placeholder={strings.timePlaceholder} />
-            <input aria-label={strings.end} data-input="end" type="text" inputMode="numeric" value={form.end}
+            <input aria-label={strings.end} data-tool-input="end" data-input="end" type="text" inputMode="numeric" value={form.end}
               onChange={set("end")} placeholder="10:00" />
           </div>
         </Field>
       ) : (
         <>
           <Field label={strings.duration} htmlFor="sm-duration">
-            <input id="sm-duration" data-input="duration_minutes" type="number" min={5} step={5}
+            <input id="sm-duration" data-tool-input="duration-minutes" data-input="duration_minutes" type="number" min={5} step={5}
               value={form.durationMinutes} onChange={set("durationMinutes")} placeholder="60" />
           </Field>
           <Field label={`${strings.windowStart} – ${strings.windowEnd}`} htmlFor="sm-window-start">
             <div className="sm-pair">
-              <input id="sm-window-start" data-input="window_start" type="text" inputMode="numeric"
+              <input id="sm-window-start" data-tool-input="window-start" data-input="window_start" type="text" inputMode="numeric"
                 value={form.windowStart} onChange={set("windowStart")} placeholder="08:00" />
-              <input aria-label={strings.windowEnd} data-input="window_end" type="text" inputMode="numeric"
+              <input aria-label={strings.windowEnd} data-tool-input="window-end" data-input="window_end" type="text" inputMode="numeric"
                 value={form.windowEnd} onChange={set("windowEnd")} placeholder="18:00" />
             </div>
           </Field>
           <Field label={strings.occurrences} htmlFor="sm-occurrences">
-            <input id="sm-occurrences" data-input="occurrences" type="number" min={1} max={7}
+            <input id="sm-occurrences" data-tool-input="occurrences" data-input="occurrences" type="number" min={1} max={7}
               value={form.occurrences} onChange={set("occurrences")} placeholder="1" />
           </Field>
         </>
       )}
       <Field label={strings.repeat} htmlFor="sm-repeat">
         <span className="ss-field-select sm-grow">
-          <select id="sm-repeat" data-input="repeat" value={form.repeat} onChange={set("repeat")}>
+          <select id="sm-repeat" data-tool-input="repeat" data-input="repeat" value={form.repeat} onChange={set("repeat")}>
             <option value="every-week">{strings.repeatEveryWeek}</option>
             <option value="this-week">{strings.repeatThisWeek}</option>
           </select>
@@ -390,12 +390,12 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
   const options = (
     <Fields>
       <Field label={strings.scheduleName} htmlFor="sm-title">
-        <input id="sm-title" data-input="schedule_title" type="text" value={title} onChange={(e) => setTitle(e.target.value)}
+        <input id="sm-title" data-tool-input="schedule-title" data-input="schedule-title" type="text" value={title} onChange={(e) => setTitle(e.target.value)}
           placeholder={strings.scheduleNameHint} />
       </Field>
       <Field label={strings.weekStart} htmlFor="sm-week-start">
         <span className="ss-field-select sm-grow">
-          <select id="sm-week-start" data-input="week_start" value={weekStart}
+          <select id="sm-week-start" data-tool-input="week-start" data-input="week-start" value={weekStart}
             onChange={(e) => setWeekStart(e.target.value)}>
             <option value="Monday">Monday</option>
             <option value="Sunday">Sunday</option>
@@ -404,7 +404,7 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
       </Field>
       <Field label={strings.paperSize} htmlFor="sm-paper">
         <span className="ss-field-select sm-grow">
-          <select id="sm-paper" data-input="paper_size" value={paperSize}
+          <select id="sm-paper" data-tool-input="paper-size" data-input="paper-size" value={paperSize}
             onChange={(e) => setPaperSize(e.target.value)}>
             <option value="A4">{strings.paperA4}</option>
             <option value="Letter">{strings.paperLetter}</option>
@@ -414,7 +414,15 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
     </Fields>
   );
 
-  const result = blocks.length === 0 ? null : (
+  const result = blocks.length === 0 ? (
+    status ? (
+      <div data-tool-output>
+        <p data-tool-status data-state={status.state} role="status" aria-live="polite">
+          {status.text}
+        </p>
+      </div>
+    ) : null
+  ) : (
     <div data-tool-output>
       <div
         data-week-grid
@@ -504,7 +512,7 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
   );
 
   return (
-    <div data-capability="weekly-schedule-builder" data-operation="weekly-schedule-builder">
+    <div data-capability="weekly-schedule-builder" data-operation="weekly-schedule-builder" data-state={toolState} data-error={errorCode ?? undefined}>
       <ToolFrame
         id="tool"
       label={strings.toolLabel}

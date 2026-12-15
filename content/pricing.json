@@ -8,22 +8,6 @@
       "label": "Build my schedule free",
       "href": "/",
       "primary": false
-    },
-    {
-      "label": "Sync my schedule",
-      "href": "/pricing/",
-      "primary": true,
-      "action": "checkout",
-      "product": "sync",
-      "provider": "stripe"
-    },
-    {
-      "label": "Sync my schedule yearly",
-      "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "sync-annual",
-      "provider": "stripe"
     }
   ],
   "sections": [

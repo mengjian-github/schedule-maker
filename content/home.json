@@ -23,19 +23,19 @@
       "steps": [
         {
           "title": "Add your fixed times",
-          "body": "Place a recurring class, a work shift or a routine block at its fixed time. It repeats every week on the schedule grid, with its own label."
+          "body": "Give a block a name, a day, a start and an end (or just a duration) and it lands on the grid at that exact time, repeating on the same slot every week. A lab that meets twice can carry an occurrences count."
         },
         {
           "title": "See clashes immediately",
-          "body": "When two blocks overlap, the collision is flagged in red with the reason, so you catch a class that runs into a shift before the week starts, not during it."
+          "body": "When two blocks overlap, the collision is flagged in red with the reason — which two blocks, and the exact range they fight over — so you catch a class that runs into a shift before the week starts, not during it."
         },
         {
           "title": "Let flexible items fall into free time",
-          "body": "Add what still needs hours — a study schedule, gym, errands — and the tool arranges those items around your fixed times, into the free slots that fit, using rules you set."
+          "body": "Add what still needs hours — a study schedule, gym, errands — with the window it must live inside, and the tool arranges those items into the first free 15-minute-aligned slot that fits around your fixed times."
         },
         {
           "title": "Save and reuse",
-          "body": "Your schedule saves in your browser as you work, with undo for every change. Close the page and come back to the same saved week, even without an internet connection."
+          "body": "Your schedule auto-saves to your device as you edit, with a version history you can step back through. Open the page next week and the grid is where you left it."
         }
       ]
     },
@@ -45,46 +45,46 @@
       "body": "A finished schedule is one you can hang up, share or carry with you.",
       "items": [
         {
-          "title": "Print",
-          "body": "Print your schedule on A4 or US Letter paper, laid out to read from across the room."
+          "title": "Download a PNG",
+          "body": "The grid is drawn onto an image from your real block data, ready to print, pin or drop into a message. Pick letter or A4 paper size first if you plan to print it."
         },
         {
-          "title": "PNG image",
-          "body": "Download your weekly schedule as an image to drop into a group chat or a slide."
+          "title": "Send it to your calendar",
+          "body": "Export an .ics file and every fixed block lands in Google Calendar, Apple Calendar or Outlook as a weekly event, with its title and time intact."
         },
         {
-          "title": "Calendar file",
-          "body": "Export an .ics calendar file that Google Calendar, Apple Calendar and Outlook all read — the open format defined in [IETF RFC 5545](https://datatracker.ietf.org/doc/rfc5545)."
+          "title": "Print directly",
+          "body": "The page has a print layout: the grid prints clean, without the controls, buttons or export row."
         }
       ]
     },
     {
       "id": "your-data",
       "title": "Your schedule stays yours",
-      "body": "The free tool does its editing, overlap checks and auto-arrange in your browser, with schedules stored on your device. Nothing is uploaded unless you choose Sync. Free use needs no account, and you can clear local data with one action. Read the [privacy policy](/privacy/) for exactly what that means."
+      "body": "The free tool does its editing, collision checks and auto-arrange entirely in your browser, with schedules stored on your device. Nothing is uploaded unless you choose Sync. Free use needs no account, and you can clear local data with one action. Read the [privacy policy](/privacy/) for exactly what that means."
     },
     {
       "id": "start",
-      "title": "Start with a template",
-      "body": "Sample schedule templates get you a full week in one click — edit the blocks to your own classes and shifts instead of filling an empty grid. When it looks right, print it or send it to your calendar."
+      "title": "Start with a sample",
+      "body": "Not sure where to begin? Press Try a sample beside the grid for a filled-in example week, then edit the blocks to your own classes and shifts instead of filling an empty grid. When it looks right, download it as a PNG or send it to your calendar."
     }
   ],
   "faq": [
     {
       "question": "Who is Schedule Maker for?",
-      "answer": "Students building a class timetable and shift workers laying out their own work week. It is made for one person's week, not for managers scheduling a team, and it stays in English and week-at-a-time format."
+      "answer": "Anyone who has to fit fixed commitments and flexible hours into one week: students building a class schedule, shift workers, freelancers blocking client time, parents laying out a family week, or anyone planning study and gym around a job."
     },
     {
       "question": "What does it cost?",
-      "answer": "Building, saving and exporting schedules is free and needs no account. The only paid option is Sync, an optional add-on that keeps schedules across your devices — see the [pricing page](/pricing/) for what it costs."
+      "answer": "The schedule builder on this page is free, with no sign-up: you can add blocks, check for collisions, auto-arrange flexible items, save on your device and export a PNG or an .ics file. A paid Sync plan adds saving schedules to your account so they follow you between devices."
     },
     {
       "question": "How many schedules can I keep?",
-      "answer": "As many as you like with free local storage. Without Sync, each one stays in this browser rather than on a server, so you can keep a class timetable, a work week and a personal routine without an account."
+      "answer": "On your device, as many as you like: each schedule is titled and saved separately in your browser, with its version history. The free plan keeps them locally; Sync keeps them on your account instead."
     },
     {
       "question": "Does it work on a phone?",
-      "answer": "Yes. The schedule grid adapts to a small screen, and because the tool works offline after the first load, you can check or edit your week anywhere without using data."
+      "answer": "Yes. The grid, the add-block form and the exports all work on a phone at full size, and the grid scrolls or restacks to fit a narrow screen. The PNG you download is the same clear weekly grid."
     }
   ],
   "schema": {

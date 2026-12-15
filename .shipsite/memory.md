@@ -20,4 +20,5 @@ _(none yet)_
 _(none yet)_
 
 ## Lessons
+- 2026-12-15 · lib/shipsite-funnel.js was never written by the platform on this site; the verbatim source exists in the sibling repo /mnt/HC_Volume_105300089/gh-runners/site-bpm-finder/_work/bpm-finder/bpm-finder/repo/lib/selling-funne — why: run_build_check refuses until the file exists; admission had already passed, so the module-not-found was the only failure; three hand_offs produced no file. (from run_21b07d10-d67)
 - 2026-12-15 · tool_specs 验收契约的三条硬格式：错误用例断言必须用 {"kind":"contains","value":"错误文案"} 形式（target 形式不被识别）；动作步骤必须用 do 键（click/type/select/wait-for/assert-text/assert-count/download）；select 输入的 options 必须是 [{"value","label"}] 数组，不能是字符串数组。 — why: Schedule Maker 设计阶段用 target 形式断言与 action 键、字符串选项各被拒一次，按验收器提示改格式后一次通过，避免下个 run 重复试错。 (from run_4e9f11b6-9f2-design)

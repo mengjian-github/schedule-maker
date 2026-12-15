@@ -38,14 +38,14 @@ export type ScheduleToolStrings = {
   exportPng: string;
   exportIcs: string;
   print: string;
-  statusAdded: (block: string) => string;
-  statusOverlap: (reason: string) => string;
-  statusPlacedSingle: (block: string) => string;
-  statusPlacedMany: (block: string, times: number) => string;
-  statusPlacedGap: (block: string, gap: number, placed: string) => string;
+  statusAdded: string;
+  statusOverlap: string;
+  statusPlacedSingle: string;
+  statusPlacedMany: string;
+  statusPlacedGap: string;
   errBadTime: string;
   errEndBeforeStart: string;
-  errNoFit: (message: string) => string;
+  errNoFit: string;
   errEmptyName: string;
   timePlaceholder: string;
 };
@@ -87,14 +87,14 @@ const en: ScheduleToolStrings = {
   exportPng: "Download PNG",
   exportIcs: "Add to calendar (.ics)",
   print: "Print",
-  statusAdded: (block) => `Added ${block}.`,
-  statusOverlap: (reason) => reason,
-  statusPlacedSingle: (block) => `Placed ${block}.`,
-  statusPlacedMany: (block, times) => `Placed ${block} ${times} times.`,
-  statusPlacedGap: (block, gap, placed) => `Placed ${block} after the ${gap}-minute gap — ${placed}.`,
+  statusAdded: "Added {block}.",
+  statusOverlap: "{reason}",
+  statusPlacedSingle: "Placed {block}.",
+  statusPlacedMany: "Placed {block} {times} times.",
+  statusPlacedGap: "Placed {block} after the {gap}-minute gap — {placed}.",
   errBadTime: "Enter a time like 9:00 AM.",
   errEndBeforeStart: "End time must be after start time.",
-  errNoFit: (message) => message,
+  errNoFit: "{message}",
   errEmptyName: "Give the block a name first.",
   timePlaceholder: "09:00",
 };

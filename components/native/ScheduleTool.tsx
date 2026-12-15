@@ -266,7 +266,7 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
     if (dayCollisions.length) {
       setStatus({ text: dayCollisions[0].reason, state: "error" });
     } else {
-      setStatus({ text: result.message ?? strings.statusAdded(fmtBlock(result.block!)), state: "ok" });
+      setStatus({ text: result.message ?? strings.statusAdded.replace("{block}", fmtBlock(result.block!)), state: "ok" });
     }
   }, [ready, form, blocks, weekStart, strings]);
 
@@ -504,8 +504,9 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
   );
 
   return (
-    <ToolFrame
-      id="tool"
+    <div data-capability="weekly-schedule-builder" data-operation="weekly-schedule-builder">
+      <ToolFrame
+        id="tool"
       label={strings.toolLabel}
       input={scheduleForm}
       result={result}
@@ -537,5 +538,6 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
         </span>
       </div>
     </ToolFrame>
+    </div>
   );
 }

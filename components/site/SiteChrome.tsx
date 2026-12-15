@@ -1,10 +1,19 @@
-import { Header, Footer } from "@/components/Layout";
-import { siteConfig } from "@/lib/site-config";
-import { AccountArea } from "@/components/AccountArea";
-import { SiteNavLink } from "./SiteNav";
+"use client";
 
-/** The brand mark: three time strips of the week grid, drawn in code, in the design's colours. */
-function BrandMark() {
+import { usePathname } from "next/navigation";
+import { Header, Footer } from "@/components/Layout";
+import { siteConfig, type SiteConfig } from "@/lib/site-config";
+
+type HeaderProps = {
+  config?: SiteConfig;
+  currentPath?: string;
+};
+
+function BrandLogo({ config }: { config: SiteConfig }) {
+  if (config.brandLogo) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img className="brand-logo" src={config.brandLogo} alt="" />;
+  }
   return (
     <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
       <rect x="1" y="1" width="26" height="26" rx="6" fill="var(--accent)" />
@@ -18,40 +27,58 @@ function BrandMark() {
   );
 }
 
-export function SiteHeader() {
+export function SiteHeader({ config = siteConfig, currentPath }: HeaderProps) {
+  const pathname = usePathname();
+  const path = currentPath ?? pathname;
+  const isActive = (href: string) =>
+    href === "/" ? path === "/" : path === href || path.startsWith(href.replace(/\/$/, "") + "/");
+
   return (
     <Header
       brand={
-        <a className="ss-brand" href="/" aria-label={`${siteConfig.brandName} home`}>
-          <BrandMark />
-          <span className="ss-brand-name">{siteConfig.brandName}</span>
+        <a className="ss-brand" href="/" aria-label={`${config.brandName} home`}>
+          <BrandLogo config={config} />
+          <span className="ss-brand-name">{config.brandName}</span>
         </a>
       }
-      links={siteConfig.nav.map((item) => (
-        <SiteNavLink key={item.href} href={item.href} label={item.label} />
+      links={config.nav.map((item) => (
+        <a
+          key={item.href}
+          className="ss-nav-link"
+          href={item.href}
+          aria-current={isActive(item.href) ? "page" : undefined}
+        >
+          {item.label}
+        </a>
       ))}
-      actions={<AccountArea pricingHref="/pricing/" />}
     />
   );
 }
 
-export function SiteFooter() {
+type FooterProps = {
+  config?: SiteConfig;
+};
+
+export function SiteFooter({ config = siteConfig }: FooterProps) {
   return (
     <Footer
       smallprint={
         <>
-          <p>© {new Date().getFullYear()} {siteConfig.brandName}. Free weekly schedules, built in your browser.</p>
-          {siteConfig.footerNote ? <p>{siteConfig.footerNote}</p> : null}
+          <p>
+            © {new Date().getFullYear()} {config.brandName}. Free weekly schedules, built in your
+            browser.
+          </p>
+          {config.footerNote ? <p>{config.footerNote}</p> : null}
         </>
       }
     >
-      {siteConfig.footerGroups?.map((group) => (
+      {config.footerGroups?.map((group) => (
         <div key={group.title}>
           <h2 className="ss-footer-title">{group.title}</h2>
           <ul className="ss-footer-links">
             {group.links.map((link) => (
               <li key={link.href}>
-                <SiteNavLink href={link.href} label={link.label} />
+              <a className="ss-footer-link" href={link.href}>{link.label}</a>
               </li>
             ))}
           </ul>

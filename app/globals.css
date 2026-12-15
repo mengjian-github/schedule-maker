@@ -218,3 +218,15 @@ input:disabled, select:disabled, textarea:disabled {
   .ss-header, .ss-footer, [data-no-print] { display: none !important; }
   body { background: #FFFFFF; }
 }
+
+/* Contact form */
+.ss-contact-form { display: grid; gap: var(--space-4, 16px); max-width: 560px; }
+.ss-contact-form .ss-field { display: grid; gap: 6px; }
+.ss-contact-form label { font-size: 14px; font-weight: 600; }
+.ss-contact-form input,
+.ss-contact-form textarea { border: 1px solid var(--line, #d8d2c4); border-radius: var(--radius, 8px); padding: 10px 12px; font: inherit; background: var(--surface, #fff); }
+.ss-contact-actions { margin-top: 4px; }
+.ss-contact-status { min-height: 1.4em; font-size: 14px; color: var(--ink-soft, #555); }
+
+/* Pricing */
+.ss-plan-soon { font-weight: 600; border: 1px dashed var(--line, #d8d2c4); border-radius: var(--radius, 8px); padding: 12px; text-align: center; }

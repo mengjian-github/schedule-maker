@@ -4,6 +4,7 @@ import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { uiStringsFor } from "@/lib/ui-strings";
 import { siteConfig } from "@/lib/site-config";
 import ScheduleTool from "./ScheduleTool";
+import { richText } from "./LegalDoc";
 import type { ReactNode } from "react";
 
 type Step = { title?: string; body?: string };
@@ -43,7 +44,7 @@ export default function HomePage() {
             level={2}
             className={index === 0 ? "ss-home-lede" : undefined}
           >
-            {index === 0 && home.heroText ? <p className="ss-body">{home.heroText}</p> : null}
+            {index === 0 && home.heroText ? <p className="ss-body">{richText(home.heroText, "hero")}</p> : null}
             {sectionChildren(section)}
             {section.id === "start" ? (
               <p className="ss-body">

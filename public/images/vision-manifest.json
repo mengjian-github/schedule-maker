@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-15T19:15:14.644Z",
+  "assets": {
+    "/images/planning-week-in-library.png": {
+      "path": "/images/planning-week-in-library.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "Overhead view of a student's hands filling in a printed weekly planner grid on a clipboard with a pencil. The paper shows blank time-slot rows and printed header fields.",
+      "subjectTags": [
+        "student",
+        "planner",
+        "paper",
+        "hands",
+        "writing",
+        "weekly schedule"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 85,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-15T19:15:14.644Z",
+      "sourceEtag": "3195ed703f7607d73f06f6070f6f5dfd"
+    }
+  },
+  "vision": {
+    "lastVlmSuccessAt": "2026-12-15T19:15:14.644Z"
+  }
+}

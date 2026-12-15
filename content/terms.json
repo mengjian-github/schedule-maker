@@ -1,0 +1,149 @@
+{
+  "title": "Terms of Service – Schedule Maker",
+  "description": "The terms for using Schedule Maker's free local weekly builder and optional paid Sync, including exports, renewals, cancellation and acceptable use.",
+  "h1": "Schedule Maker terms of service",
+  "heroText": "These terms govern your use of Schedule Maker and any paid Sync plan. By using the site, you agree to them. If you do not agree, do not use the service. Last updated: 15 December 2026.",
+  "ctas": [
+    {
+      "label": "Open the weekly schedule builder",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "the-service",
+      "title": "The service",
+      "body": "Schedule Maker is an independent site run by its owner. It is made for one person's week, not for managers scheduling a team, and it stays in English and week-at-a-time format.",
+      "items": [
+        {
+          "title": "Free builder",
+          "body": "The free tool edits recurring class, shift and routine entries, flags overlaps, places flexible items by local rules, and exports print, PNG and ICS files."
+        },
+        {
+          "title": "Independent status",
+          "body": "It is not affiliated with a school, employer or calendar service, and an exported file's compatibility does not imply endorsement."
+        }
+      ]
+    },
+    {
+      "id": "your-local-schedule",
+      "title": "Your local schedule",
+      "body": "You are responsible for the entries you make and for checking the resulting plan before relying on it.",
+      "items": [
+        {
+          "title": "Overlap results",
+          "body": "Conflict warnings can only assess information you entered. Missing events, incorrect times or changed commitments still require your own review."
+        },
+        {
+          "title": "Keeping copies",
+          "body": "Keep any exported copies you need. Clearing browser data or losing a device can remove the local original without creating a copy for the owner."
+        },
+        {
+          "title": "Separate browsers",
+          "body": "Changes made in different local browsers do not update each other. Opted-in Sync is the only service intended to keep chosen devices aligned."
+        }
+      ]
+    },
+    {
+      "id": "paid-sync",
+      "title": "Paid Sync",
+      "body": "Sync is optional and starts only after you opt in with an active paid plan. The [pricing page](/pricing/) shows the available billing periods, prices and limits before purchase.",
+      "items": [
+        {
+          "title": "Renewal",
+          "body": "A subscription renews at the chosen interval until cancelled. The amount and billing period shown at checkout are the ones you authorise."
+        },
+        {
+          "title": "Cancellation",
+          "body": "Cancelling stops future renewals and leaves Sync available through the current paid period, unless applicable law or a confirmed refund requires otherwise."
+        },
+        {
+          "title": "Refunds",
+          "body": "The [refund policy](/refund/) explains how to request a review of a charge. A cancellation by itself does not confirm that an earlier payment will be returned."
+        }
+      ]
+    },
+    {
+      "id": "acceptable-use",
+      "title": "Acceptable use",
+      "body": "Use the service lawfully and do not interfere with other visitors or the site's operation.",
+      "items": [
+        {
+          "title": "Prohibited conduct",
+          "body": "Do not probe or disrupt the service, bypass security, introduce malicious code, misuse another person's payment details or misrepresent yourself as the site's owner."
+        },
+        {
+          "title": "Exported content",
+          "body": "You are responsible for where you share exported schedules and for having permission to disclose any personal information they contain."
+        },
+        {
+          "title": "Protecting the service",
+          "body": "Access to server-dependent features may be restricted when necessary to protect the service, other users or the owner, subject to applicable law."
+        }
+      ]
+    },
+    {
+      "id": "service-boundaries",
+      "title": "Service boundaries",
+      "body": "The free tool is a planning aid, not an official timetable or a guarantee that a commitment will be kept.",
+      "items": [
+        {
+          "title": "Availability",
+          "body": "Browser updates, storage settings, device failures or clearing site data can affect local saving and offline use. The site does not promise uninterrupted availability."
+        },
+        {
+          "title": "No professional advice",
+          "body": "Schedule Maker does not provide legal, employment, education or financial advice, and it does not decide your obligations for you."
+        },
+        {
+          "title": "Legal rights",
+          "body": "Nothing in these terms excludes a consumer right or liability that applicable law does not allow the parties to exclude."
+        }
+      ]
+    },
+    {
+      "id": "changes-and-questions",
+      "title": "Changes and questions",
+      "body": "Terms may change when the service or its legal obligations change. The version on this page carries its own update date.",
+      "items": [
+        {
+          "title": "Continued use",
+          "body": "If a change requires your agreement, the site will ask for it where required. Otherwise, the updated terms apply to later use."
+        },
+        {
+          "title": "Questions",
+          "body": "Use the [contact page](/contact/) for a question about these terms or a problem with the service."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://site.example/#organization",
+        "name": "Schedule Maker",
+        "url": "https://site.example/"
+      },
+      {
+        "@type": "Article",
+        "@id": "https://site.example/terms/#article",
+        "headline": "Schedule Maker terms of service",
+        "inLanguage": "en",
+        "dateModified": "2026-12-15",
+        "author": {
+          "@id": "https://site.example/#organization"
+        },
+        "publisher": {
+          "@id": "https://site.example/#organization"
+        },
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://site.example/terms/"
+        }
+      }
+    ]
+  }
+}

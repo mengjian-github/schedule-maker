@@ -1,0 +1,96 @@
+{
+  "title": "Contact Schedule Maker",
+  "description": "Contact Schedule Maker about a schedule problem, Sync, billing, privacy or deletion. See what to include so the owner can investigate and reply.",
+  "h1": "Contact Schedule Maker",
+  "heroText": "Use the message form on this page to report a problem with the weekly schedule builder, suggest an improvement, ask about Sync or billing, or request privacy help. The details below help the owner act on your message. Never include passwords or full payment card numbers.",
+  "ctas": [
+    {
+      "label": "Open the schedule builder",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "report-a-problem",
+      "title": "Report a problem",
+      "body": "A useful bug report separates what you entered, what you expected and what happened. Include only the schedule details needed to reproduce it.",
+      "items": [
+        {
+          "title": "Planning conflicts",
+          "body": "For a wrong class schedule or work shift result, list the relevant time blocks, the overlap you expected and the message conflict detection showed. Note whether the entries repeat every week."
+        },
+        {
+          "title": "Export result",
+          "body": "For a printable schedule, PNG export or ICS file, name the format and describe what is missing or misplaced. For printing, include A4 or Letter, your browser and your device."
+        },
+        {
+          "title": "Saving or offline use",
+          "body": "Say whether the problem happened after reloading, reopening the browser or going offline. Include your browser and device, and whether site data was cleared."
+        }
+      ]
+    },
+    {
+      "id": "plans-and-data-requests",
+      "title": "Plans and data requests",
+      "body": "Choose the details that match your request. You do not need to send a whole week of personal appointments.",
+      "items": [
+        {
+          "title": "Sync or billing",
+          "body": "Include the plan, purchase date, amount and reply address used at checkout. Explain whether your question concerns access, renewal, cancellation or a charge."
+        },
+        {
+          "title": "Refund request",
+          "body": "Follow the [refund policy](/refund/) and include its requested payment details. Do not send card numbers, security codes or account passwords."
+        },
+        {
+          "title": "Privacy or deletion",
+          "body": "Identify whether you mean a contact message or opted-in Sync data, then read the [privacy policy](/privacy/) for what each service holds. Say whether you want access, correction or deletion."
+        }
+      ]
+    },
+    {
+      "id": "replies-and-scope",
+      "title": "Replies and scope",
+      "body": "Enter a reply address if you want an answer. The owner reads messages as time allows, so no fixed response time is promised.",
+      "items": [
+        {
+          "title": "Local schedules",
+          "body": "The owner cannot open or restore a schedule that stayed in your browser and was deleted with site data."
+        },
+        {
+          "title": "Official times",
+          "body": "Schedule Maker cannot change a school's or employer's official timetable, decide which commitment should win, or provide team scheduling for managers."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://site.example/#organization",
+        "name": "Schedule Maker",
+        "url": "https://site.example/"
+      },
+      {
+        "@type": "Article",
+        "@id": "https://site.example/contact/#article",
+        "headline": "Contact Schedule Maker",
+        "inLanguage": "en",
+        "dateModified": "2026-12-15",
+        "author": {
+          "@id": "https://site.example/#organization"
+        },
+        "publisher": {
+          "@id": "https://site.example/#organization"
+        },
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://site.example/contact/"
+        }
+      }
+    ]
+  }
+}

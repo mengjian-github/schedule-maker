@@ -1,0 +1,181 @@
+{
+  "title": "Pricing – Free & Sync Plans | Schedule Maker",
+  "description": "Schedule Maker is free to use with no account. Sync, the optional paid plan, keeps your schedules on up to 10 devices with 30 days of backup history: $4 a month or $36 a year.",
+  "h1": "Schedule Maker pricing",
+  "heroText": "One question decides it: do you want your schedules on more than one device? If not, everything else stays free.",
+  "ctas": [
+    {
+      "label": "Build my schedule free",
+      "href": "/",
+      "primary": false
+    },
+    {
+      "label": "Sync my schedule",
+      "href": "/pricing/",
+      "primary": true,
+      "action": "checkout",
+      "product": "sync",
+      "provider": "stripe"
+    },
+    {
+      "label": "Sync my schedule yearly",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "sync-annual",
+      "provider": "stripe"
+    }
+  ],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "Free or Sync",
+      "body": "",
+      "items": [
+        {
+          "title": "Free — $0",
+          "body": "For students and workers using one device. Full offline editor, any number of local schedules, no watermark, templates, undo, and print, PNG and ICS export."
+        },
+        {
+          "title": "Sync — $4 a month",
+          "body": "Recommended. Your week follows you to every device, with automatic cloud backup, up to 10 synced devices and 30 days of backup history. Everything in Free stays offline-capable."
+        },
+        {
+          "title": "Sync — $3 a month",
+          "body": "Billed $36 yearly · save 25%. The same Sync features and limits as the monthly plan."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "What changes with Sync",
+      "body": "The editor and its exports stay the same; only account, storage and multi-device access change.",
+      "table": {
+        "caption": "The practical differences between Free and either Sync billing period",
+        "columns": [
+          "Feature or limit",
+          "Free",
+          "Sync"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Account",
+              "Not needed",
+              "Required for Sync"
+            ]
+          },
+          {
+            "cells": [
+              "Cloud backup",
+              "Not included",
+              "Automatic"
+            ]
+          },
+          {
+            "cells": [
+              "Synced devices",
+              "Not included",
+              "Included"
+            ]
+          },
+          {
+            "cells": [
+              "Backup history",
+              "Not included",
+              "Included"
+            ]
+          }
+        ],
+        "lastCheckedAt": "2026-12-15"
+      }
+    },
+    {
+      "id": "faq",
+      "title": "Billing and cancellation",
+      "body": "",
+      "items": [
+        {
+          "title": "How does renewal work?",
+          "body": "Sync renews at the billing interval you choose until you cancel. The hosted checkout shows any tax before you pay."
+        },
+        {
+          "title": "Which payment methods can I use?",
+          "body": "The hosted Stripe checkout accepts cards, Apple Pay, Google Pay and Link."
+        },
+        {
+          "title": "How do I cancel?",
+          "body": "Cancel anytime from your account through the Stripe customer portal."
+        },
+        {
+          "title": "How do refunds work?",
+          "body": "Refund eligibility and timing are in the [refund policy](/refund/). To request a review, use the [contact page](/contact/) and include your account email and charge date."
+        }
+      ]
+    },
+    {
+      "id": "trust",
+      "title": "Secure checkout",
+      "body": "Cancel anytime · [Refund terms](/refund/)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://site.example/pricing/#webpage",
+        "url": "https://site.example/pricing/",
+        "name": "Pricing – Schedule Maker Free & Sync Plans",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "Schedule Maker",
+          "url": "https://site.example/"
+        },
+        "about": {
+          "@type": "SoftwareApplication",
+          "name": "Schedule Maker",
+          "applicationCategory": "ProductivityApplication"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://site.example/pricing/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does renewal work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sync renews at the billing interval you choose until you cancel. The hosted checkout shows any tax before you pay."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which payment methods can I use?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The hosted Stripe checkout accepts cards, Apple Pay, Google Pay and Link."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I cancel?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Cancel anytime from your account through the Stripe customer portal."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do refunds work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Refund eligibility and timing are in the refund policy. To request a review, use the contact page and include your account email and charge date."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

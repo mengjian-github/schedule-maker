@@ -1,0 +1,111 @@
+{
+  "title": "Refund Policy – Schedule Maker",
+  "description": "How to cancel Schedule Maker Sync, request a review of a duplicate or incorrect charge, and what happens when a refund is approved.",
+  "h1": "Schedule Maker refund policy",
+  "heroText": "This policy applies to paid Sync charges. The free schedule builder does not require a payment, an account or a card. Cancelling and requesting a refund are different actions, as explained below. Last updated: 15 December 2026.",
+  "ctas": [
+    {
+      "label": "Request a refund review",
+      "href": "/contact/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "cancel-renewal",
+      "title": "Cancel a renewal",
+      "body": "Cancel Sync before its renewal date to stop the next charge. The [pricing page](/pricing/) identifies the monthly and yearly billing options.",
+      "items": [
+        {
+          "title": "Access after cancellation",
+          "body": "Cancellation leaves Sync available until the end of the current paid period unless applicable law or a confirmed refund requires otherwise."
+        },
+        {
+          "title": "Existing charges",
+          "body": "Stopping a renewal does not by itself approve a refund for a payment already taken. Use the review process below for that request."
+        }
+      ]
+    },
+    {
+      "id": "request-a-review",
+      "title": "Request a review",
+      "body": "You can ask the owner to review a charge when something went wrong. Describe the facts rather than sending sensitive payment credentials.",
+      "items": [
+        {
+          "title": "Duplicate or incorrect charge",
+          "body": "Report a duplicate payment, an amount different from the checkout total, or a charge you believe belongs to another purchase."
+        },
+        {
+          "title": "Charge after cancellation",
+          "body": "If a renewal arrived after a completed cancellation, include when you cancelled and when the later charge appeared."
+        },
+        {
+          "title": "Paid service not delivered",
+          "body": "If an active payment did not provide the paid Sync service, describe what you could not access and when the problem began."
+        }
+      ]
+    },
+    {
+      "id": "what-to-include",
+      "title": "What to include",
+      "body": "Use the contact page's message form to request a review. One message with complete details is easier to assess than several partial reports.",
+      "steps": [
+        {
+          "title": "Gather the receipt",
+          "body": "Include the purchase date, amount, billing period and reply address used at checkout. Never include a full card number, security code or password."
+        },
+        {
+          "title": "Explain the outcome",
+          "body": "State which review reason applies and what resolution you are asking for. Add the cancellation date or Sync access details when relevant."
+        },
+        {
+          "title": "Receive the decision",
+          "body": "The owner reviews the request against the purchase record and these terms. Submitting a request does not itself confirm approval."
+        }
+      ]
+    },
+    {
+      "id": "after-a-decision",
+      "title": "After a decision",
+      "body": "If a refund is approved, it is returned through the original payment method. The payment provider controls when the returned amount appears in your account.",
+      "items": [
+        {
+          "title": "Consumer rights",
+          "body": "This policy does not remove a refund, cancellation or other consumer right that applicable law guarantees."
+        },
+        {
+          "title": "Related terms",
+          "body": "The [terms of service](/terms/) cover renewals, service access and the responsibilities that apply while using Schedule Maker."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://site.example/#organization",
+        "name": "Schedule Maker",
+        "url": "https://site.example/"
+      },
+      {
+        "@type": "Article",
+        "@id": "https://site.example/refund/#article",
+        "headline": "Schedule Maker refund policy",
+        "inLanguage": "en",
+        "dateModified": "2026-12-15",
+        "author": {
+          "@id": "https://site.example/#organization"
+        },
+        "publisher": {
+          "@id": "https://site.example/#organization"
+        },
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://site.example/refund/"
+        }
+      }
+    ]
+  }
+}

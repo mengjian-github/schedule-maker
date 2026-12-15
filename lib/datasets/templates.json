@@ -1,0 +1,14 @@
+{
+ "collection": "templates",
+ "observedAt": "2026-12-15T19:15:24.705Z",
+ "recordCount": 1,
+ "records": [
+  {
+   "name": "Generate schedules",
+   "fields": {
+    "free": "1 month"
+   },
+   "sourceUrl": "https://schedulemakerapp.com/"
+  }
+ ]
+}

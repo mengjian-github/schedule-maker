@@ -1,0 +1,16 @@
+{
+  "name": "Schedule Maker",
+  "short_name": "Schedule Maker",
+  "description": "Build a weekly schedule online, free: add classes and shifts, flag overlaps, auto-place flexible items, print or export PNG and ICS. No signup, works offline.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#f4c542",
+  "theme_color": "#f4c542",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

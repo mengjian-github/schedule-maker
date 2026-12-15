@@ -1,0 +1,11 @@
+{
+  "available": [
+    "/images/planning-week-in-library.png",
+    "/images/vision-manifest.json",
+    "/images/entities/account.svg",
+    "/images/entities/cloud-backup.svg",
+    "/images/entities/synced-devices.svg",
+    "/images/entities/backup-history.svg"
+  ],
+  "missing": []
+}

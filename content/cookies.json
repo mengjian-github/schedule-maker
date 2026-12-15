@@ -1,0 +1,92 @@
+{
+  "title": "Cookie Policy – Schedule Maker",
+  "description": "How Schedule Maker distinguishes local schedule storage from essential cookies for Sync sessions and checkout, without analytics or advertising cookies.",
+  "h1": "Schedule Maker cookie policy",
+  "heroText": "Schedule Maker uses browser storage to keep a free schedule on your device. Cookies and similar technologies are limited to essential site functions; the free builder does not use them to track your schedule entries. Last updated: 15 December 2026.",
+  "ctas": [
+    {
+      "label": "Open the local schedule builder",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "essential-storage",
+      "title": "Essential storage",
+      "body": "Different kinds of storage do different jobs. Saving a week locally is not the same as sending it to Schedule Maker.",
+      "items": [
+        {
+          "title": "Local schedules",
+          "body": "Browser storage holds your time blocks and settings so they can reappear after a reload. The free tool does not need an account for this."
+        },
+        {
+          "title": "Sign-in and Sync",
+          "body": "If you opt into Sync, essential cookies or similar storage may keep your session secure and connect the paid service to your plan."
+        },
+        {
+          "title": "Checkout",
+          "body": "The checkout provider may use essential cookies for payment security, fraud prevention and the purchase flow when you choose a paid plan."
+        }
+      ]
+    },
+    {
+      "id": "no-tracking-cookies",
+      "title": "No tracking cookies",
+      "body": "Schedule Maker does not use analytics or advertising cookies. It does not build an advertising profile from your class, shift or routine entries.",
+      "items": [
+        {
+          "title": "No optional cookie wall",
+          "body": "You can use the free local builder without accepting optional cookies because there are no optional analytics or advertising cookies to accept."
+        }
+      ]
+    },
+    {
+      "id": "managing-storage",
+      "title": "Managing storage",
+      "body": "Your browser can block or delete cookies and site data. The effect depends on the category you remove.",
+      "items": [
+        {
+          "title": "Essential functions",
+          "body": "Blocking necessary session storage can prevent sign-in, Sync or checkout from working, but it does not turn the free builder into an upload service."
+        },
+        {
+          "title": "Local deletion",
+          "body": "Clearing all site data, rather than cookies alone, can also erase local schedules. Export anything you want to keep before doing so."
+        },
+        {
+          "title": "More detail",
+          "body": "Read the [privacy policy](/privacy/) for data handling, or use the [contact form](/contact/) for a storage or deletion question."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://site.example/#organization",
+        "name": "Schedule Maker",
+        "url": "https://site.example/"
+      },
+      {
+        "@type": "Article",
+        "@id": "https://site.example/cookies/#article",
+        "headline": "Schedule Maker cookie policy",
+        "inLanguage": "en",
+        "dateModified": "2026-12-15",
+        "author": {
+          "@id": "https://site.example/#organization"
+        },
+        "publisher": {
+          "@id": "https://site.example/#organization"
+        },
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://site.example/cookies/"
+        }
+      }
+    ]
+  }
+}

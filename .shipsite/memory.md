@@ -8,7 +8,8 @@ One line per entry: `- date · what — why: reason (from where)`.
 An owner decision that relays your words reads `- date · intent — owner's words: "…" — examples, not rules: … — why: …`: your words kept verbatim, the intent in one sentence, and what you named only as an example.
 
 ## Owner decisions
-_(none yet)_
+- 2026-12-16 · 只生成预览等待人工验收，不发布也不调整自动化。 — owner's words: "只生成预览，等待人工验收，不发布，不调整自动化。" — why: 操作员要求本轮先出预览由人验收，发布和自动化都不动。 (from owner)
+- 2026-12-16 · 保留所有现有导出方式，修复时不可删减。 — owner's words: "保留所有导出方式。" — why: 导出是站点核心功能，操作员明确要求全部保留。 (from owner)
 
 ## Never do
 _(none yet)_

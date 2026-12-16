@@ -23,10 +23,11 @@ export default function AnalyticsTags() {
     const tags = siteConfig.analyticsTags;
     if (!tags) return;
 
-    const addScript = (src: string, attrs: [string, string][]) => {
+    const addScript = (src: string, attrs: [string, string][], priority: "high" | "auto" = "auto") => {
       const script = document.createElement("script");
       script.src = src;
       script.async = true;
+      script.fetchPriority = priority;
       for (const [name, value] of attrs) script.setAttribute(name, value);
       document.head.appendChild(script);
     };
@@ -37,7 +38,7 @@ export default function AnalyticsTags() {
       window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
       addScript(
         `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(tags.gtm)}`,
-        []
+        [], "high"
       );
     }
 

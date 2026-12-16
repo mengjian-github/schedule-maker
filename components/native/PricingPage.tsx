@@ -87,7 +87,7 @@ function SyncCard({
         {label} — not open for purchase yet
       </p>
       <p className="ss-plan-terms">{product === "sync-annual" ? "$36/year" : "$4/month"} — cancel anytime · <a href="/refund/">refund terms</a></p>
-      <TrustLine />
+      <p className="ss-plan-trust ss-small">Sync is an upgrade, not a paywall — every schedule you build now stays free and saved on your own device.</p>
     </article>
   );
 }

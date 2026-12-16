@@ -3,14 +3,6 @@
 import { useEffect } from "react";
 import { siteConfig } from "../../lib/site-config";
 
-type AnalyticsTags = {
-  ga4?: string;
-  gtm?: string;
-  clarity?: string;
-  cloudflare?: string;
-  plausible?: { src?: string; domain?: string };
-};
-
 declare global {
   interface Window {
     dataLayer?: unknown[];
@@ -28,8 +20,7 @@ declare global {
 export default function AnalyticsTags() {
   useEffect(() => {
     if (process.env.NEXT_PUBLIC_BUILD_ENV !== "production") return;
-    const tags = (siteConfig as unknown as { analyticsTags?: AnalyticsTags })
-      .analyticsTags;
+    const tags = siteConfig.analyticsTags;
     if (!tags) return;
 
     const addScript = (src: string, attrs: [string, string][]) => {
@@ -39,6 +30,16 @@ export default function AnalyticsTags() {
       for (const [name, value] of attrs) script.setAttribute(name, value);
       document.head.appendChild(script);
     };
+
+    // Google Tag Manager
+    if (tags.gtm) {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+      addScript(
+        `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(tags.gtm)}`,
+        []
+      );
+    }
 
     // Google Analytics 4
     if (tags.ga4) {
@@ -50,16 +51,6 @@ export default function AnalyticsTags() {
       window.gtag("config", tags.ga4);
       addScript(
         `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(tags.ga4)}`,
-        []
-      );
-    }
-
-    // Google Tag Manager
-    if (tags.gtm) {
-      window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
-      addScript(
-        `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(tags.gtm)}`,
         []
       );
     }
@@ -85,10 +76,10 @@ export default function AnalyticsTags() {
     }
 
     // Plausible (the src comes from the config, never written here)
-    if (tags.plausible?.src) {
+    if (tags.plausible?.src && tags.plausible.domain) {
       addScript(tags.plausible.src, [
         ["defer", "defer"],
-        ["data-domain", tags.plausible.domain ?? ""],
+        ["data-domain", tags.plausible.domain],
       ]);
     }
   }, []);

@@ -13,10 +13,14 @@ import { mayReport, pageView, track, trackSeen } from "../lib/shipsite-events";
 import { installShipsiteFunnel } from "../lib/shipsite-funnel";
 import { TOOL_FRAME, toolState, toolStep, type ToolRun } from "../lib/shipsite-steps";
 
+import { installFileChecks } from "../lib/shipsite-file-check";
+import { serverFileTools } from "../lib/shipsite-measure-mode";
+
 function watch(): void {
   const w = window as any;
   if (w.__shipsiteKit) return;
   w.__shipsiteKit = true;
+  installFileChecks(serverFileTools);
   const retried = new Set<string>();
   function checkStyle(node: EventTarget | null, failed = false) {
     if (!(node instanceof HTMLLinkElement) || !node.relList.contains("stylesheet") || node.disabled ||

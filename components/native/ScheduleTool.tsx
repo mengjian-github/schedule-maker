@@ -158,6 +158,12 @@ export interface ScheduleToolProps {
 
 type Status = { text: string; state: "ok" | "error" } | null;
 
+function weekHours(start: number, end: number) {
+  const from = fmtClock(start);
+  const until = fmtClock(end);
+  return (from.slice(-2) === until.slice(-2) ? from.slice(0, -3) : from) + "–" + until;
+}
+
 export default function ScheduleTool({ strings }: ScheduleToolProps) {
   const [title, setTitle] = useState("");
   const [weekStart, setWeekStart] = useState("Monday");
@@ -182,12 +188,22 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
   const [loaded, setLoaded] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [example, setExample] = useState<{ saved: SavedSchedule; draft: typeof form } | null>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
+  const reveal = useCallback(() => requestAnimationFrame(() => {
+    const node = resultRef.current;
+    if (node && node.getBoundingClientRect().top > window.innerHeight * .55) node.scrollIntoView({ block: "start" });
+  }), []);
 
   // Load the autosaved schedule once.
   useEffect(() => {
     let alive = true;
     loadSaved().then((saved) => {
-      if (!alive || !saved) return;
+      if (!alive) return;
+      if (!saved) {
+        setLoaded(true);
+        return;
+      }
       setTitle(saved.title || "");
       setWeekStart(saved.weekStart || "Monday");
       setPaperSize(saved.paperSize || "A4");
@@ -196,7 +212,6 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
       setToolState((saved.blocks?.length ?? 0) > 0 ? "success" : "idle");
       setLoaded(true);
     });
-    setLoaded(true);
     return () => {
       alive = false;
     };
@@ -204,18 +219,18 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
 
   // Autosave (debounced).
   useEffect(() => {
-    if (!loaded) return;
+    if (!loaded || example) return;
     setSaveState("saving");
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
       saveSchedule({ title, weekStart, paperSize, blocks })
         .then(() => setSaveState("saved"))
-        .catch(() => setSaveState("saved"));
+        .catch(() => setSaveState("idle"));
     }, 400);
     return () => {
       if (saveTimer.current) clearTimeout(saveTimer.current);
     };
-  }, [title, weekStart, paperSize, blocks, loaded]);
+  }, [title, weekStart, paperSize, blocks, loaded, example]);
 
   const days = useMemo(() => daysOrder(weekStart), [weekStart]);
   const conflicts = useMemo(() => conflictIds(blocks), [blocks]);
@@ -231,12 +246,22 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
 
   const ready = form.blockTitle.trim().length > 0;
 
-  const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-    setForm((f) => ({ ...f, [key]: e.target.value }));
+  const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const value = e.target.value;
+    setForm(f => ({ ...f, [key]: value }));
+    if (toolState === "error") {
+      setStatus(null);
+      setToolState(blocks.length ? "success" : "idle");
+      setErrorCode(undefined);
+    }
+  };
 
   const handleAdd = useCallback(() => {
+    if (!loaded) return;
     if (!ready) {
-      setStatus({ text: strings.errEmptyName, state: "error" });
+      setToolState("error");
+      setErrorCode("missing-name");
+      setStatus(null);
       titleRef.current?.focus();
       return;
     }
@@ -263,6 +288,7 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
     setBlocks(next);
     setErrorCode(undefined);
     setToolState("success");
+    reveal();
     const day = result.block!.day;
     const dayCollisions = findCollisions(next, day).filter((c) => c.between.some((b) => b.id === result.block!.id));
     if (dayCollisions.length) {
@@ -270,7 +296,7 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
     } else {
       setStatus({ text: result.message ?? strings.statusAdded.replace("{block}", fmtBlock(result.block!)), state: "ok" });
     }
-  }, [ready, form, blocks, weekStart, strings]);
+  }, [ready, form, blocks, weekStart, strings, loaded, reveal]);
 
   const removeBlock = (id: string) => {
     setBlocks((b) => b.filter((x) => x.id !== id));
@@ -279,6 +305,31 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
   };
 
   const loadSample = () => {
+    if (example) {
+      const saved = example.saved;
+      setTitle(saved.title);
+      setWeekStart(saved.weekStart);
+      setPaperSize(saved.paperSize);
+      setBlocks(saved.blocks);
+      setForm(example.draft);
+      setToolState(saved.blocks.length ? "success" : "idle");
+      setStatus(null);
+      setErrorCode(undefined);
+      setExample(null);
+      return;
+    }
+    setExample({ saved: { title, weekStart, paperSize, blocks }, draft: form });
+    setTitle("Sample week");
+    const demo: Block[] = [
+      { id: "demo-tue", title: "Lab", day: "Tuesday", type: "fixed", start: 600, end: 690 },
+      { id: "demo-wed", title: "Study group", day: "Wednesday", type: "fixed", start: 840, end: 900 },
+      { id: "demo-thu", title: "Practice", day: "Thursday", type: "fixed", start: 960, end: 1020 },
+      { id: "demo-fri", title: "Seminar", day: "Friday", type: "fixed", start: 540, end: 615 },
+      { id: "demo-sat", title: "Library", day: "Saturday", type: "fixed", start: 660, end: 780 },
+    ];
+    setBlocks(demo);
+    setErrorCode(undefined);
+    setToolState("success");
     setForm((f) => ({
       ...f,
       blockTitle: "Biology",
@@ -292,8 +343,8 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
       occurrences: "1",
       repeat: "every-week",
     }));
-    titleRef.current?.focus();
-    setStatus({ text: strings.ready, state: "ok" });
+    setStatus({ text: "Sample week. Add Biology on Monday or edit the fields to try your own class.", state: "ok" });
+    reveal();
   };
 
   const downloadIcs = () => {
@@ -321,7 +372,12 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
           placeholder={strings.blockTitleHint}
           ref={titleRef}
           autoComplete="off"
+          aria-describedby={!ready ? "sm-name-help" : undefined}
+          aria-invalid={errorCode === "missing-name" || undefined}
         />
+        {!ready && <p id="sm-name-help" role={errorCode === "missing-name" ? "alert" : undefined}>
+          {errorCode === "missing-name" ? strings.errEmptyName : strings.addBlockHint}
+        </p>}
       </Field>
       <Field label={strings.day} htmlFor="sm-day">
           <span className="ss-field-select sm-grow">
@@ -332,14 +388,7 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
             </select>
           </span>
       </Field>
-      <Field className="sm-type" label={strings.blockType} htmlFor="sm-type">
-          <span className="ss-field-select sm-grow">
-            <select id="sm-type" data-tool-input="block-type" data-input="block_type" value={form.blockType} onChange={set("blockType")}>
-              <option value="fixed">{strings.typeFixed}</option>
-              <option value="flexible">{strings.typeFlexible}</option>
-            </select>
-          </span>
-      </Field>
+
       {form.blockType === "fixed" ? (
         <>
           <Field label={strings.start} htmlFor="sm-start">
@@ -371,25 +420,41 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
           </Field>
         </>
       )}
-      <Field className="sm-repeat" label={strings.repeat} htmlFor="sm-repeat">
-        <span className="ss-field-select sm-grow">
-          <select id="sm-repeat" data-tool-input="repeat" data-input="repeat" value={form.repeat} onChange={set("repeat")}>
-            <option value="every-week">{strings.repeatEveryWeek}</option>
-            <option value="this-week">{strings.repeatThisWeek}</option>
-          </select>
-        </span>
-      </Field>
+      <details className="sm-timing">
+        <summary>
+          <strong>Timing &amp; repeat</strong>
+          <span>{form.blockType === "fixed" ? strings.typeFixed : strings.typeFlexible} · {form.repeat === "this-week" ? strings.repeatThisWeek : strings.repeatEveryWeek}</span>
+        </summary>
+        <Fields>
+          <Field className="sm-type" label={strings.blockType} htmlFor="sm-type">
+              <span className="ss-field-select sm-grow">
+                <select id="sm-type" data-tool-input="block-type" data-input="block_type" value={form.blockType} onChange={set("blockType")}>
+                  <option value="fixed">{strings.typeFixed}</option>
+                  <option value="flexible">{strings.typeFlexible}</option>
+                </select>
+              </span>
+          </Field>
+          <Field className="sm-repeat" label={strings.repeat} htmlFor="sm-repeat">
+            <span className="ss-field-select sm-grow">
+              <select id="sm-repeat" data-tool-input="repeat" data-input="repeat" value={form.repeat} onChange={set("repeat")}>
+                <option value="every-week">{strings.repeatEveryWeek}</option>
+                <option value="this-week">{strings.repeatThisWeek}</option>
+              </select>
+            </span>
+          </Field>
+        </Fields>
+      </details>
       <div className="sm-main-actions">
-      <PrimaryAction
-        data-action="add-block"
-        aria-disabled={!ready}
-        onClick={handleAdd}
-        hint={strings.addBlockHint}
-      >
-        {strings.addBlock}
-      </PrimaryAction>
-        <button type="button" className="ss-quiet" data-action="load-sample" onClick={loadSample}>
-          Try a sample
+        <PrimaryAction
+          data-action="add-block"
+          aria-disabled={!ready || !loaded}
+          aria-describedby={!ready ? "sm-name-help" : undefined}
+          onClick={handleAdd}
+        >
+          {strings.addBlock}
+        </PrimaryAction>
+        <button type="button" className="ss-quiet" data-action="load-sample" disabled={!loaded} onClick={loadSample}>
+          {example ? "Exit sample week" : "Try a sample"}
         </button>
       </div>
     </Fields>
@@ -399,7 +464,7 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
     <Fields>
       <Field label={strings.scheduleName} htmlFor="sm-title">
         <input id="sm-title" data-tool-input="schedule-title" data-input="schedule-title" type="text" value={title} onChange={(e) => setTitle(e.target.value)}
-          placeholder={strings.scheduleNameHint} />
+          placeholder="e.g. My week" title={strings.scheduleNameHint} />
       </Field>
       <Field label={strings.weekStart} htmlFor="sm-week-start">
         <span className="ss-field-select sm-grow">
@@ -431,10 +496,11 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
       </div>
     ) : null
   ) : (
-    <div data-tool-output>
+    <div data-tool-output ref={resultRef}>
       <p data-tool-status data-state={status?.state ?? "ok"} role="status" aria-live="polite" style={{ marginTop: 12, minHeight: 22 }}>
         {status?.text ?? ""}
       </p>
+      {title.trim() && <h2 className="sm-print-name">{title}</h2>}
       {collisions.length > 0 ? (
         <section aria-labelledby="sm-overlaps-title" className={collisions.length === 1 && collisions[0] === status?.text ? "sm-announced" : undefined} style={{ marginTop: 8 }}>
           <h3 id="sm-overlaps-title">{strings.overlapsTitle}</h3>
@@ -445,7 +511,7 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
           </ul>
         </section>
       ) : null}
-      <div data-week-grid role="group" aria-label={strings.gridLabel}>
+      <div data-week-grid data-sparse={new Set(ordered.map(b => b.day)).size < 4 || undefined} role="group" aria-label={strings.gridLabel}>
         {days.map((day) => {
           const items = ordered.filter(b => b.day === day);
           return (
@@ -455,7 +521,7 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
                 <div key={b.id} data-schedule-block="" data-conflict={conflicts.has(b.id) ? "true" : undefined}
                   data-flex-placed={b.type === "flexible" ? "" : undefined}>
                   <strong>{b.title}</strong>
-                  <span className="sm-hours"><span>{fmtClock(b.start)}</span> – <span>{fmtClock(b.end)}</span></span>
+                  <span className="sm-hours" title={fmtRange(b.start,b.end)}>{weekHours(b.start,b.end)}</span>
                   <button data-no-print="" type="button" className="sm-remove" aria-label={"Remove " + b.title}
                     onClick={() => removeBlock(b.id)}>Remove</button>
                 </div>
@@ -502,8 +568,8 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
         </div>
       ) : null}
       <div className="sm-side-actions" data-no-print="">
-        <span className="sm-save" data-save-state="" data-state={saveState === "saved" ? "saved" : saveState === "saving" ? "saving" : undefined}>
-          {saveState === "saving" ? strings.saveSaving : saveState === "saved" ? strings.saveSaved : strings.saveOffline}
+        <span className="sm-save" data-save-state="" data-state={example ? undefined : saveState === "saved" ? "saved" : saveState === "saving" ? "saving" : undefined}>
+          {example ? "Sample only · your week stays separate" : saveState === "saving" ? strings.saveSaving : saveState === "saved" ? strings.saveSaved : strings.saveOffline}
         </span>
       </div>
     </ToolFrame>

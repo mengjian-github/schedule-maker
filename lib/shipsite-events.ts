@@ -50,10 +50,10 @@ export function allowMeasurement(allowed = true): void {
   ownReports.length = 0;
   attempt = "";
   if (!allowed) {
-    try { sessionStorage.removeItem(SID_KEY); } catch { /* storage unavailable */ }
+    try { sessionStorage.removeItem(SID_KEY); sessionStorage.removeItem(exampleKey); } catch { /* storage unavailable */ }
   }
   w.__shipsitePageViews = 0;
-  if (mayReport()) pageView();
+  if (mayReport()) { pageView(); exampleReady(); }
   // Refresh on withdrawal too. Remove the old reference even when there is no link on screen.
   w.__shipsiteFunnel?.refresh?.();
 }
@@ -95,6 +95,8 @@ function mayLink(): boolean {
 // Allowing an anonymous count alone must never authorize a reference.
 const page = win();
 if (page) {
+  page.__shipsiteCopyExample = copyExample;
+  page.__shipsiteExampleReady = exampleReady;
   page.__shipsiteMeasurementAllowed = mayReport;
   page.__shipsiteFunnelLinkAllowed = mayLink;
 }
@@ -185,6 +187,7 @@ export function track(name: string, props: Props = {}, options: { kit?: boolean;
   name = canonical(name);
   if (name === "cta_click") for (const send of pending) send();
   const path = options.path || w.location.pathname || "/";
+  if (name.startsWith("sample_share_") && (!mayLink() || !visitId())) return;
   const body: Props = { ...props };
   // Older callers can still supply their own ids. Strip these before
   // sending an anonymous count to either the site or an analytics vendor.
@@ -202,14 +205,14 @@ export function track(name: string, props: Props = {}, options: { kit?: boolean;
   else delete body.probe;
   delete body.test_run_id;
   delete body.testRunId;
-  const key = `${body.probe || 0}|${name}|${path}|${String(body.attempt_id ?? "")}|${body.offer_id ?? ""}|${body.variant ?? ""}|${body.moment ?? ""}`;
+  const key = `${body.sample_code ?? ""}|${body.probe || 0}|${name}|${path}|${String(body.attempt_id ?? "")}|${body.offer_id ?? ""}|${body.variant ?? ""}|${body.moment ?? ""}`;
   const now = Date.now();
   if (!options.kit && mayReport()) sentBySite(name, path, now);
   if (now - (last.get(key) ?? 0) < REPEAT_MS) return;
   last.set(key, now);
   (w.__shipsiteEvents ||= []).push({ name, path, at: new Date(now).toISOString(), props: body, ...(options.kit ? { kit: true } : {}) } satisfies Recorded);
   if (!mayReport()) return;
-  if (process.env.NEXT_PUBLIC_BUILD_ENV === "production" && !body.probe) {
+  if (!name.startsWith("sample_share_") && process.env.NEXT_PUBLIC_BUILD_ENV === "production" && !body.probe) {
     try { w.gtag?.("event", name, body); } catch { /* a vendor's failure is never the page's */ }
     try { w.plausible?.(name, { props: body }); } catch { /* idem */ }
     try { w.clarity?.("event", name); w.clarity?.("set", "funnel_step", name); } catch { /* idem */ }
@@ -291,4 +294,40 @@ export function pageView(): void {
     };
     w.__shipsiteFunnel?.refresh?.();
   }
+}
+
+// Only the public, synthesized homepage example opts in. Never copy the
+// current URL, title, file, effect settings, result or visitor identifier.
+const exampleKey = "shipsite_synth_links";
+function measurableExample() {
+  const w = win();
+  return w?.location?.pathname === "/" && w.document?.querySelector?.('[data-public-synth="v1"]')
+    && mayLink() && !automated() && !w.__shipsiteOwner && !w.__shipsiteTest && visitId();
+}
+function ownExamples(): string[] {
+  const saved = JSON.parse(sessionStorage.getItem(exampleKey) || "[]");
+  return saved.filter((item: string) => Number(item.split(":")[1]) > Date.now() - IDLE_MS);
+}
+async function copyExample() {
+  let code = "";
+  const sid = measurableExample();
+  if (sid) {
+    try {
+      const own = ownExamples();
+      code = hex(12);
+      sessionStorage.setItem(exampleKey, JSON.stringify([...own.slice(-63), code + ":" + Date.now()]));
+    } catch { code = ""; }
+  }
+  await navigator.clipboard.writeText(location.origin + "/#public-synth" + (code ? "." + code : ""));
+  if (code && measurableExample() === sid) track("sample_share_created", { sample_code: code }, { kit: true, path: "/" });
+}
+function exampleReady() {
+  if (!measurableExample()) return;
+  track("sample_share_available", {}, { kit: true, path: "/" });
+  const code = /^#public-synth\.([0-9a-f]{24})$/.exec(location.hash)?.[1];
+  if (!code) return;
+  try {
+    if (ownExamples().some(item => item.startsWith(code + ":"))) return;
+  } catch { return; }
+  track("sample_share_opened", { sample_code: code }, { kit: true, path: "/" });
 }

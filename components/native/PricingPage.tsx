@@ -32,27 +32,43 @@ const sections = pricing.sections as PricingSection[];
 const faqItems = (sections.find((s) => s.id === "faq")?.items ?? []) as Item[];
 const comparison = sections.find((s) => s.id === "comparison");
 
-/** The small truthful line under each price: refunds stated plainly, and a real
- * count of schedules created in the last 7 days from this site's own event
- * record. A true 0 is shown as 0 — never padded, never a growing counter. */
-function TrustLine(): React.ReactElement {
-  const [count, setCount] = useState<number | null>(null);
+type ScheduleCount = number | "loading" | "unavailable";
+
+function useScheduleCount(): ScheduleCount {
+  const [count, setCount] = useState<ScheduleCount>("loading");
   useEffect(() => {
-    fetch("/api/_site/stats")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => setCount(typeof d?.schedules_last_7_days === "number" ? d.schedules_last_7_days : 0))
-      .catch(() => setCount(0));
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 10000);
+    fetch("/api/_site/stats", { signal: controller.signal, cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) return "unavailable";
+        const data = await response.json();
+        const value = data?.schedules_last_7_days;
+        return !data?.error && Number.isSafeInteger(value) && value >= 0 ? value : "unavailable";
+      })
+      .then(setCount)
+      .catch(() => setCount("unavailable"))
+      .finally(() => window.clearTimeout(timeout));
+    return () => {
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
   }, []);
+  return count;
+}
+
+function TrustLine({ count }: { count: ScheduleCount }) {
   return (
     <p className="ss-plan-trust ss-small">
-      {count === null
-        ? "Schedules created in the last 7 days: counted from real usage on this site."
-        : `${count} schedules created in the last 7 days — results shown here come from real usage.`}
+      {typeof count === "number"
+        ? `${count} ${count === 1 ? "schedule" : "schedules"} created on this site in the last 7 days.`
+        : `Schedules created in the last 7 days: ${count === "loading" ? "loading…" : "count unavailable."}`}
     </p>
   );
 }
 
 function SyncCard({
+  count,
   product,
   title,
   price,
@@ -61,6 +77,7 @@ function SyncCard({
   featured,
   label,
 }: {
+  count: ScheduleCount;
   product: string;
   title: string;
   price: string;
@@ -77,6 +94,8 @@ function SyncCard({
         {save ? <span className="ss-plan-save"> {save}</span> : null}
       </p>
       <p className="ss-plan-note">{note}</p>
+      <TrustLine count={count} />
+      <p className="ss-plan-terms">{product === "sync-annual" ? "$36/year" : "$4/month"} — cancel anytime · <a href="/refund/">Cancellation and refund terms</a></p>
       <ul className="ss-plan-list">
         <li>Your week follows you to every device</li>
         <li>Automatic cloud backup of every schedule</li>
@@ -84,15 +103,15 @@ function SyncCard({
         <li>30 days of backup history</li>
       </ul>
       <p className="ss-plan-soon" aria-live="polite">
-        {label} — not open for purchase yet
+        {label} — Coming soon
       </p>
-      <p className="ss-plan-terms">{product === "sync-annual" ? "$36/year" : "$4/month"} — cancel anytime · <a href="/refund/">refund terms</a></p>
       <p className="ss-plan-trust ss-small">Sync is an upgrade, not a paywall — every schedule you build now stays free and saved on your own device.</p>
     </article>
   );
 }
 
 export default function PricingPage() {
+  const count = useScheduleCount();
   const [period, setPeriod] = useState<"month" | "year">("month");
   useEffect(() => {
     document.documentElement.dataset.billing = period;
@@ -133,6 +152,8 @@ export default function PricingPage() {
               <h3 className="ss-plan-name">Free</h3>
               <p className="ss-plan-price">$0</p>
               <p className="ss-plan-note">For planning on one device</p>
+              <TrustLine count={count} />
+              <p className="ss-plan-terms">No sign-up, nothing to cancel · <a href="/refund/">Cancellation and refund terms</a></p>
               <ul className="ss-plan-list">
                 <li>Full offline editor, no account</li>
                 <li>Any number of local schedules</li>
@@ -142,11 +163,10 @@ export default function PricingPage() {
               <a className="ss-button ss-plan-button ss-button-block" href="/">
                 Build my schedule free
               </a>
-              <p className="ss-plan-terms">No sign-up, nothing to cancel · <a href="/refund/">refund terms</a></p>
-              <TrustLine />
             </article>
             {period === "month" ? (
               <SyncCard
+                count={count}
                 product="sync"
                 title="Sync — monthly"
                 price="$4"
@@ -156,6 +176,7 @@ export default function PricingPage() {
               />
             ) : (
               <SyncCard
+                count={count}
                 product="sync-annual"
                 title="Sync — yearly"
                 price="$3"
@@ -167,8 +188,9 @@ export default function PricingPage() {
             )}
             <noscript>
               <div className="ss-plan-grid">
-                <SyncCard product="sync" title="Sync — monthly" price="$4" note="per month" label="Sync my schedule" />
+                <SyncCard count="unavailable" product="sync" title="Sync — monthly" price="$4" note="per month" label="Sync my schedule" />
                 <SyncCard
+                  count="unavailable"
                   product="sync-annual"
                   title="Sync — yearly"
                   price="$3"

@@ -66,7 +66,7 @@ function SyncCard({
       <p className="ss-plan-soon" aria-live="polite">
         {label} — not open for purchase yet
       </p>
-      <p className="ss-plan-terms">$4/month, cancel anytime</p>
+      <p className="ss-plan-terms">{product === "sync-annual" ? "$36/year" : "$4/month"}, cancel anytime</p>
     </article>
   );
 }
@@ -85,11 +85,6 @@ export default function PricingPage() {
           <div className="ss-container">
             <h1 className="text-display">{pricing.h1}</h1>
             <p className="ss-body">{inline(pricing.heroText)}</p>
-            <p className="ss-cta-row">
-              <a className="ss-button" href="/">
-                {pricing.ctas.find((c) => !c.primary)?.label ?? "Build my schedule free"}
-              </a>
-            </p>
           </div>
         </div>
 
@@ -162,6 +157,12 @@ export default function PricingPage() {
               </div>
             </noscript>
           </div>
+            <p className="ss-cta-row">
+              <a className="ss-button" href="/">
+                {pricing.ctas.find((c) => !c.primary)?.label ?? "Build my schedule free"}
+              </a>
+            </p>
+
         </Section>
 
         {comparison && comparison.table ? (
@@ -182,7 +183,7 @@ export default function PricingPage() {
                   {comparison.table.rows.map((row, i) => (
                     <tr key={i}>
                       {row.cells.map((cell, j) => (
-                        <td key={j}>{cell}</td>
+                        <td key={j} data-column={comparison.table?.columns[j]}>{cell}</td>
                       ))}
                     </tr>
                   ))}

@@ -109,12 +109,14 @@ function exportPng(data: SavedSchedule) {
   }
   // Blocks
   const conflicts = conflictIds(data.blocks);
-  data.blocks.forEach((b) => {
+  const nextTop = days.map(() => headH + 56);
+  [...data.blocks].sort((a, b) => a.start - b.start).forEach((b) => {
     const col = days.indexOf(b.day);
     if (col < 0) return;
     const x = margin + 90 + col * colW;
-    const y = headH + 56 + ((b.start - range.min) / 30) * rowH;
-    const bh = Math.max(24, ((b.end - b.start) / 30) * rowH - 4);
+    const y = Math.max(nextTop[col], headH + 56 + ((b.start - range.min) / 30) * rowH);
+    const bh = Math.max(36, headH + 56 + ((b.end - range.min) / 30) * rowH - y - 4);
+    nextTop[col] = y + bh + 4;
     const hit = conflicts.has(b.id);
     ctx.fillStyle = hit ? "#FCE9E7" : "#DCEFE7";
     ctx.fillRect(x, y, colW - 6, bh);
@@ -122,9 +124,9 @@ function exportPng(data: SavedSchedule) {
     ctx.fillRect(x, y, 5, bh);
     ctx.fillStyle = hit ? "#721B1B" : "#17211B";
     ctx.font = "700 14px 'Public Sans', sans-serif";
-    ctx.fillText(b.title.slice(0, 18), x + 12, y + 18, colW - 24);
+    ctx.fillText(b.title.slice(0, 18), x + 12, y + (bh < 38 ? 15 : 18), colW - 24);
     ctx.font = "400 12px 'Public Sans', sans-serif";
-    ctx.fillText(fmtRange(b.start, b.end), x + 12, y + 34, colW - 24);
+    ctx.fillText(fmtRange(b.start, b.end), x + 12, y + (bh < 38 ? 30 : 34), colW - 24);
   });
   const a = document.createElement("a");
   a.href = canvas.toDataURL("image/png");
@@ -226,7 +228,7 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
     const rank = new Map(days.map((d, i) => [d, i]));
     return [...blocks].sort((a, b) => (rank.get(a.day)! - rank.get(b.day)!) || a.start - b.start);
   }, [blocks, days]);
-  const range = useMemo(() => gridRange(blocks), [blocks]);
+
   const ready = form.blockTitle.trim().length > 0;
 
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
@@ -308,8 +310,8 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
   };
 
   const scheduleForm = (
-    <Fields>
-      <Field label={strings.blockTitle} htmlFor="sm-block-title">
+    <Fields className={"sm-main sm-" + form.blockType}>
+      <Field className="sm-name" label={strings.blockTitle} htmlFor="sm-block-title">
         <input
           id="sm-block-title"
           data-tool-input="block-title" data-input="block_title"
@@ -322,7 +324,6 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
         />
       </Field>
       <Field label={strings.day} htmlFor="sm-day">
-        <div className="sm-pair">
           <span className="ss-field-select sm-grow">
             <select id="sm-day" data-tool-input="day" data-input="day" value={form.day} onChange={set("day")}>
               {["Any day", ...days].map((d) => (
@@ -330,37 +331,39 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
               ))}
             </select>
           </span>
+      </Field>
+      <Field className="sm-type" label={strings.blockType} htmlFor="sm-type">
           <span className="ss-field-select sm-grow">
-            <label className="sr-only" htmlFor="sm-type">{strings.blockType}</label>
             <select id="sm-type" data-tool-input="block-type" data-input="block_type" value={form.blockType} onChange={set("blockType")}>
               <option value="fixed">{strings.typeFixed}</option>
               <option value="flexible">{strings.typeFlexible}</option>
             </select>
           </span>
-        </div>
       </Field>
       {form.blockType === "fixed" ? (
-        <Field label={`${strings.start} – ${strings.end}`} htmlFor="sm-start">
-          <div className="sm-pair">
+        <>
+          <Field label={strings.start} htmlFor="sm-start">
             <input id="sm-start" data-tool-input="start" data-input="start" type="text" inputMode="numeric" value={form.start}
               onChange={set("start")} placeholder={strings.timePlaceholder} />
-            <input aria-label={strings.end} data-tool-input="end" data-input="end" type="text" inputMode="numeric" value={form.end}
+          </Field>
+          <Field label={strings.end} htmlFor="sm-end">
+            <input id="sm-end" aria-label={strings.end} data-tool-input="end" data-input="end" type="text" inputMode="numeric" value={form.end}
               onChange={set("end")} placeholder="10:00" />
-          </div>
-        </Field>
+          </Field>
+        </>
       ) : (
         <>
           <Field label={strings.duration} htmlFor="sm-duration">
             <input id="sm-duration" data-tool-input="duration-minutes" data-input="duration_minutes" type="number" min={5} step={5}
               value={form.durationMinutes} onChange={set("durationMinutes")} placeholder="60" />
           </Field>
-          <Field label={`${strings.windowStart} – ${strings.windowEnd}`} htmlFor="sm-window-start">
-            <div className="sm-pair">
+          <Field label={strings.windowStart} htmlFor="sm-window-start">
               <input id="sm-window-start" data-tool-input="window-start" data-input="window_start" type="text" inputMode="numeric"
                 value={form.windowStart} onChange={set("windowStart")} placeholder="08:00" />
-              <input aria-label={strings.windowEnd} data-tool-input="window-end" data-input="window_end" type="text" inputMode="numeric"
+          </Field>
+          <Field label={strings.windowEnd} htmlFor="sm-window-end">
+              <input id="sm-window-end" aria-label={strings.windowEnd} data-tool-input="window-end" data-input="window_end" type="text" inputMode="numeric"
                 value={form.windowEnd} onChange={set("windowEnd")} placeholder="18:00" />
-            </div>
           </Field>
           <Field label={strings.occurrences} htmlFor="sm-occurrences">
             <input id="sm-occurrences" data-tool-input="occurrences" data-input="occurrences" type="number" min={1} max={7}
@@ -368,7 +371,7 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
           </Field>
         </>
       )}
-      <Field label={strings.repeat} htmlFor="sm-repeat">
+      <Field className="sm-repeat" label={strings.repeat} htmlFor="sm-repeat">
         <span className="ss-field-select sm-grow">
           <select id="sm-repeat" data-tool-input="repeat" data-input="repeat" value={form.repeat} onChange={set("repeat")}>
             <option value="every-week">{strings.repeatEveryWeek}</option>
@@ -376,6 +379,7 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
           </select>
         </span>
       </Field>
+      <div className="sm-main-actions">
       <PrimaryAction
         data-action="add-block"
         aria-disabled={!ready}
@@ -384,6 +388,10 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
       >
         {strings.addBlock}
       </PrimaryAction>
+        <button type="button" className="ss-quiet" data-action="load-sample" onClick={loadSample}>
+          Try a sample
+        </button>
+      </div>
     </Fields>
   );
 
@@ -424,74 +432,11 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
     ) : null
   ) : (
     <div data-tool-output>
-      <div
-        data-week-grid
-        role="img"
-        aria-label={strings.gridLabel}
-        style={{
-          display: "grid",
-          gridTemplateColumns: `72px repeat(${days.length}, 1fr)`,
-          gridTemplateRows: `32px repeat(${(range.max - range.min) / 30}, 26px)`,
-          overflowX: "auto",
-        }}
-      >
-        <div />
-        {days.map((day) => (
-          <div key={day} role="columnheader" style={{ padding: "4px 6px", fontSize: 13, fontWeight: 700 }}>
-            {day.slice(0, 3)}
-          </div>
-        ))}
-        {Array.from({ length: (range.max - range.min) / 30 + 1 }, (_, i) => range.min + i * 30)
-          .filter((t) => t % 60 === 0)
-          .map((t) => (
-            <div key={t} style={{ gridColumn: 1, gridRow: 1 + (t - range.min) / 30 + 1, fontSize: 11, color: "var(--text-muted)", paddingRight: 6, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>
-              {fmtClock(t)}
-            </div>
-          ))}
-        {blocks.map((b) => {
-          const col = days.indexOf(b.day);
-          if (col < 0) return null;
-          const rowStart = 2 + Math.round((b.start - range.min) / 30);
-          const rowEnd = 2 + Math.round((b.end - range.min) / 30);
-          const hit = conflicts.has(b.id);
-          return (
-            <div
-              key={b.id}
-              data-schedule-block=""
-              data-conflict={hit ? "true" : undefined}
-              data-flex-placed={b.type === "flexible" ? "" : undefined}
-              role="img"
-              aria-label={fmtBlock(b)}
-              style={{
-                gridColumn: col + 2,
-                gridRow: `${rowStart} / ${Math.max(rowEnd, rowStart + 1)}`,
-                margin: 1,
-                padding: "3px 8px",
-                fontSize: 12,
-                lineHeight: 1.3,
-                overflow: "hidden",
-              }}
-            >
-              <strong>{b.title}</strong>
-              <br />
-              <span>{fmtRange(b.start, b.end)}</span>
-              <button
-                type="button"
-                className="sm-remove"
-                aria-label={`Remove ${b.title}`}
-                onClick={() => removeBlock(b.id)}
-              >
-                ×
-              </button>
-            </div>
-          );
-        })}
-      </div>
       <p data-tool-status data-state={status?.state ?? "ok"} role="status" aria-live="polite" style={{ marginTop: 12, minHeight: 22 }}>
         {status?.text ?? ""}
       </p>
       {collisions.length > 0 ? (
-        <section aria-labelledby="sm-overlaps-title" style={{ marginTop: 8 }}>
+        <section aria-labelledby="sm-overlaps-title" className={collisions.length === 1 && collisions[0] === status?.text ? "sm-announced" : undefined} style={{ marginTop: 8 }}>
           <h3 id="sm-overlaps-title">{strings.overlapsTitle}</h3>
           <ul className="sm-overlaps">
             {collisions.map((reason, i) => (
@@ -500,14 +445,33 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
           </ul>
         </section>
       ) : null}
-      <section aria-labelledby="sm-list-title" style={{ marginTop: 14 }}>
-        <h3 id="sm-list-title">{strings.outputLabel}</h3>
+      <div data-week-grid role="group" aria-label={strings.gridLabel}>
+        {days.map((day) => {
+          const items = ordered.filter(b => b.day === day);
+          return (
+            <section className="sm-day" key={day} data-empty={items.length ? undefined : ""}>
+              <h3>{day}</h3>
+              {items.map(b => (
+                <div key={b.id} data-schedule-block="" data-conflict={conflicts.has(b.id) ? "true" : undefined}
+                  data-flex-placed={b.type === "flexible" ? "" : undefined}>
+                  <strong>{b.title}</strong>
+                  <span className="sm-hours"><span>{fmtClock(b.start)}</span> – <span>{fmtClock(b.end)}</span></span>
+                  <button data-no-print="" type="button" className="sm-remove" aria-label={"Remove " + b.title}
+                    onClick={() => removeBlock(b.id)}>Remove</button>
+                </div>
+              ))}
+            </section>
+          );
+        })}
+      </div>
+      <details className="sm-agenda" data-no-print="">
+        <summary>{strings.outputLabel}</summary>
         <ol className="sm-list">
           {ordered.map((b) => (
             <li key={b.id}>{fmtBlock(b)}</li>
           ))}
         </ol>
-      </section>
+      </details>
     </div>
   );
 
@@ -523,7 +487,7 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
       state={toolState}
       error={errorCode}
     >
-      {result ? (
+      {blocks.length > 0 ? (
         <div className="sm-export" data-no-print="">
           <button type="button" className="ss-secondary" data-action="export-png" data-shipsite-export="png"
             onClick={() => exportPng({ title, weekStart, paperSize, blocks })}>
@@ -538,9 +502,6 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
         </div>
       ) : null}
       <div className="sm-side-actions" data-no-print="">
-        <button type="button" className="ss-quiet" data-action="load-sample" onClick={loadSample}>
-          Try a sample
-        </button>
         <span className="sm-save" data-save-state="" data-state={saveState === "saved" ? "saved" : saveState === "saving" ? "saving" : undefined}>
           {saveState === "saving" ? strings.saveSaving : saveState === "saved" ? strings.saveSaved : strings.saveOffline}
         </span>

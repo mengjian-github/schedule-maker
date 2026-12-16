@@ -1,0 +1,92 @@
+{
+  "title": "Free Class Schedule Maker – Weekly Timetable for Students",
+  "description": "Build a weekly class timetable in your browser: recurring classes, overlap alerts, auto-filled free blocks, print or export. Free, no account, works offline.",
+  "h1": "Class schedule maker for students",
+  "heroText": "The weekly schedule grid below is preset for class scheduling. A sample class timetable is already on screen — one overlap is flagged red, one click auto-arranges the rest. It's an example: start from it, a blank grid or a template, no sign-up needed.",
+  "ctas": [
+    {
+      "label": "Make my class schedule",
+      "href": "/class-schedule-maker/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "recurring-classes",
+      "title": "Enter each class once",
+      "body": "Add a course with its name, days, start and end time, and room. It repeats in the same grid slot every week as a recurring class — no retyping it onto Monday, then Tuesday, then again.",
+      "items": [
+        {
+          "title": "Recurring by default",
+          "body": "A class you enter appears on the same grid slot every week until the term ends or you change it."
+        },
+        {
+          "title": "Rooms and notes stay attached",
+          "body": "The room number travels with the class block, so the printed version has everything you need between lectures."
+        }
+      ]
+    },
+    {
+      "id": "conflict-detection",
+      "title": "Spot clashes before the semester starts",
+      "body": "Two classes landing in the same slot are flagged red in the grid the moment you enter them, so you can swap sections or times while registration is still open — not in week three."
+    },
+    {
+      "id": "auto-arrange",
+      "title": "Auto-arrange everything flexible",
+      "body": "Study blocks, gym, practice and errands don't have fixed times. Drop them in as flexible items and the maker fills them into the free blocks around your fixed class times. Drag anything to adjust it.",
+      "items": [
+        {
+          "title": "Fixed vs. flexible",
+          "body": "Classes stay where the timetable says; everything flexible flows into the gaps."
+        },
+        {
+          "title": "Drag to fine-tune",
+          "body": "Any block — flagged, fixed or flexible — can be dragged to a new slot."
+        }
+      ]
+    },
+    {
+      "id": "export",
+      "title": "Finish the week",
+      "body": "Print on A4 or Letter as a printable schedule to pin above your desk, export a PNG to share with your study group, or export an ICS file to load your class times straight into your phone calendar. Free exports carry no watermark, and the free tier puts no limit on how many schedules you make."
+    },
+    {
+      "id": "offline-privacy",
+      "title": "Your timetable stays on your device",
+      "body": "The maker works offline after the first load and needs no account. Timetables are stored in your browser on the device — you can clear them locally at any time — and several timetables, one per term, can be saved side by side."
+    },
+    {
+      "id": "how-it-works",
+      "title": "From course list to conflict-free week",
+      "body": "Paste your published course list beside the grid, enter each class once, clear the red flags, let auto-arrange fill the gaps, and export. A conflict-free weekly class schedule in about 10 minutes."
+    },
+    {
+      "id": "back-to-tool",
+      "title": "Make yours now",
+      "body": "The grid at the top of this page is live — edit the sample timetable, clear it, or start from a template and build your term."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is it really free?",
+      "answer": "Yes. The free tier has no account, no watermark on exports and no limit on the number of schedules you can save. The only paid thing on the site is optional cross-device sync (see [pricing](/pricing/))."
+    },
+    {
+      "question": "Does it work on a phone?",
+      "answer": "Yes. The grid, conflict flags and exports all work in a mobile browser, and the page works offline after the first load."
+    },
+    {
+      "question": "Does it work for both college and high-school timetables?",
+      "answer": "Both. College courses with different rooms on different days and high-school periods that repeat daily are both just recurring blocks on the same weekly grid."
+    },
+    {
+      "question": "How is this different from the general schedule maker on the homepage?",
+      "answer": "Same tool, preset for classes: the [homepage](/) opens on a blank weekly grid for any kind of week, while this page loads a class timetable example with course fields like room and section in mind."
+    },
+    {
+      "question": "Can I sync my timetable across devices?",
+      "answer": "Not on the free tier — timetables stay in the browser on one device. The optional Sync plan adds cross-device sync and cloud backup; details are on [pricing](/pricing/)."
+    }
+  ]
+}

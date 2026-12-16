@@ -205,12 +205,7 @@ export default function PricingPage() {
           .filter((s) => s.id === "trust")
           .map((s) => (
             <Section key={s.id} id={s.id} title={s.title}>
-              <p className="ss-body">
-                Cancel anytime ·{" "}
-                <a className="ss-quiet" href="/refund/">
-                  Refund terms
-                </a>
-              </p>
+              <p className="ss-body">{inline(s.body ?? "")}</p>
             </Section>
           ))}
       </main>

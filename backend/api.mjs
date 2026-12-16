@@ -430,30 +430,38 @@ async function handleSite(request, env, pathname, method) {
       const path = String(item?.path ?? "").slice(0, 200);
       const sid = typeof item?.sid === "string" && /^[0-9a-f]{16}$/.test(item.sid) ? item.sid : null;
       const sessionKey = sid ? `s:${sid}` : `i:${ip}`;
-      const probe = item?.props?.probe === 1 || item?.props?.probe === true;
+      const probe = /^(1|true)$/i.test(String(item?.props?.probe ?? "").trim());
       if (name === "page_view" && !probe) {
         // One visit per session per day; the kit resends on every navigation.
         statements.push(env.DB.prepare("INSERT OR IGNORE INTO shipsite_page_views (session_key, day, path, created_at) VALUES (?, ?, ?, ?)")
           .bind(sessionKey, day, path, now));
-      } else if (name === "task_complete" && !probe) {
+      } else if (name === "task_complete" && path === "/" && !probe) {
         // A real result the tool produced; counts as a schedule created.
         statements.push(env.DB.prepare("INSERT INTO shipsite_funnel_events (name, session_key, path, created_at) VALUES (?, ?, ?, ?)")
           .bind(name, sessionKey, path, now));
       }
     }
     if (statements.length) {
-      try { await env.DB.batch(statements); } catch { /* the visit still counts as accepted */ }
+      try { await env.DB.batch(statements); } catch { return errorJson("events_unavailable", 503); }
     }
     return json({ ok: true });
   }
   if (pathname === "/api/_site/stats" && method === "GET") {
     // The truthful number the pricing page shows: schedules created (real
     // task_complete results) in the last 7 days, from this site's own record.
-    const since = new Date(Date.now() - 7 * 86400000).toISOString();
-    const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM shipsite_funnel_events WHERE name = 'task_complete' AND created_at >= ?")
-      .bind(since)
-      .first();
-    return json({ schedules_last_7_days: row?.n ?? 0 });
+    const now = Date.now();
+    try {
+      const row = await env.DB.prepare(`SELECT COUNT(*) AS n FROM shipsite_funnel_events
+        WHERE name = 'task_complete' AND path = '/' AND created_at BETWEEN ? AND ?`)
+        .bind(new Date(now - 7 * 86400000).toISOString(), new Date(now).toISOString())
+        .first();
+      if (Number.isSafeInteger(row?.n) && row.n >= 0) {
+        return json({ schedules_last_7_days: row.n });
+      }
+    } catch {
+      // A failed read is not evidence of zero completions.
+    }
+    return errorJson("stats_unavailable", 503);
   }
   return null;
 }

@@ -32,6 +32,26 @@ const sections = pricing.sections as PricingSection[];
 const faqItems = (sections.find((s) => s.id === "faq")?.items ?? []) as Item[];
 const comparison = sections.find((s) => s.id === "comparison");
 
+/** The small truthful line under each price: refunds stated plainly, and a real
+ * count of schedules created in the last 7 days from this site's own event
+ * record. A true 0 is shown as 0 — never padded, never a growing counter. */
+function TrustLine(): React.ReactElement {
+  const [count, setCount] = useState<number | null>(null);
+  useEffect(() => {
+    fetch("/api/_site/stats")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setCount(typeof d?.schedules_last_7_days === "number" ? d.schedules_last_7_days : 0))
+      .catch(() => setCount(0));
+  }, []);
+  return (
+    <p className="ss-plan-trust ss-small">
+      {count === null
+        ? "Schedules created in the last 7 days: counted from real usage on this site."
+        : `${count} schedules created in the last 7 days — results shown here come from real usage.`}
+    </p>
+  );
+}
+
 function SyncCard({
   product,
   title,
@@ -66,7 +86,8 @@ function SyncCard({
       <p className="ss-plan-soon" aria-live="polite">
         {label} — not open for purchase yet
       </p>
-      <p className="ss-plan-terms">{product === "sync-annual" ? "$36/year" : "$4/month"}, cancel anytime</p>
+      <p className="ss-plan-terms">{product === "sync-annual" ? "$36/year" : "$4/month"} — cancel anytime · <a href="/refund/">refund terms</a></p>
+      <TrustLine />
     </article>
   );
 }
@@ -121,7 +142,8 @@ export default function PricingPage() {
               <a className="ss-button ss-plan-button ss-button-block" href="/">
                 Build my schedule free
               </a>
-              <p className="ss-plan-terms">No sign-up, nothing to cancel</p>
+              <p className="ss-plan-terms">No sign-up, nothing to cancel · <a href="/refund/">refund terms</a></p>
+              <TrustLine />
             </article>
             {period === "month" ? (
               <SyncCard

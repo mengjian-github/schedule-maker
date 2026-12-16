@@ -193,6 +193,31 @@ input:disabled, select:disabled, textarea:disabled {
   background: var(--surface);
   border-top: 8px solid var(--accent);
 }
+
+/* The display size for a page's h1 */
+.text-display {
+  font-size: var(--text-display, 2.2rem);
+  line-height: 1.12;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+/* A quiet control: still a real button at any viewport */
+.ss-quiet {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2xs);
+  min-block-size: var(--ss-control);
+  padding-inline: var(--space-sm);
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: var(--radius, 6px);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
 .ss-faq details { background: transparent; color: var(--text); }
 .ss-faq summary { color: var(--text); font-weight: 650; cursor: pointer; }
 
@@ -221,6 +246,9 @@ input:disabled, select:disabled, textarea:disabled {
 
 /* Contact form */
 .ss-contact-form { display: grid; gap: var(--space-4, 16px); max-width: 560px; }
+
+/* Reading measure for page-head prose (45-75 characters a line) */
+.ss-page-head p.ss-body { max-inline-size: 70ch; }
 .ss-contact-form .ss-field { display: grid; gap: 6px; }
 .ss-contact-form label { font-size: 14px; font-weight: 600; }
 .ss-contact-form input,

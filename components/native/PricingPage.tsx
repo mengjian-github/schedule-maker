@@ -83,7 +83,7 @@ export default function PricingPage() {
       <main id="main">
         <div className="ss-page-head">
           <div className="ss-container">
-            <h1>{pricing.h1}</h1>
+            <h1 className="text-display">{pricing.h1}</h1>
             <p className="ss-body">{inline(pricing.heroText)}</p>
             <p className="ss-cta-row">
               <a className="ss-button" href="/">
@@ -205,12 +205,7 @@ export default function PricingPage() {
           .filter((s) => s.id === "trust")
           .map((s) => (
             <Section key={s.id} id={s.id} title={s.title}>
-              <p className="ss-body">
-                Cancel anytime ·{" "}
-                <a className="ss-quiet" href="/refund/">
-                  Refund terms
-                </a>
-              </p>
+              <p className="ss-body">{s.body ? inline(s.body) : null}</p>
             </Section>
           ))}
       </main>

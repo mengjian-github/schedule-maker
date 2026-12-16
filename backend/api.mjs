@@ -403,7 +403,7 @@ async function handleSite(request, env, pathname, method) {
     let stored = false;
     try {
       await env.DB.prepare("INSERT INTO shipsite_contact_messages (id, email, message, path, created_at) VALUES (?, ?, ?, ?, ?)")
-        .bind(randomToken(12), email, message, String(body.path ?? "").slice(0, 200), new Date().toISOString())
+        .bind(`msg_${randomToken(8)}`, email, message, String(body.path ?? "").slice(0, 200), new Date().toISOString())
         .run();
       stored = true;
     } catch { /* the status line reports the truth either way */ }

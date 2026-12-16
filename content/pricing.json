@@ -1,5 +1,5 @@
 {
-  "title": "Pricing – Free & Sync Plans | Schedule Maker",
+  "title": "Pricing – Free & Sync Plans | Schedule Maker Pro",
   "description": "Schedule Maker is free to use with no account. Sync, the optional paid plan, keeps your schedules on up to 10 devices with 30 days of backup history: $4 a month or $36 a year.",
   "h1": "Schedule Maker pricing",
   "heroText": "One question decides it: do you want your schedules on more than one device? If not, everything else stays free.",
@@ -70,8 +70,7 @@
               "Included"
             ]
           }
-        ],
-        "lastCheckedAt": "2026-12-15"
+        ]
       }
     },
     {

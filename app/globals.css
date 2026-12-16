@@ -245,7 +245,15 @@ input:disabled, select:disabled, textarea:disabled {
 }
 
 /* Contact form */
-.ss-contact-form { display: grid; gap: var(--space-4, 16px); max-width: 560px; }
+body #send-a-message.ss-section>.ss-container { max-width:42rem; width:100%; margin-inline:auto; gap:24px }
+body #send-a-message.ss-section { padding-block:clamp(32px,3.4vw,50px) }
+body #send-a-message .ss-head p { font-size:1.06rem; line-height:1.6 }
+.ss-contact-form { display:grid; grid-template-columns:minmax(0,1fr); gap:18px; width:100% }
+body .ss-contact-form .ss-field { display:flex; flex-direction:column; align-items:stretch; min-width:0; gap:8px }
+body .ss-contact-form :is(input,textarea) { width:100%; min-width:0; border-radius:9px; min-height:46px; color:#19352c }
+body .ss-contact-form textarea { resize:vertical }
+body .ss-contact-status:empty { min-height:0; margin:0 }
+body .ss-contact-form .ss-contact-actions { margin:0; display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px }
 
 /* Reading measure for page-head prose (45-75 characters a line) */
 .ss-page-head p.ss-body { max-inline-size: 70ch; }
@@ -315,9 +323,12 @@ body .ss-hero.ss-lines { row-gap:30px; padding-top:clamp(26px,3.8vw,53px); paddi
 body .ss-hero-head h1 { font-size:clamp(2.35rem,5vw,4.5rem); line-height:1.04; letter-spacing:-.048em; font-weight:800 }
 body .ss-hero .ss-hero-tool { max-width:1080px }
 body .ss-section.ss-lines { color:#1a3029; border-top:1px solid #274e421a }
-body .ss-section.ss-lines>.ss-container { max-width:1020px }
+body .ss-section.ss-lines>.ss-container,body .ss-index>.ss-container { max-width:1020px }
 body .ss-section.ss-lines .ss-head>p { max-width:70ch }
-body .ss-footer.ss-lines { background:#103e36; color:#edf9f6 }
+body .ss-footer.ss-lines { --text-muted:#cbe3db; background:#103e36; color:#edf9f6 }
+body .ss-footer .ss-footer-small { border-top:1px solid #648d80; padding-top:20px; color:var(--text-muted); font-size:.94rem; line-height:1.55 }
+body .ss-footer .ss-footer-title { font-size:1.08rem; font-weight:720; line-height:1.35; color:#fff }
+body .ss-footer .ss-footer-link:hover { color:#ffdf83 }
 body .ss-footer :is(a,h3,p) { color:inherit }
 body .ss-footer a { text-decoration:underline; text-decoration-color:#98bcb3; text-underline-offset:4px }
 #tool.ss-tool { display:flex; flex-direction:column; padding:clamp(16px,2.8vw,38px); min-width:0; gap:16px; align-items:stretch; background:#fffefa; border-radius:20px; border:1px solid #164638; box-shadow:0 6px 0 #17483b,0 18px 36px #5b4c1421 }
@@ -396,7 +407,29 @@ body .ss-footer a { text-decoration:underline; text-decoration-color:#98bcb3; te
   #tool #sm-block-title { font-size:1rem; padding-inline:10px }
 }
 body #main>.ss-page-head { width:100%; max-width:none; grid-column:full; margin-inline:auto; background:linear-gradient(#f8cc49,#ffdf83); padding:clamp(32px,4vw,56px) 20px 34px; text-align:center }
-body .ss-page-head>.ss-container { margin-inline:auto; display:grid; gap:16px }
+body .ss-page-head>.ss-container { margin-inline:auto; width:100%; max-width:1020px; display:grid; grid-template-columns:minmax(0,1fr); gap:16px }
+/* Paragraphs share the section body's class, but their text, links and punctuation form one sentence. */
+body main p.ss-body { display:block; overflow-wrap:anywhere; text-wrap:pretty; line-height:1.65 }
+body .ss-section p.ss-body { max-width:72ch }
+body main p.ss-body a.ss-quiet { display:inline; padding:0; border:none; min-block-size:0; font-weight:650 }
+body main :is(p.ss-body,.ss-plan-terms,.ss-legal-item dd,.ss-head p,.ss-point p) a { color:#065548; text-decoration:underline; text-underline-offset:.16em }
+body main .ss-legal-list { display:grid; gap:24px }
+body main .ss-legal-item dt { font-size:1.05rem; line-height:1.4; font-weight:700; color:#164f42 }
+body main .ss-legal-item dd { margin:5px 0 0; line-height:1.62; overflow-wrap:anywhere }
+body main .ss-closing-action { align-items:center; gap:12px 20px }
+body main :is(.ss-page-head .ss-cta-row,.ss-contact-actions,.ss-closing-action) .ss-button {
+  display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:11px 20px; max-width:100%;
+  border-radius:10px; background:#07594b; color:#fff; font-size:1rem; font-weight:660; line-height:1.35;
+  text-align:center; text-decoration:none; cursor:pointer; overflow-wrap:anywhere
+}
+body main :is(.ss-page-head .ss-cta-row,.ss-contact-actions,.ss-closing-action) .ss-button:hover { background:#03473b }
+body main .ss-contact-actions .ss-button:disabled { cursor:wait; background:#406257 }
+body main .ss-closing-action .ss-quiet { color:#07594b; border:none; padding:0; font-weight:620; text-decoration:underline; text-underline-offset:4px }
+body main .ss-plan-trust { font-size:.91rem; line-height:1.45; color:#40564e }
+@media (max-width:520px) {
+  body main :is(.ss-contact-actions,.ss-closing-action) .ss-button { width:100% }
+  body main .ss-closing-action { justify-content:center; gap:6px }
+}
 body .ss-page-head p.ss-body { font-size:1.01rem; max-width:64ch; margin:auto; line-height:1.6; text-wrap:balance }
 body .ss-section#plans { padding-top:28px; background:#fffdf7 }
 #plans.ss-section>.ss-container { max-width:900px; display:flex; flex-direction:column; gap:24px }

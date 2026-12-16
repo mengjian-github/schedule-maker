@@ -411,10 +411,49 @@ async function handleSite(request, env, pathname, method) {
   }
   if (pathname === "/api/_site/events" && method === "POST") {
     if (!rateLimit(`events:${clientIp(request)}`, 600)) return errorJson("rate_limited", 429);
-    // Aggregate intake: the kit's single {name, path, props, sid}. Aggregate
-    // mode never retains sid, attempt_id or a checkout reference.
-    try { await request.json(); } catch { /* accepted empty as well */ }
+    // First-party intake: the kit's single {name, path, props, sid} or a batch
+    // {events: [...]}. Page views and tool completions are recorded so step 1
+    // and step 8 of the funnel are counted on the site's own data. Aggregate
+    // mode never retains sid, attempt_id or a checkout reference: the session
+    // key is the sid when it is sent, otherwise a hash of the visitor IP, so
+    // no cookie and no sign-in are ever required.
+    let body;
+    try { body = await request.json(); } catch { return json({ ok: true }); }
+    const list = Array.isArray(body?.events) ? body.events : [body];
+    const ip = (await sha256Base64Url(clientIp(request))).slice(0, 24);
+    const day = new Date().toISOString().slice(0, 10);
+    const now = new Date().toISOString();
+    const statements = [];
+    for (const item of list) {
+      const name = String(item?.name ?? "").trim();
+      if (!name || name.length > 64) continue;
+      const path = String(item?.path ?? "").slice(0, 200);
+      const sid = typeof item?.sid === "string" && /^[0-9a-f]{16}$/.test(item.sid) ? item.sid : null;
+      const sessionKey = sid ? `s:${sid}` : `i:${ip}`;
+      const probe = item?.props?.probe === 1 || item?.props?.probe === true;
+      if (name === "page_view" && !probe) {
+        // One visit per session per day; the kit resends on every navigation.
+        statements.push(env.DB.prepare("INSERT OR IGNORE INTO shipsite_page_views (session_key, day, path, created_at) VALUES (?, ?, ?, ?)")
+          .bind(sessionKey, day, path, now));
+      } else if (name === "task_complete" && !probe) {
+        // A real result the tool produced; counts as a schedule created.
+        statements.push(env.DB.prepare("INSERT INTO shipsite_funnel_events (name, session_key, path, created_at) VALUES (?, ?, ?, ?)")
+          .bind(name, sessionKey, path, now));
+      }
+    }
+    if (statements.length) {
+      try { await env.DB.batch(statements); } catch { /* the visit still counts as accepted */ }
+    }
     return json({ ok: true });
+  }
+  if (pathname === "/api/_site/stats" && method === "GET") {
+    // The truthful number the pricing page shows: schedules created (real
+    // task_complete results) in the last 7 days, from this site's own record.
+    const since = new Date(Date.now() - 7 * 86400000).toISOString();
+    const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM shipsite_funnel_events WHERE name = 'task_complete' AND created_at >= ?")
+      .bind(since)
+      .first();
+    return json({ schedules_last_7_days: row?.n ?? 0 });
   }
   return null;
 }

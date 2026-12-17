@@ -1,8 +1,8 @@
 {
   "title": "Pricing – Free & Sync Plans | Schedule Maker Pro",
-  "description": "Schedule Maker is free to use with no account. Sync, the optional paid plan, keeps your schedules on up to 10 devices with 30 days of backup history: $4 a month or $36 a year.",
+  "description": "Schedule Maker is free to use with no account. Sync, with up to 10 devices and 30 days of backup history, is coming soon.",
   "h1": "Schedule Maker pricing",
-  "heroText": "One question decides it: do you want your schedules on more than one device? If not, everything else stays free.",
+  "heroText": "Build and export schedules for free without an account. Sync is coming soon. You can compare planned prices below, but you can’t subscribe yet.",
   "ctas": [
     {
       "label": "Build my schedule free",
@@ -21,12 +21,12 @@
           "body": "For students and workers using one device. Full offline editor, any number of local schedules, no watermark, templates, undo, and print, PNG and ICS export."
         },
         {
-          "title": "Sync — $4 a month",
-          "body": "Recommended. Your week follows you to every device, with automatic cloud backup, up to 10 synced devices and 30 days of backup history. Everything in Free stays offline-capable."
+          "title": "Sync — $4 a month (coming soon)",
+          "body": "Planned: automatic cloud backup, up to 10 synced devices and 30 days of backup history. Everything in Free stays offline-capable."
         },
         {
-          "title": "Sync — $3 a month",
-          "body": "Billed $36 yearly · save 25%. The same Sync features and limits as the monthly plan."
+          "title": "Sync — $36 a year (coming soon)",
+          "body": "Equivalent to $3 a month · save 25%. The same planned Sync features and limits as the monthly plan."
         }
       ]
     },
@@ -39,7 +39,7 @@
         "columns": [
           "Feature or limit",
           "Free",
-          "Sync"
+          "Sync (coming soon)"
         ],
         "rows": [
           {
@@ -80,26 +80,26 @@
       "items": [
         {
           "title": "How does renewal work?",
-          "body": "Sync renews at the billing interval you choose until you cancel. The hosted checkout shows any tax before you pay."
+          "body": "There are no Sync renewals yet. At launch, a monthly or yearly plan will renew at its chosen interval until cancelled, and checkout will show the price and any tax before payment."
         },
         {
           "title": "Which payment methods can I use?",
-          "body": "The hosted Stripe checkout accepts cards, Apple Pay, Google Pay and Link."
+          "body": "None yet: Sync is coming soon and no checkout is open. The available payment methods will be shown before any future purchase."
         },
         {
           "title": "How do I cancel?",
-          "body": "Cancel anytime from your account through the Stripe customer portal."
+          "body": "There is no Sync subscription to cancel yet. After launch, cancellation is planned from your account through the Stripe customer portal, at any time before the next renewal. The free builder has no account and nothing to cancel."
         },
         {
           "title": "How do refunds work?",
-          "body": "Refund eligibility and timing are in the [refund policy](/refund/). To request a review, use the [contact page](/contact/) and include your account email and charge date."
+          "body": "No Sync charge can be made yet. The [refund policy](/refund/) explains the terms that will apply to future charges and how to request a review through the [contact page](/contact/)."
         }
       ]
     },
     {
       "id": "trust",
-      "title": "Secure checkout",
-      "body": "Cancel anytime · [Refund terms](/refund/)."
+      "title": "Sync is coming soon",
+      "body": "No purchase, renewal or cancellation is active yet. The prices and benefits on this page are the planned offer. [Future cancellation and refund terms](/refund/)."
     }
   ],
   "schema": {
@@ -130,7 +130,7 @@
             "name": "How does renewal work?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Sync renews at the billing interval you choose until you cancel. The hosted checkout shows any tax before you pay."
+              "text": "There are no Sync renewals yet. At launch, a monthly or yearly plan will renew at its chosen interval until cancelled, and checkout will show the price and any tax before payment."
             }
           },
           {
@@ -138,7 +138,7 @@
             "name": "Which payment methods can I use?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The hosted Stripe checkout accepts cards, Apple Pay, Google Pay and Link."
+              "text": "None yet: Sync is coming soon and no checkout is open. The available payment methods will be shown before any future purchase."
             }
           },
           {
@@ -146,7 +146,7 @@
             "name": "How do I cancel?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Cancel anytime from your account through the Stripe customer portal."
+              "text": "There is no Sync subscription to cancel yet. After launch, cancellation is planned from your account through the Stripe customer portal, at any time before the next renewal. The free builder has no account and nothing to cancel."
             }
           },
           {
@@ -154,7 +154,7 @@
             "name": "How do refunds work?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Refund eligibility and timing are in the refund policy. To request a review, use the contact page and include your account email and charge date."
+              "text": "No Sync charge can be made yet. The refund policy explains the terms that will apply to future charges and how to request a review through the contact page."
             }
           }
         ]

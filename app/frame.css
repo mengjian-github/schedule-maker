@@ -438,6 +438,23 @@
     .ss-header-actions { margin-inline-start: auto; max-inline-size: 65%; white-space: normal; overflow-wrap: anywhere; gap: var(--space-2xs); }
     .ss-header-menu { display: block; }
   }
+  /* Narrow account headers already have the page gutter. Older sites add
+     another inset here and set the login label's font, padding and wrapping
+     inline. Keep the complete disabled message, with room for the drawer. */
+  @container ss-header (width < 26rem) {
+    .ss-header-row:has(> .ss-header-actions > [data-shipsite-account]) { padding-inline: 0 !important; gap: 6px; }
+  }
+  @container ss-nav (width < 26rem) {
+    .ss-header-row:has(> .ss-header-actions > [data-shipsite-account]) > .ss-brand { gap: 4px; font-size: 0.875rem; }
+    .ss-header-actions:has(> [data-shipsite-account]) { gap: 6px; }
+    .ss-header-actions:has(> [data-shipsite-account]) .ss-header-menu > summary { min-inline-size: 40px; justify-content: center; }
+    .ss-header-actions > [data-shipsite-account] > [data-shipsite-google-login] {
+      box-sizing: border-box; max-inline-size: 6.25rem; justify-content: center; text-align: center;
+      font-size: var(--step--1) !important; line-height: 1.2 !important; padding: 4px 6px !important;
+      white-space: normal !important; text-wrap: balance;
+    }
+    .ss-header-actions > [data-shipsite-account] > button[aria-expanded] { max-inline-size: 6.25rem !important; }
+  }
   .ss-footer { padding-block: var(--ss-section) var(--ss-group); }
   .ss-footer > .ss-container { grid-column: feature; display: flex; flex-direction: column; gap: var(--ss-group); }
   .ss-footer-columns { display: grid; gap: var(--ss-group); grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); }

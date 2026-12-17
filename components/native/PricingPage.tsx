@@ -20,7 +20,6 @@ type PricingSection = {
   };
 };
 type Cta = {
-  label: string;
   href: string;
   primary?: boolean;
   action?: string;
@@ -72,44 +71,39 @@ function TrustLine({ count }: { count: ScheduleCount }) {
 }
 
 function SyncCard({
-  count,
   product,
   title,
   price,
   note,
   save,
   featured,
-  label,
 }: {
-  count: ScheduleCount;
   product: string;
   title: string;
   price: string;
   note: string;
   save?: string;
   featured?: boolean;
-  label: string;
 }) {
   return (
     <article className={`ss-plan-card${featured ? " ss-plan-card-featured" : ""}`}>
-      <h3 className="ss-plan-name">{title}</h3>
+      <h3 className="ss-plan-name">{title} · Coming soon</h3>
       <p className="ss-plan-price">
         {price}
         {save ? <span className="ss-plan-save"> {save}</span> : null}
       </p>
-      <p className="ss-plan-note">{note}</p>
-      <TrustLine count={count} />
+      <p className="ss-plan-note">{note} · auto-renews</p>
       <p className="ss-plan-terms">{product === "sync-annual" ? "$36/year" : "$4/month"} — cancel anytime · <a href="/refund/">Cancellation and refund terms</a></p>
       <ul className="ss-plan-list">
-        <li>Your week follows you to every device</li>
+        <li>Access your week across synced devices</li>
         <li>Automatic cloud backup of every schedule</li>
         <li>Up to 10 synced devices</li>
         <li>30 days of backup history</li>
       </ul>
       <p className="ss-plan-soon" aria-live="polite">
-        {label} — Coming soon
+        Planned subscription
       </p>
-      <p className="ss-plan-trust ss-small">Sync is an upgrade, not a paywall — every schedule you build now stays free and saved on your own device.</p>
+      <p className="ss-plan-trust ss-small">Cancel before the next renewal through the billing portal in your account. Your local schedules stay free.</p>
     </article>
   );
 }
@@ -123,14 +117,12 @@ export default function PricingPage() {
 
   const yearlyCard = (
     <SyncCard
-      count={count}
       product="sync-annual"
       title="Sync — yearly"
-      price="$3"
-      note="per month · billed $36 yearly"
+      price="$36"
+      note="per year · equivalent to $3/month"
       save="save 25%"
       featured
-      label="Sync my schedule yearly"
     />
   );
 
@@ -145,7 +137,7 @@ export default function PricingPage() {
           </div>
         </div>
 
-        <Section id="plans" title="Free or Sync" lead="Everything the editor does is free on every device you plan on. Sync adds the account, the cloud backup and the other screens.">
+        <Section id="plans" title="Free or Sync" lead="Free saves schedules on this device. Sync will add automatic cloud backup and access across devices.">
           <div className="ss-billing-toggle" role="group" aria-label="Billing period">
             <button
               type="button"
@@ -164,12 +156,12 @@ export default function PricingPage() {
               Yearly <span className="ss-toggle-hint">save 25%</span>
             </button>
           </div>
+          <TrustLine count={count} />
           <div className="ss-plan-grid" data-billing={period}>
             <article className="ss-plan-card">
               <h3 className="ss-plan-name">Free</h3>
               <p className="ss-plan-price">$0</p>
               <p className="ss-plan-note">For planning on one device</p>
-              <TrustLine count={count} />
               <p className="ss-plan-terms">No sign-up, nothing to cancel · <a href="/refund/">Cancellation and refund terms</a></p>
               <ul className="ss-plan-list">
                 <li>Full offline editor, no account</li>
@@ -184,13 +176,11 @@ export default function PricingPage() {
             {period === "month" ? (
               <>
                 <SyncCard
-                  count={count}
                   product="sync"
                   title="Sync — monthly"
                   price="$4"
                   note="per month"
                   featured
-                  label="Sync my schedule"
                 />
                 <noscript>{yearlyCard}</noscript>
               </>

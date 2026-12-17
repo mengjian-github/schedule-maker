@@ -19,15 +19,15 @@
     {
       "id": "how-it-works",
       "title": "How it works",
-      "body": "You edit one clear weekly grid, Monday to Sunday, hour by hour. Three moves cover the whole job.",
+      "body": "You edit one clear weekly grid, Monday to Sunday, hour by hour. Four steps cover the whole job.",
       "steps": [
         {
           "title": "Add your fixed times",
           "body": "Give a block a name, a day, a start and an end (or just a duration) and it lands on the grid at that exact time, repeating on the same slot every week. A lab that meets twice can carry an occurrences count."
         },
         {
-          "title": "See clashes immediately",
-          "body": "When two blocks overlap, the collision is flagged in red with the reason — which two blocks, and the exact range they fight over — so you catch a class that runs into a shift before the week starts, not during it."
+          "title": "Class schedule maker: can I fit a shift after lab?",
+          "body": "Subtract travel time from the gap between class and work. If Monday lab runs 9:00–11:00 a.m. and your shift starts at 10:45 a.m., the grid flags both blocks in red and shows the 15-minute overlap (10:45–11:00 a.m.). A 20-minute commute makes 11:20 a.m. the earliest you can start. An 11:30 a.m. shift leaves 10 minutes to spare. Enter the commute (11:00–11:20 a.m.) as a separate fixed block in the [schedule form](#tool). Travel time isn’t detected automatically."
         },
         {
           "title": "Let flexible items fall into free time",

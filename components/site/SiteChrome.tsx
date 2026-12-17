@@ -71,6 +71,7 @@ export function SiteFooter({ config = siteConfig }: FooterProps) {
             © {new Date().getFullYear()} {config.brandName}. Free weekly schedules, built in your
             browser.
           </p>
+          <p><a href="mailto:hello@schedule-maker.com">hello@schedule-maker.com</a></p>
           {config.footerNote ? <p>{config.footerNote}</p> : null}
         </>
       }

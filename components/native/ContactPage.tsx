@@ -58,6 +58,7 @@ export default function ContactPage() {
           <div className="ss-container">
             <h1>{c.h1}</h1>
             <p className="ss-body">{c.heroText ? inline(c.heroText) : null}</p>
+            <p className="ss-body">Email: <a href="mailto:hello@schedule-maker.com">hello@schedule-maker.com</a></p>
             {cta ? (
               <p className="ss-cta-row">
                 <a className="ss-button" href={cta.href}>

@@ -27,6 +27,7 @@ export default function LegalDoc({
           <div className="ss-container">
             <h1>{content.h1}</h1>
             {content.heroText ? <p className="ss-body">{inline(content.heroText)}</p> : null}
+            <p className="ss-body">Email: <a href="mailto:hello@schedule-maker.com">hello@schedule-maker.com</a></p>
             {cta ? (
               <p className="ss-cta-row">
                 <a className={cta.primary ? "ss-button ss-button-primary" : "ss-button"} href={cta.href}>

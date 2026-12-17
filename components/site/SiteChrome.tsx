@@ -34,7 +34,9 @@ export function SiteHeader({ config = siteConfig, currentPath }: HeaderProps) {
     href === "/" ? path === "/" : path === href || path.startsWith(href.replace(/\/$/, "") + "/");
 
   return (
-    <Header
+    <>
+      <a className="ss-skip-link" href="#main">Skip to main content</a>
+      <Header
       brand={
         <a className="ss-brand" href="/" aria-label={`${config.brandName} home`}>
           <BrandLogo config={config} />
@@ -51,7 +53,8 @@ export function SiteHeader({ config = siteConfig, currentPath }: HeaderProps) {
           {item.label}
         </a>
       ))}
-    />
+      />
+    </>
   );
 }
 

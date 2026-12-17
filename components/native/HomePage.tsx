@@ -64,7 +64,7 @@ export default function HomePage() {
         <Closing
           id="start-now"
           title="Lay out this week in minutes"
-          line={home.heroText}
+          line={<>Last updated: <time dateTime="2026-12-15">15 December 2026</time></>}
           action={
             <>
               <a className="ss-button ss-button-primary" href="#tool">

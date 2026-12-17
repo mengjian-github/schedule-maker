@@ -71,6 +71,7 @@ function TrustLine({ count }: { count: ScheduleCount }) {
 }
 
 function SyncCard({
+  count,
   product,
   title,
   price,
@@ -78,6 +79,7 @@ function SyncCard({
   save,
   featured,
 }: {
+  count: ScheduleCount;
   product: string;
   title: string;
   price: string;
@@ -94,6 +96,7 @@ function SyncCard({
       </p>
       <p className="ss-plan-note">{note} · auto-renews</p>
       <p className="ss-plan-terms">{product === "sync-annual" ? "$36/year" : "$4/month"} — cancel anytime · <a href="/refund/">Cancellation and refund terms</a></p>
+      <TrustLine count={count} />
       <ul className="ss-plan-list">
         <li>Access your week across synced devices</li>
         <li>Automatic cloud backup of every schedule</li>
@@ -103,7 +106,7 @@ function SyncCard({
       <p className="ss-plan-soon" aria-live="polite">
         Planned subscription
       </p>
-      <p className="ss-plan-trust ss-small">Cancel before the next renewal through the billing portal in your account. Your local schedules stay free.</p>
+      <p className="ss-small">Cancel before the next renewal through the billing portal in your account. Your local schedules stay free.</p>
     </article>
   );
 }
@@ -117,6 +120,7 @@ export default function PricingPage() {
 
   const yearlyCard = (
     <SyncCard
+      count={count}
       product="sync-annual"
       title="Sync — yearly"
       price="$36"
@@ -156,13 +160,13 @@ export default function PricingPage() {
               Yearly <span className="ss-toggle-hint">save 25%</span>
             </button>
           </div>
-          <TrustLine count={count} />
           <div className="ss-plan-grid" data-billing={period}>
             <article className="ss-plan-card">
               <h3 className="ss-plan-name">Free</h3>
               <p className="ss-plan-price">$0</p>
               <p className="ss-plan-note">For planning on one device</p>
               <p className="ss-plan-terms">No sign-up, nothing to cancel · <a href="/refund/">Cancellation and refund terms</a></p>
+              <TrustLine count={count} />
               <ul className="ss-plan-list">
                 <li>Full offline editor, no account</li>
                 <li>Any number of local schedules</li>
@@ -176,6 +180,7 @@ export default function PricingPage() {
             {period === "month" ? (
               <>
                 <SyncCard
+                  count={count}
                   product="sync"
                   title="Sync — monthly"
                   price="$4"

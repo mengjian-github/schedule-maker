@@ -198,7 +198,8 @@ export function track(name: string, props: Props = {}, options: { kit?: boolean;
   } else if (/^(?:task_|cta_click$|paywall_shown$|price_view$|export$)/.test(name) && !body.attempt_id) body.attempt_id = attemptId();
   // Mirror the platform exclusion contract. Never forward QA run ids.
   const marked = (v: unknown) => v === 1 || v === true || (typeof v === "string" && /^(1|true)$/i.test(v.trim()));
-  if (automated() || marked(body.probe) || marked(body.synthetic) || marked(body.test)
+  if (automated() || [body.self_test, body.own_or_test, body.ownOrTest, body.is_test, body.qa_probe].some(marked)
+    || marked(body.probe) || marked(body.synthetic) || marked(body.test)
     || body.livemode === false || body.livemode === 0 || /^(false|0)$/i.test(String(body.livemode).trim())
     || /^(test|sandbox)$/i.test(String(body.mode).trim()) || /^(probe|smoke|deploy_probe)_/i.test(name)
     || [body.test_run_id,body.testRunId].some(value => typeof value === "string" && value.trim())) body.probe = 1;
@@ -284,6 +285,14 @@ export function pageView(): void {
   // navigation happens during the usual own-helper detection delay.
   if (measurementMode === "session") track("page_view", props, { kit: true });
   else trackSeen("page_view", props);
+  // A return parameter is only a browser observation. Never accept a paid
+  // status or a payment identifier here. Don't replay it on refresh.
+  if (first && navigation?.type !== "reload" && navigation?.type !== "back_forward") {
+    const returns = new URLSearchParams(w.location.search).getAll("checkout");
+    if (returns.length === 1 && /^(cancelled|canceled|failed)$/.test(returns[0]!)) {
+      track(returns[0] === "failed" ? "checkout_failure_return" : "checkout_cancel_return", {}, { kit: true });
+    }
+  }
   delete w.__shipsitePricingVisible;
   const path = w.location.pathname;
   if (/^\/(?:pricing|plans)\/?$/.test(path) && mayReport()) {

@@ -11,6 +11,7 @@ type HomeSection = { id: string; title: string; body?: string; steps?: Step[]; i
 type FaqItem = { question: string; answer: string };
 
 const sections = home.sections as HomeSection[];
+const sample = sections.find((section) => section.id === "start");
 const faq = home.faq as FaqItem[];
 
 function sectionChildren(section: HomeSection): ReactNode {
@@ -38,7 +39,7 @@ export default function HomePage() {
           Last updated <time dateTime={home.lastUpdated}>17 December 2026</time>
         </p>
 
-        {sections.map((section, index) => (
+        {sections.filter((section) => section !== sample).map((section, index) => (
           <Section
             key={section.id}
             id={section.id}
@@ -48,18 +49,18 @@ export default function HomePage() {
             className={index === 0 ? "ss-home-lede" : undefined}
           >
             {sectionChildren(section)}
-            {section.id === "start" ? (
-              <p className="ss-body">
-                <a className="ss-quiet" href="#tool">
-                  Open the schedule builder
-                </a>{" "}
-                and press <strong>Try a sample</strong> for a filled-in example week you can edit.
-              </p>
-            ) : null}
           </Section>
         ))}
 
         <Section id="questions" title="Questions about Schedule Maker">
+          {sample && (
+            <div id={sample.id}>
+              <Faq items={[{
+                question: sample.title,
+                answer: <>{sample.body}{" "}<a className="ss-quiet" href="#tool">Open the schedule builder</a></>,
+              }]} />
+            </div>
+          )}
           <Faq items={faq.map((item) => ({ question: item.question, answer: item.answer, key: item.question }))} />
         </Section>
 

@@ -205,6 +205,14 @@
      anything else written into the head (a sentence, an eyebrow, a badge, a picture) fall in below the tool, on the
      content line: the head is not a box of its own, its H1 is the only part placed above the tool. ─────────────── */
   .ss-hero { padding-block: var(--space-s-m) var(--ss-section); row-gap: var(--ss-related); }
+  /* One gap between a plain introduction and its contact form. Keep
+     bands and tool heroes independent. */
+  .ss-hero:not(.ss-band):not(:has(.ss-hero-tool, .ss-tool, form)):has(+ .ss-section:not(.ss-band) form[data-shipsite-contact]) {
+    padding-block-end: var(--ss-group);
+  }
+  .ss-hero:not(.ss-band):not(:has(.ss-hero-tool, .ss-tool, form)) + .ss-section:not(.ss-band):has(form[data-shipsite-contact]) {
+    padding-block-start: 0;
+  }
   .ss-hero > .ss-hero-head { display: contents; }
   .ss-hero-head > * { grid-column: content; order: 3; margin-block: 0; }
   .ss-hero-head > :is(h1, :has(h1)) { grid-column: feature; order: 1; justify-self: center; max-inline-size: 100%; text-align: center; margin-block-end: var(--space-2xs-xs); }
@@ -390,6 +398,47 @@
   .ss-plan-features > li::before { content: "\2713"; color: var(--accent, currentColor); font-weight: 700; }
   .ss-plan-action { display: flex; flex-direction: column; margin-block-start: auto; padding-block-start: var(--ss-related); }
   .ss-plan-action > :where(a, button) { inline-size: 100%; }
+  /* Count the active billing period, including any shared plan. Leave
+     custom card bodies and other tier counts on the flexible layout. */
+  .ss-plans-wrap:where(
+    :not(:has(> .ss-plan-periods)):has(> .ss-plans > :nth-child(3):last-child),
+    :has(> .ss-plan-periods input[value="month"]:checked):has(> .ss-plans > :nth-child(3 of :not([data-billing="year"])):nth-last-child(1 of :not([data-billing="year"]))),
+    :has(> .ss-plan-periods input[value="year"]:checked):has(> .ss-plans > :nth-child(3 of :not([data-billing="month"])):nth-last-child(1 of :not([data-billing="month"])))
+  ):not(:has(> .ss-plans > :is(:not(.ss-plan), [hidden]),
+             > .ss-plans > .ss-plan > :not(.ss-plan-name, .ss-plan-price, .ss-plan-terms, .ss-plan-features, .ss-plan-action))) {
+    container: ss-three-plans / inline-size;
+  }
+  @container ss-three-plans (width < 44rem) {
+    .ss-plans { grid-template-columns: minmax(0, 1fr); }
+  }
+  @container ss-three-plans (min-width: 44rem) {
+    .ss-plans { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ss-plans > .ss-plan { min-inline-size: 0; overflow-wrap: anywhere; }
+    /* Independent flex cards remain the fallback. Optional rows collapse
+       if no plan uses them. A retry notice inside an action is not a row. */
+    @supports (grid-template-rows: subgrid) {
+      .ss-plans { row-gap: 0; }
+      .ss-plans > .ss-plan { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; grid-row: span 5; row-gap: 0; }
+      .ss-plan > * + * { margin-block-start: var(--ss-related); }
+      .ss-plan > .ss-plan-name { grid-row: 1; }
+      .ss-plan > .ss-plan-price { grid-row: 2; }
+      .ss-plan > .ss-plan-terms { grid-row: 3; }
+      /* Share a row when the cards with terms have no benefits list.
+         A hidden monthly list must not reserve space on annual plans. */
+      .ss-plans:not(:has(> .ss-plan > .ss-plan-terms + .ss-plan-features)),
+      .ss-plans-wrap:has(> .ss-plan-periods input[value="month"]:checked) > .ss-plans:not(:has(> .ss-plan:not([data-billing="year"]) > .ss-plan-terms + .ss-plan-features)),
+      .ss-plans-wrap:has(> .ss-plan-periods input[value="year"]:checked) > .ss-plans:not(:has(> .ss-plan:not([data-billing="month"]) > .ss-plan-terms + .ss-plan-features)) {
+        --ss-benefit-row: 3 / span 2;
+      }
+      .ss-plan > .ss-plan-features { grid-row: var(--ss-benefit-row, 4); }
+      .ss-plan > .ss-plan-action { grid-row: 5; }
+      .ss-plan-action > :where(a, button) { flex: auto; }
+    }
+  }
+  @container ss-three-plans (44rem <= width < 60rem) {
+    .ss-plans { column-gap: var(--ss-related); }
+    .ss-plans > .ss-plan { padding: var(--space-s); }
+  }
   /* Bare elements in the page's content look designed without a class (2026-12-12: a later change wrote a raw table,
      details, audio or a long button label and each sat unstyled on Slowed and Reverb, Mashup Maker, BPM Finder and Bank
      Statement Converter). Each selector is a :where() in the kit's layer, so any rule of the site's own wins.

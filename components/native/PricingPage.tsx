@@ -138,6 +138,9 @@ export default function PricingPage() {
           <div className="ss-container">
             <h1 className="text-display">{pricing.h1}</h1>
             <p className="ss-body">{inline(pricing.heroText)}</p>
+            <p className="ss-small">
+              Last updated <time dateTime={pricing.lastUpdated}>{pricing.lastUpdated}</time>
+            </p>
           </div>
         </div>
 

@@ -35,9 +35,12 @@ const comparison = sections.find((s) => s.id === "comparison");
 type ScheduleCount = number | "loading" | "unavailable";
 
 function useScheduleCount(): ScheduleCount {
-  const [count, setCount] = useState<ScheduleCount>("loading");
+  // Static HTML must not promise a pending request when scripts are disabled.
+  const [count, setCount] = useState<ScheduleCount>("unavailable");
   useEffect(() => {
+    setCount("loading");
     const controller = new AbortController();
+    let active = true;
     const timeout = window.setTimeout(() => controller.abort(), 10000);
     fetch("/api/_site/stats", { signal: controller.signal, cache: "no-store" })
       .then(async (response) => {
@@ -46,10 +49,11 @@ function useScheduleCount(): ScheduleCount {
         const value = data?.schedules_last_7_days;
         return !data?.error && Number.isSafeInteger(value) && value >= 0 ? value : "unavailable";
       })
-      .then(setCount)
-      .catch(() => setCount("unavailable"))
+      .then((value) => { if (active) setCount(value); })
+      .catch(() => { if (active) setCount("unavailable"); })
       .finally(() => window.clearTimeout(timeout));
     return () => {
+      active = false;
       window.clearTimeout(timeout);
       controller.abort();
     };
@@ -117,6 +121,19 @@ export default function PricingPage() {
     document.documentElement.dataset.billing = period;
   }, [period]);
 
+  const yearlyCard = (
+    <SyncCard
+      count={count}
+      product="sync-annual"
+      title="Sync — yearly"
+      price="$3"
+      note="per month · billed $36 yearly"
+      save="save 25%"
+      featured
+      label="Sync my schedule yearly"
+    />
+  );
+
   return (
     <>
       <SiteHeader />
@@ -165,41 +182,19 @@ export default function PricingPage() {
               </a>
             </article>
             {period === "month" ? (
-              <SyncCard
-                count={count}
-                product="sync"
-                title="Sync — monthly"
-                price="$4"
-                note="per month"
-                featured
-                label="Sync my schedule"
-              />
-            ) : (
-              <SyncCard
-                count={count}
-                product="sync-annual"
-                title="Sync — yearly"
-                price="$3"
-                note="per month · billed $36 yearly"
-                save="save 25%"
-                featured
-                label="Sync my schedule yearly"
-              />
-            )}
-            <noscript>
-              <div className="ss-plan-grid">
-                <SyncCard count="unavailable" product="sync" title="Sync — monthly" price="$4" note="per month" label="Sync my schedule" />
+              <>
                 <SyncCard
-                  count="unavailable"
-                  product="sync-annual"
-                  title="Sync — yearly"
-                  price="$3"
-                  note="per month · billed $36 yearly"
-                  save="save 25%"
-                  label="Sync my schedule yearly"
+                  count={count}
+                  product="sync"
+                  title="Sync — monthly"
+                  price="$4"
+                  note="per month"
+                  featured
+                  label="Sync my schedule"
                 />
-              </div>
-            </noscript>
+                <noscript>{yearlyCard}</noscript>
+              </>
+            ) : yearlyCard}
           </div>
             <p className="ss-cta-row">
               <a className="ss-button" href="/">

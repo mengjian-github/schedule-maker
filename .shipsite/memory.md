@@ -18,7 +18,7 @@ _(none yet)_
 _(none yet)_
 
 ## Open issues
-_(none yet)_
+- 2026-12-17 · Sync remains Coming soon; hosted payment methods, renewal and customer portal cancellation have not been verified live. — why: Free-first preview excludes checkout and sign-in; the owner requested no transactions. (from run_026a7c83-dab)
 
 ## Lessons
 - 2026-12-15 · lib/shipsite-funnel.js was never written by the platform on this site; the verbatim source exists in the sibling repo /mnt/HC_Volume_105300089/gh-runners/site-bpm-finder/_work/bpm-finder/bpm-finder/repo/lib/selling-funne — why: run_build_check refuses until the file exists; admission had already passed, so the module-not-found was the only failure; three hand_offs produced no file. (from run_21b07d10-d67)

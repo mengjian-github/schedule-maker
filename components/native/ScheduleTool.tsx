@@ -34,33 +34,44 @@ function openDb(): Promise<IDBDatabase> {
     req.onupgradeneeded = () => {
       if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE);
     };
-    req.onsuccess = () => resolve(req.result);
+    let blocked = false;
+    req.onblocked = () => {
+      blocked = true;
+      reject(new Error("Storage blocked"));
+    };
+    req.onsuccess = () => blocked ? req.result.close() : resolve(req.result);
     req.onerror = () => reject(req.error);
   });
 }
 
 async function loadSaved(): Promise<SavedSchedule | null> {
+  const db = await openDb();
   try {
-    const db = await openDb();
-    return await new Promise((resolve, reject) => {
+    return await new Promise<SavedSchedule | null>((resolve, reject) => {
       const tx = db.transaction(STORE, "readonly");
       const req = tx.objectStore(STORE).get(KEY);
-      req.onsuccess = () => resolve((req.result as SavedSchedule) ?? null);
-      req.onerror = () => reject(req.error);
+      tx.oncomplete = () => resolve((req.result as SavedSchedule) ?? null);
+      tx.onabort = () => reject(tx.error);
+      tx.onerror = () => reject(tx.error);
     });
-  } catch {
-    return null;
+  } finally {
+    db.close();
   }
 }
 
 async function saveSchedule(data: SavedSchedule): Promise<void> {
   const db = await openDb();
-  await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(STORE, "readwrite");
-    tx.objectStore(STORE).put(data, KEY);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-  });
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).put(data, KEY);
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
+      tx.onerror = () => reject(tx.error);
+    });
+  } finally {
+    db.close();
+  }
 }
 
 // --- PNG export: the grid drawn onto a canvas from the real block data ---
@@ -184,8 +195,9 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
   const [status, setStatus] = useState<Status>(null);
   const [toolState, setToolState] = useState<"idle" | "success" | "error">("idle");
   const [errorCode, setErrorCode] = useState<string | undefined>(undefined);
-  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "failed">("idle");
   const [loaded, setLoaded] = useState(false);
+  const readFailed = useRef(false);
   const titleRef = useRef<HTMLInputElement>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [example, setExample] = useState<{ saved: SavedSchedule; draft: typeof form } | null>(null);
@@ -211,6 +223,13 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
       setSaveState("saved");
       setToolState((saved.blocks?.length ?? 0) > 0 ? "success" : "idle");
       setLoaded(true);
+    }).catch(() => {
+      // An unreadable schedule is different from an empty one. Leave
+      // autosave off so a temporary read error cannot erase the saved week.
+      if (!alive) return;
+      readFailed.current = true;
+      setSaveState("failed");
+      setLoaded(true);
     });
     return () => {
       alive = false;
@@ -219,15 +238,17 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
 
   // Autosave (debounced).
   useEffect(() => {
-    if (!loaded || example) return;
+    if (!loaded || example || readFailed.current) return;
+    let active = true;
     setSaveState("saving");
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
       saveSchedule({ title, weekStart, paperSize, blocks })
-        .then(() => setSaveState("saved"))
-        .catch(() => setSaveState("idle"));
+        .then(() => { if (active) setSaveState("saved"); })
+        .catch(() => { if (active) setSaveState("failed"); });
     }, 400);
     return () => {
+      active = false;
       if (saveTimer.current) clearTimeout(saveTimer.current);
     };
   }, [title, weekStart, paperSize, blocks, loaded, example]);
@@ -568,8 +589,10 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
         </div>
       ) : null}
       <div className="sm-side-actions" data-no-print="">
-        <span className="sm-save" data-save-state="" data-state={example ? undefined : saveState === "saved" ? "saved" : saveState === "saving" ? "saving" : undefined}>
-          {example ? "Sample only · your week stays separate" : saveState === "saving" ? strings.saveSaving : saveState === "saved" ? strings.saveSaved : strings.saveOffline}
+        <span className="sm-save" data-save-state="" data-state={example || saveState === "idle" ? undefined : saveState}>
+          {example ? "Sample only · your week stays separate" : saveState === "failed" ?
+            <span role="alert">Not saved. Browser storage is unavailable. Export or copy your schedule before leaving this page.</span>
+            : saveState === "saving" ? strings.saveSaving : saveState === "saved" ? strings.saveSaved : strings.saveOffline}
         </span>
       </div>
     </ToolFrame>

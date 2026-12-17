@@ -1338,6 +1338,7 @@
   ],
   "footerNote": "Schedule Maker is an independent tool made for one person's week. Free schedules stay in your browser; Sync is optional.",
   "attribution": false,
+  "contactEmail": "hello@schedule-maker.com",
   "freeFirstLaunch": {
     "reason": "no_domain",
     "deferred": [

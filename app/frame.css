@@ -286,6 +286,19 @@
   .ss-field > .ss-field-control { grid-column: 1; min-inline-size: 0; }
   .ss-field > .ss-field-value { grid-column: 2; font-variant-numeric: tabular-nums; text-align: end; }
   .ss-field > .ss-field-control:last-child { grid-column: 1 / -1; }
+  /* A contact form can use bare label/control pairs without a Fields grid.
+     Keep each label closer to its own control than to the previous one. */
+  :where(form.ss-contact[data-shipsite-contact]:has(> .ss-field + .ss-field)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ss-related);
+    justify-items: start;
+  }
+  :where(form.ss-contact[data-shipsite-contact]) > .ss-field:where(:has(> label + :is(input, select, textarea))) {
+    grid-template-columns: minmax(0, 1fr);
+    justify-self: stretch;
+    min-inline-size: 0;
+  }
   /* A newly revealed label should not move the existing controls. Take the shared label
      width from the available space, so separate settings groups use the same edge. */
   @container ss-form (min-width: 32rem) {
@@ -367,6 +380,8 @@
   .ss-plan[data-featured] { border-color: var(--accent, currentColor); box-shadow: 0 0 0 1px var(--accent, currentColor); }
   .ss-plan > * { margin-block: 0; }
   .ss-plan-name { font-size: var(--step-1); }
+  :where(.ss-plan-name:has(> .ss-plan-rec)) { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2xs); }
+  :where(.ss-plan-name > .ss-plan-rec) { font-size: var(--step--1); overflow-wrap: anywhere; }
   .ss-plan-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3xs); }
   .ss-plan-amount { font-size: var(--step-4); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
   .ss-plan-period, .ss-plan-terms { font-size: var(--step--1); color: var(--text-muted, inherit); }

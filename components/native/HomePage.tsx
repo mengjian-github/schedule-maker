@@ -4,7 +4,6 @@ import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { uiStringsFor } from "@/lib/ui-strings";
 import { siteConfig } from "@/lib/site-config";
 import ScheduleTool from "./ScheduleTool";
-import { inline } from "@/components/Layout";
 import type { ReactNode } from "react";
 
 type Step = { title?: string; body?: string };
@@ -35,6 +34,10 @@ export default function HomePage() {
           <ScheduleTool strings={strings} />
         </HeroTool>
 
+        <p className="ss-updated ss-container">
+          Last updated <time dateTime={home.lastUpdated}>17 December 2026</time>
+        </p>
+
         {sections.map((section, index) => (
           <Section
             key={section.id}
@@ -44,7 +47,6 @@ export default function HomePage() {
             level={2}
             className={index === 0 ? "ss-home-lede" : undefined}
           >
-            {index === 0 && home.heroText ? <p className="ss-body">{inline(home.heroText)}</p> : null}
             {sectionChildren(section)}
             {section.id === "start" ? (
               <p className="ss-body">

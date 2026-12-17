@@ -2,6 +2,7 @@
 // Times are minutes since midnight. The tool speaks 12-hour clock, en dash between times.
 
 export type BlockType = "fixed" | "flexible";
+export type RepeatRule = "every-week" | "this-week";
 
 export interface Block {
   id: string;
@@ -10,6 +11,7 @@ export interface Block {
   type: BlockType;
   start: number; // minutes since midnight
   end: number;
+  repeat?: RepeatRule; // older saved schedules default to every week
 }
 
 export const DAYS_MON = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -119,6 +121,7 @@ export interface FormValues {
   windowStart: string;
   windowEnd: string;
   occurrences: number;
+  repeat: RepeatRule;
 }
 
 export interface AddResult {
@@ -136,7 +139,7 @@ export function addFixedBlock(blocks: Block[], form: FormValues, weekStart: stri
   const end = parseTime(form.end);
   if (start === null || end === null) return { ok: false, errorCode: "bad-time", message: "Enter a time like 9:00 AM." };
   if (end <= start) return { ok: false, errorCode: "end-before-start", message: "End time must be after start time." };
-  const block: Block = { id: uid(), title, day, type: "fixed", start, end };
+  const block: Block = { id: uid(), title, day, type: "fixed", start, end, repeat: form.repeat };
   const next = [...blocks, block];
   const collision = findCollisions(next, day)
     .filter((c) => c.between.some((b) => b.id === block.id))
@@ -157,7 +160,7 @@ export function addFlexibleBlock(blocks: Block[], form: FormValues): AddResult {
   const fit = firstFit(blocks, { day, duration, windowStart, windowEnd, occurrences: form.occurrences });
   if (!fit.placed) return { ok: false, errorCode: "no-fit", message: fit.error };
   const last = fit.placed[fit.placed.length - 1];
-  const block: Block = { id: uid(), title, day, type: "flexible", start: last.start, end: last.end };
+  const block: Block = { id: uid(), title, day, type: "flexible", start: last.start, end: last.end, repeat: form.repeat };
   const gap = last.start - (windowStart === last.start ? windowStart : precedingEnd(blocks, day, last.start));
   return {
     ok: true,
@@ -207,7 +210,7 @@ export function buildIcs(title: string, blocks: Block[]): string {
       `DTSTAMP:${icsStamp(base)}`,
       `DTSTART:${icsStamp(s)}`,
       `DTEND:${icsStamp(e)}`,
-      `RRULE:FREQ=WEEKLY;BYDAY=${icsDay(b.day)}`,
+      ...(b.repeat !== "this-week" ? [`RRULE:FREQ=WEEKLY;BYDAY=${icsDay(b.day)}`] : []),
       `SUMMARY:${b.title.replace(/([,;\\])/g, "\\$1")}`,
       "END:VEVENT"
     );

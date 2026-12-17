@@ -296,6 +296,7 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
       windowStart: form.windowStart,
       windowEnd: form.windowEnd,
       occurrences: Math.max(1, parseInt(form.occurrences, 10) || 1),
+      repeat: form.repeat as "every-week" | "this-week",
     };
     const result =
       values.blockType === "flexible" ? addFlexibleBlock(blocks, values) : addFixedBlock(blocks, values, weekStart);
@@ -539,10 +540,11 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
             <section className="sm-day" key={day} data-empty={items.length ? undefined : ""}>
               <h3>{day}</h3>
               {items.map(b => (
-                <div key={b.id} data-schedule-block="" data-conflict={conflicts.has(b.id) ? "true" : undefined}
+                <div key={b.id} data-schedule-block="" data-repeat={b.repeat ?? "every-week"} data-conflict={conflicts.has(b.id) ? "true" : undefined}
                   data-flex-placed={b.type === "flexible" ? "" : undefined}>
                   <strong>{b.title}</strong>
                   <span className="sm-hours" title={fmtRange(b.start,b.end)}>{weekHours(b.start,b.end)}</span>
+                  <span className="sm-hours">{b.repeat === "this-week" ? strings.repeatThisWeek : strings.repeatEveryWeek}</span>
                   <button data-no-print="" type="button" className="sm-remove" aria-label={"Remove " + b.title}
                     onClick={() => removeBlock(b.id)}>Remove</button>
                 </div>
@@ -555,7 +557,7 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
         <summary>{strings.outputLabel}</summary>
         <ol className="sm-list">
           {ordered.map((b) => (
-            <li key={b.id}>{fmtBlock(b)}</li>
+            <li key={b.id} data-repeat={b.repeat ?? "every-week"}>{fmtBlock(b)} · {b.repeat === "this-week" ? strings.repeatThisWeek : strings.repeatEveryWeek}</li>
           ))}
         </ol>
       </details>

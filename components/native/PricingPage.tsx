@@ -77,6 +77,7 @@ function SyncCard({
   note,
   save,
   featured,
+  count,
 }: {
   product: string;
   title: string;
@@ -84,6 +85,7 @@ function SyncCard({
   note: string;
   save?: string;
   featured?: boolean;
+  count: ScheduleCount;
 }) {
   return (
     <article className={`ss-plan-card${featured ? " ss-plan-card-featured" : ""}`}>
@@ -92,6 +94,7 @@ function SyncCard({
         {price}
         {save ? <span className="ss-plan-save"> {save}</span> : null}
       </p>
+      <TrustLine count={count} />
       <p className="ss-plan-note">{note} · auto-renews</p>
       <p className="ss-plan-terms">{product === "sync-annual" ? "$36/year" : "$4/month"} — cancel anytime · <a href="/refund/">Cancellation and refund terms</a></p>
       <ul className="ss-plan-list">
@@ -123,6 +126,7 @@ export default function PricingPage() {
       note="per year · equivalent to $3/month"
       save="save 25%"
       featured
+      count={count}
     />
   );
 
@@ -156,11 +160,11 @@ export default function PricingPage() {
               Yearly <span className="ss-toggle-hint">save 25%</span>
             </button>
           </div>
-          <TrustLine count={count} />
           <div className="ss-plan-grid" data-billing={period}>
             <article className="ss-plan-card">
               <h3 className="ss-plan-name">Free</h3>
               <p className="ss-plan-price">$0</p>
+              <TrustLine count={count} />
               <p className="ss-plan-note">For planning on one device</p>
               <p className="ss-plan-terms">No sign-up, nothing to cancel · <a href="/refund/">Cancellation and refund terms</a></p>
               <ul className="ss-plan-list">
@@ -181,6 +185,7 @@ export default function PricingPage() {
                   price="$4"
                   note="per month"
                   featured
+                  count={count}
                 />
                 <noscript>{yearlyCard}</noscript>
               </>

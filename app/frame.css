@@ -217,8 +217,11 @@
   .ss-hero-tool .ss-tool { display: flex; flex-direction: column; justify-content: center; }
   .ss-hero-tool .ss-tool:has(> .ss-tool-body > .ss-tool-part > .ss-drop) { min-block-size: min(42rem, 100svh - var(--ss-first-screen-top, 11rem)); }
   .ss-hero-tool .ss-tool-body .ss-action,
-  .ss-hero-tool .ss-tool-body + .ss-action { align-items: center; text-align: center; }
-  .ss-hero-tool .ss-tool-body + .ss-action { margin-block-start: var(--ss-related); }
+  .ss-hero-tool .ss-tool > .ss-action { align-items: center; text-align: center; }
+  /* Use a single gap around a standalone action, including when options precede it.
+     A site's own row gap replaces this spacing instead of adding to a margin. */
+  .ss-hero-tool .ss-tool:where(:has(> .ss-action):not(.ss-stack)) { row-gap: var(--ss-related); }
+  .ss-hero-tool .ss-tool:where(:has(> .ss-action):not(.ss-stack)) > .ss-tool-more { margin-block-start: 0; }
   /* The main control is large: the tool's body takes the frame's room, an upload area grows into it (at least a third of
      a phone's screen, more on a wide tool), the parts' other content sits centred in theirs, and the one button is taller. */
   .ss-hero-tool .ss-tool > .ss-tool-body { flex-grow: 1; }
@@ -234,7 +237,7 @@
     min-block-size: 3.25rem;
     font-size: var(--step-1);
   }
-  .ss-hero-tool .ss-tool-body + .ss-action > .ss-primary,
+  .ss-hero-tool .ss-tool > .ss-action > .ss-primary,
   .ss-hero-tool .ss-tool-body > .ss-tool-part:first-child > .ss-action > .ss-primary {
     min-inline-size: min(100%, 12rem);
     overflow-wrap: anywhere;
@@ -271,7 +274,7 @@
   /* The settings most visitors leave alone: one closed fold after the tool's content, labelled in the page's language. */
   .ss-tool-more { margin-block-start: var(--ss-related); }
   .ss-tool-more > summary { display: inline-flex; align-items: center; gap: var(--space-2xs); min-block-size: var(--ss-control); cursor: pointer; font-weight: 600; }
-  .ss-tool-more > .ss-tool-part { padding-block-start: var(--ss-related); }
+  .ss-tool-more > :is(.ss-tool-part, .ss-fields) { padding-block-start: var(--ss-related); }
   /* In a split tool the form only gets half the frame. Keep labels above the controls in a narrow part,
      and bound the shared label and output tracks so one long translation can't squeeze every input. */
   .ss-tool-part { display: flex; flex-direction: column; gap: var(--ss-related); min-inline-size: 0; container: ss-form / inline-size; }
@@ -283,12 +286,32 @@
   .ss-field > .ss-field-control { grid-column: 1; min-inline-size: 0; }
   .ss-field > .ss-field-value { grid-column: 2; font-variant-numeric: tabular-nums; text-align: end; }
   .ss-field > .ss-field-control:last-child { grid-column: 1 / -1; }
+  /* A newly revealed label should not move the existing controls. Take the shared label
+     width from the available space, so separate settings groups use the same edge. */
   @container ss-form (min-width: 32rem) {
-    .ss-fields { grid-template-columns: fit-content(32%) minmax(0, 1fr) fit-content(24%); }
-    .ss-field > .ss-field-label { grid-column: 1; }
-    .ss-field > .ss-field-control { grid-column: 2; }
-    .ss-field > .ss-field-value { grid-column: 3; }
-    .ss-field > .ss-field-control:last-child { grid-column: 2 / -1; }
+    .ss-fields:not([data-columns]) { grid-template-columns: min(26%, 12rem) minmax(0, 1fr) fit-content(24%); }
+    .ss-fields:not([data-columns]) > .ss-field > .ss-field-label { grid-column: 1; }
+    .ss-fields:not([data-columns]) > .ss-field > .ss-field-control { grid-column: 2; }
+    .ss-fields:not([data-columns]) > .ss-field > .ss-field-value { grid-column: 3; }
+    .ss-fields:not([data-columns]) > .ss-field > .ss-field-control:last-child { grid-column: 2 / -1; }
+  }
+  /* Short settings share the label and control rows even if one translation wraps.
+     The column count belongs to the group and stays fixed when optional fields appear. */
+  .ss-fields[data-columns] { grid-template-columns: minmax(0, 1fr); }
+  .ss-fields[data-columns] > .ss-field {
+    grid-column: auto;
+    grid-row: span 2;
+    grid-template-columns: minmax(0, 1fr) fit-content(35%);
+    grid-template-rows: subgrid;
+    align-self: stretch;
+  }
+  .ss-fields[data-columns] > .ss-field > .ss-field-label { align-self: end; }
+  .ss-fields[data-columns] > .ss-field > .ss-field-control { align-self: start; }
+  @container ss-form (min-width: 32rem) {
+    .ss-fields[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container ss-form (min-width: 48rem) {
+    .ss-fields[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   .ss-field-control > :where(input[type="range"], select, input:not([type="checkbox"], [type="radio"]), textarea) { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; margin-inline: 0; }
   .ss-tool :where(input, select, textarea, progress, meter) { accent-color: var(--accent, AccentColor); }
@@ -313,6 +336,7 @@
   :where(label, .ss-drop:has(label, button)) :where(input[type="file"]) { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; opacity: 0; }
   :where(label:has(input[type="file"]:focus-visible)) { outline: 2px solid var(--accent, currentColor); outline-offset: 2px; }
   .ss-file { position: relative; }
+  .ss-tool .ss-cluster:has(> .ss-file) { min-inline-size: 0; overflow-wrap: anywhere; }
   .ss-brand { display: inline-flex; align-items: center; gap: var(--space-2xs); min-inline-size: 0; color: inherit; font-weight: 700; text-decoration: none; white-space: nowrap; }
   /* The name: one line beside its mark; a name longer than a phone's header row ends in an ellipsis instead of pushing
      the account off the row (Pitch Changer, 2026-12-11: ss-brand-name was rendered by Brand and styled by nothing). */

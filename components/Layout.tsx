@@ -162,9 +162,9 @@ export function ToolFrame({ id, label, input, result, options, optionsLabel, chi
   );
 }
 
-/** Rows of fields on one grid: every label, control and value lines up with the rows above and below. */
-export function Fields({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={join("ss-fields", className)}>{children}</div>;
+/** Use columns for two or three short settings with labels above. Keep long inputs and sliders on aligned rows. */
+export function Fields({ children, className, columns }: { children: ReactNode; className?: string; columns?: 2 | 3 }) {
+  return <div className={join("ss-fields", className)} data-columns={columns}>{children}</div>;
 }
 
 /** One label | control | value row of Fields (a slider and its reading, a select, an input). */

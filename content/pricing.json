@@ -1,6 +1,6 @@
 {
-  "title": "Pricing – Free & Sync Plans | Schedule Maker Pro",
-  "description": "Schedule Maker is free to use with no account. Sync, the optional paid plan, keeps your schedules on up to 10 devices with 30 days of backup history: $4 a month or $36 a year.",
+  "title": "Pricing – Free & Sync Plans | Schedule Maker",
+  "description": "Schedule Maker is free to use with no account. Sync, the optional paid plan, keeps your schedules on up to 10 devices with 30 days of backup history — coming soon.",
   "h1": "Schedule Maker pricing",
   "heroText": "One question decides it: do you want your schedules on more than one device? If not, everything else stays free.",
   "ctas": [
@@ -26,7 +26,7 @@
         },
         {
           "title": "Sync — $3 a month",
-          "body": "Billed $36 yearly · save 25%. The same Sync features and limits as the monthly plan."
+          "body": "Billed once a year at $36 · save 25%. The same Sync features and limits as the monthly plan."
         }
       ]
     },
@@ -80,15 +80,15 @@
       "items": [
         {
           "title": "How does renewal work?",
-          "body": "Sync renews at the billing interval you choose until you cancel. The hosted checkout shows any tax before you pay."
+          "body": "Sync renews automatically at the interval you choose — $4 every month on monthly billing, $36 once a year on yearly billing — until you cancel. The hosted checkout shows the renewal terms and any tax before you pay."
         },
         {
           "title": "Which payment methods can I use?",
-          "body": "The hosted Stripe checkout accepts cards, Apple Pay, Google Pay and Link."
+          "body": "Sync is not on sale yet. When it opens, the hosted Stripe checkout will accept cards, Apple Pay, Google Pay and Link."
         },
         {
           "title": "How do I cancel?",
-          "body": "Cancel anytime from your account through the Stripe customer portal."
+          "body": "While Sync is coming soon there is no subscription and nothing to cancel. Once it is on sale, cancel anytime through the Stripe customer portal linked from your account: cancelling stops the next renewal, and Sync stays available until the end of the period you already paid for."
         },
         {
           "title": "How do refunds work?",
@@ -98,8 +98,8 @@
     },
     {
       "id": "trust",
-      "title": "Secure checkout",
-      "body": "Cancel anytime · [Refund terms](/refund/)."
+      "title": "Payments",
+      "body": "Sync is coming soon — no payment is taken today. When it opens: hosted checkout, cancel anytime · [Refund terms](/refund/)."
     }
   ],
   "schema": {
@@ -130,7 +130,7 @@
             "name": "How does renewal work?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Sync renews at the billing interval you choose until you cancel. The hosted checkout shows any tax before you pay."
+              "text": "Sync renews automatically at the interval you choose — $4 every month on monthly billing, $36 once a year on yearly billing — until you cancel. The hosted checkout shows the renewal terms and any tax before you pay."
             }
           },
           {
@@ -138,7 +138,7 @@
             "name": "Which payment methods can I use?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The hosted Stripe checkout accepts cards, Apple Pay, Google Pay and Link."
+              "text": "Sync is not on sale yet. When it opens, the hosted Stripe checkout will accept cards, Apple Pay, Google Pay and Link."
             }
           },
           {
@@ -146,7 +146,7 @@
             "name": "How do I cancel?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Cancel anytime from your account through the Stripe customer portal."
+              "text": "While Sync is coming soon there is no subscription and nothing to cancel. Once it is on sale, cancel anytime through the Stripe customer portal linked from your account: cancelling stops the next renewal, and Sync stays available until the end of the period you already paid for."
             }
           },
           {

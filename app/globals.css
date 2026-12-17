@@ -294,6 +294,7 @@ body .ss-section p,body .ss-section li,body .ss-footer { line-height:1.62; text-
 body .ss-section .ss-scroll { width:100%; min-width:0 }
 body .ss-section table { width:100%; border-collapse:collapse; font-size:.96rem }
 body .ss-section :is(td,th) { text-align:left; padding:14px 16px; border-bottom:1px solid var(--border-faint); white-space:normal; overflow-wrap:anywhere }
+body .ss-section table :is(th,td):first-child { min-width:16ch }
 body .ss-section caption { text-align:left; font-size:.92rem; font-weight:600; color:var(--text-muted); padding-bottom:12px }
 body .ss-section thead { background:var(--surface-alt) }
 #plans.ss-section { padding-top:24px }

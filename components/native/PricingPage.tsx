@@ -68,7 +68,6 @@ function TrustLine({ count }: { count: ScheduleCount }) {
 }
 
 function SyncCard({
-  count,
   product,
   title,
   price,
@@ -77,7 +76,6 @@ function SyncCard({
   featured,
   label,
 }: {
-  count: ScheduleCount;
   product: string;
   title: string;
   price: string;
@@ -94,8 +92,7 @@ function SyncCard({
         {save ? <span className="ss-plan-save"> {save}</span> : null}
       </p>
       <p className="ss-plan-note">{note}</p>
-      <TrustLine count={count} />
-      <p className="ss-plan-terms">{product === "sync-annual" ? "$36/year" : "$4/month"} — cancel anytime · <a href="/refund/">Cancellation and refund terms</a></p>
+      <p className="ss-plan-terms">{product === "sync-annual" ? "$36/year, renews yearly" : "$4/month, renews monthly"} — cancel anytime · <a href="/refund/">Cancellation and refund terms</a></p>
       <ul className="ss-plan-list">
         <li>Your week follows you to every device</li>
         <li>Automatic cloud backup of every schedule</li>
@@ -166,7 +163,6 @@ export default function PricingPage() {
             </article>
             {period === "month" ? (
               <SyncCard
-                count={count}
                 product="sync"
                 title="Sync — monthly"
                 price="$4"
@@ -176,7 +172,6 @@ export default function PricingPage() {
               />
             ) : (
               <SyncCard
-                count={count}
                 product="sync-annual"
                 title="Sync — yearly"
                 price="$3"
@@ -188,9 +183,8 @@ export default function PricingPage() {
             )}
             <noscript>
               <div className="ss-plan-grid">
-                <SyncCard count="unavailable" product="sync" title="Sync — monthly" price="$4" note="per month" label="Sync my schedule" />
+                <SyncCard product="sync" title="Sync — monthly" price="$4" note="per month" label="Sync my schedule" />
                 <SyncCard
-                  count="unavailable"
                   product="sync-annual"
                   title="Sync — yearly"
                   price="$3"

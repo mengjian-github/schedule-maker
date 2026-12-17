@@ -13,6 +13,7 @@ type FaqItem = { question: string; answer: string };
 
 const sections = home.sections as HomeSection[];
 const faq = home.faq as FaqItem[];
+const homeUpdated = siteConfig.routes.find((route) => route.path === "/")?.lastModified;
 
 function sectionChildren(section: HomeSection): ReactNode {
   const list = section.steps ?? section.items;
@@ -44,7 +45,6 @@ export default function HomePage() {
             level={2}
             className={index === 0 ? "ss-home-lede" : undefined}
           >
-            {index === 0 && home.heroText ? <p className="ss-body">{inline(home.heroText)}</p> : null}
             {sectionChildren(section)}
             {section.id === "start" ? (
               <p className="ss-body">
@@ -60,6 +60,12 @@ export default function HomePage() {
         <Section id="questions" title="Questions about Schedule Maker">
           <Faq items={faq.map((item) => ({ question: item.question, answer: item.answer, key: item.question }))} />
         </Section>
+
+        {homeUpdated ? (
+          <p className="ss-small">
+            Last updated <time dateTime={homeUpdated}>{homeUpdated}</time>
+          </p>
+        ) : null}
 
         <Closing
           id="start-now"

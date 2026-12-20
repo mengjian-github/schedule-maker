@@ -35,10 +35,6 @@ export default function HomePage() {
           <ScheduleTool strings={strings} />
         </HeroTool>
 
-        <p className="ss-updated ss-container">
-          Last updated <time dateTime={home.lastUpdated}>17 December 2026</time>
-        </p>
-
         {sections.filter((section) => section !== sample).map((section, index) => (
           <Section
             key={section.id}
@@ -52,22 +48,14 @@ export default function HomePage() {
           </Section>
         ))}
 
-        <Section id="questions" title="Questions about Schedule Maker">
-          {sample && (
-            <div id={sample.id}>
-              <Faq items={[{
-                question: sample.title,
-                answer: <>{sample.body}{" "}<a className="ss-quiet" href="#tool">Open the schedule builder</a></>,
-              }]} />
-            </div>
-          )}
+        <Section id="questions" title="Common questions about Schedule Maker">
           <Faq items={faq.map((item) => ({ question: item.question, answer: item.answer, key: item.question }))} />
         </Section>
 
         <Closing
           id="start-now"
           title="Lay out this week in minutes"
-          line={home.heroText}
+          line={sample?.body}
           action={
             <>
               <a className="ss-button ss-button-primary" href="#tool">

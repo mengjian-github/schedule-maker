@@ -39,6 +39,11 @@ const MEASUREMENT_SCRIPT_HOSTS = [
   "https://www.clarity.ms", "https://*.clarity.ms",
   "https://static.cloudflareinsights.com",
   "https://plausible.io",
+  // The site's own Plausible endpoint (analyticsTags.plausible.src): the
+  // script itself and its /api/event beacon both live on this origin, so
+  // a config pointing anywhere other than plausible.io would otherwise be
+  // refused by script-src and connect-src while the page carried the tag.
+  "https://plausible.shipsolo.io",
 ];
 const MEASUREMENT_CONNECT_HOSTS = [
   ...MEASUREMENT_SCRIPT_HOSTS,

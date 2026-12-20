@@ -15,6 +15,7 @@ import {
 } from "@/lib/schedule-engine";
 import type { ScheduleToolStrings } from "@/lib/ui-strings";
 import { Fields, Field, PrimaryAction, ToolFrame } from "@/components/Layout";
+import { track } from "@/lib/shipsite-events";
 
 // --- Tiny IndexedDB store for the local autosave -------------------------
 const DB_NAME = "schedule-maker";
@@ -26,6 +27,7 @@ interface SavedSchedule {
   weekStart: string;
   paperSize: string;
   blocks: Block[];
+  savedAt?: number;
 }
 
 function openDb(): Promise<IDBDatabase> {
@@ -222,6 +224,14 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
       setBlocks(saved.blocks || []);
       setSaveState("saved");
       setToolState((saved.blocks?.length ?? 0) > 0 ? "success" : "idle");
+      // A visitor coming back to a schedule saved before today reopens it.
+      if ((saved.blocks?.length ?? 0) > 0 && typeof saved.savedAt === "number") {
+        const midnight = new Date().setHours(0, 0, 0, 0);
+        if (saved.savedAt < midnight) {
+          const days = Math.floor((Date.now() - saved.savedAt) / 86400000);
+          track("schedule_reopen", { schedule_bucket: days < 2 ? "1" : days <= 5 ? "2-5" : "6+" });
+        }
+      }
       setLoaded(true);
     }).catch(() => {
       // An unreadable schedule is different from an empty one. Leave
@@ -243,7 +253,7 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
     setSaveState("saving");
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
-      saveSchedule({ title, weekStart, paperSize, blocks })
+      saveSchedule({ title, weekStart, paperSize, blocks, savedAt: Date.now() })
         .then(() => { if (active) setSaveState("saved"); })
         .catch(() => { if (active) setSaveState("failed"); });
     }, 400);
@@ -341,6 +351,7 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
       return;
     }
     setExample({ saved: { title, weekStart, paperSize, blocks }, draft: form });
+    track("template_load", { template_id: "sample-week", page: typeof location !== "undefined" ? location.pathname : "/" });
     setTitle("Sample week");
     const demo: Block[] = [
       { id: "demo-tue", title: "Lab", day: "Tuesday", type: "fixed", start: 600, end: 690 },

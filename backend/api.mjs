@@ -394,7 +394,10 @@ async function handlePay(request, env, pathname, method) {
 // Only browser events belong on this endpoint, never payment lifecycle events.
 const clientEvents = new Set(["page_view", "tool_start", "task_start", "task_complete", "task_error",
   "file_selected", "file_ready", "export", "pricing_view", "price_view", "cta_click", "paywall_shown",
+  "schedule_reopen", "template_load",
   "checkout_click", "checkout_failure_return", "checkout_cancel_return"]);
+// A reopen bucket counts whole days since the schedule was last saved.
+const REOPEN_BUCKET = /^(1|2-5|6\+)$/;
 function clientProps(name, input) {
   const props = {};
   if (/^(1|true)$/i.test(String(input.probe ?? ""))) props.probe = 1;
@@ -414,6 +417,15 @@ function clientProps(name, input) {
   }
   for (const key of ["format", "plan", "period", "tool", "where", "moment", "offer_id", "plan_id", "variant"]) {
     if (typeof input[key] === "string" && /^[a-z0-9][a-z0-9_.-]{0,39}$/i.test(input[key])) props[key] = input[key];
+  }
+  if (name === "schedule_reopen" && REOPEN_BUCKET.test(String(input.schedule_bucket ?? ""))) {
+    props.schedule_bucket = String(input.schedule_bucket);
+  }
+  if (name === "template_load") {
+    const templateId = String(input.template_id ?? "");
+    if (/^[a-z0-9][a-z0-9-]{0,39}$/.test(templateId)) props.template_id = templateId;
+    const page = String(input.page ?? "");
+    if (/^\/[a-z0-9/-]{0,79}$/.test(page)) props.page = page;
   }
   return props;
 }
@@ -453,8 +465,9 @@ async function handleSite(request, env, pathname, method) {
       const props = clientProps(name, item.props ?? {});
       if (qa !== null || request.headers.get("x-shipsite-probe") === "1") props.probe = 1;
       const id = "evt_" + crypto.randomUUID().replaceAll("-", "").slice(0, 16);
-      statements.push(env.DB.prepare("INSERT INTO shipsite_events (id,name,path,props,occurred_at,sid) VALUES (?,?,?,?,?,'')")
-        .bind(id, name, path, JSON.stringify(props), now));
+      const sid = typeof item.sid === "string" && /^[0-9a-f]{16}$/.test(item.sid) ? item.sid : "";
+      statements.push(env.DB.prepare("INSERT INTO shipsite_events (id,name,path,props,occurred_at,sid) VALUES (?,?,?,?,?,?)")
+        .bind(id, name, path, JSON.stringify(props), now, sid));
       // Preserve the existing schedule count without retaining a visitor key.
       if (name === "task_complete" && path === "/" && !props.probe) {
         statements.push(env.DB.prepare("INSERT INTO shipsite_funnel_events (name, session_key, path, created_at) VALUES (?, ?, ?, ?)")

@@ -288,6 +288,11 @@ function exportPng(data: SavedSchedule) {
       ctx.fillStyle = hit ? "#721B1B" : "#17211B";
       ctx.font = `700 ${titleFontPx}px 'Public Sans', sans-serif`;
       lines.shown.forEach((line, i) => ctx.fillText(line, x + padX, titleTop + titleLineH * (i + 1) - 3));
+      // The complete time still gets its own line in the bottom allowance
+      // (timeOneLineH) so a full title never hides the start and end times.
+      ctx.fillStyle = hit ? "#721B1B" : "#3E4B44";
+      ctx.font = "400 12px 'Public Sans', sans-serif";
+      ctx.fillText(timeText, x + padX, y + bh - 5, innerW);
     } else {
       // Number + complete time range, vertically centred in the cell.
       ctx.fillStyle = hit ? "#721B1B" : "#3E4B44";

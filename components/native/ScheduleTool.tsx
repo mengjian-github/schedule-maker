@@ -512,6 +512,10 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
       titleRef.current?.focus();
       return;
     }
+    // The measurement kit reads a run off the tool's data-state: it opens on
+    // "working" and closes on the state the run settles in, so this local
+    // calculation still reports the task it performed.
+    setToolState("working");
     const values: FormValues = {
       blockTitle: form.blockTitle,
       day: form.day === "Any day" && form.blockType === "fixed" ? "Monday" : form.day,
@@ -529,13 +533,13 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
     if (!result.ok) {
       setStatus({ text: result.message ?? strings.errBadTime, state: "error" });
       setErrorCode(result.errorCode ?? "bad-input");
-      setToolState("error");
+      window.setTimeout(() => setToolState("error"), 0);
       return;
     }
     const next = [...blocks, result.block!];
     setBlocks(next);
     setErrorCode(undefined);
-    setToolState("success");
+    window.setTimeout(() => setToolState("success"), 0);
     reveal();
     const day = result.block!.day;
     const dayCollisions = findCollisions(next, day).filter((c) => c.between.some((b) => b.id === result.block!.id));

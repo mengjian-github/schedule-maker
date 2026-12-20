@@ -137,6 +137,25 @@ input:disabled, select:disabled, textarea:disabled {
   pointer-events: none;
 }
 
+/* Skip link: the first tab stop on every page, out of the way until it is focused. */
+.ss-skip {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  transform: translateY(-150%);
+  z-index: 60;
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--text);
+  border-radius: 0 0 var(--radius-control) 0;
+  padding: 10px 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.ss-skip:focus-visible, .ss-skip:focus {
+  transform: translateY(0);
+}
+
 /* Tool frame */
 .ss-tool {
   background: var(--surface);

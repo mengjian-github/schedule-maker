@@ -181,11 +181,23 @@
   /* Different row spans let the next card start underneath a shorter neighbour.
      Share tracks only when every card has the same number of parts. */
   .ss-cards > * { min-inline-size: 0; }
-  .ss-cards > :where(:has(> :nth-child(2))) { display: grid; align-content: start; row-gap: var(--ss-related); }
+  /* A Stack starts its flex children at the top. In a grid the same
+     justify-content would shrink the implicit column to the longest label. */
+  .ss-cards > :where(:has(> :nth-child(2))) { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; row-gap: var(--ss-related); }
   .ss-cards:where(:has(> * > :nth-child(2)):not(:has(> * > :last-child:not(:nth-child(2))))) > * { grid-row: span 2; grid-template-rows: subgrid; }
   .ss-cards:where(:has(> * > :nth-child(3)):not(:has(> * > :last-child:not(:nth-child(3))))) > * { grid-row: span 3; grid-template-rows: subgrid; }
   .ss-cards:where(:has(> * > :nth-child(4)):not(:has(> * > :last-child:not(:nth-child(4))))) > * { grid-row: span 4; grid-template-rows: subgrid; }
+  .ss-cards:where(:has(> * > :nth-child(5)):not(:has(> * > :last-child:not(:nth-child(5))))) > * { grid-row: span 5; grid-template-rows: subgrid; }
   .ss-cards > :where(*) > :where(*) { margin-block: 0; }
+  /* Keep standalone preview controls and links tappable, leaving inline links in copy alone. */
+  .ss-cards > :where(:has(> :is(canvas, img, video, picture))) > :is(button, a[href]) {
+    min-block-size: var(--ss-control);
+    min-inline-size: min(100%, var(--ss-control));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ss-cards > * > :is(button, a)[hidden] { display: none; }
   @container (min-width: 36rem) {
     .ss-points:is([data-columns="2"], [data-columns="3"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ss-cards:not([data-columns="1"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -195,6 +207,7 @@
     .ss-points[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .ss-cards[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .ss-cards[data-columns="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .ss-cards[data-columns="4"] > :nth-child(4n+1):nth-last-child(2) { grid-column-start: 2; }
     .ss-cards:is([data-columns="3"], [data-columns="4"])[data-odd] > :last-child { grid-column: auto; }
     .ss-cards:is([data-columns="3"], [data-columns="4"])[data-lone] > :last-child { grid-column: 1 / -1; }
   }
@@ -561,3 +574,10 @@
    navy header, unreadable). Two element names: above a bare `a {}` rule, below any class rule of the site's. The menus
    that open on their own surface keep the site's link colour. */
 header:where(.ss-header) a:where(:not(.ss-primary, .ss-secondary, .ss-header-drop a, .ss-header-drawer a)) { color: inherit; text-decoration: none; }
+/* Some older headers pair a logo with bare text. The text has no span to
+   shrink, and a site's unlayered .brand rule can push it into the account. */
+@container ss-nav (width < 26rem) {
+  .ss-header-row:has(> .ss-header-actions > [data-shipsite-account]) > a.brand:first-child:has(> img:only-child) {
+    gap: 4px; font-size: clamp(.875rem, 4.5cqi, 1rem); line-height: 1.2; white-space: normal; overflow-wrap: anywhere;
+  }
+}

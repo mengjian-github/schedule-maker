@@ -189,6 +189,7 @@ export function track(name: string, props: Props = {}, options: { kit?: boolean;
   const path = options.path || w.location.pathname || "/";
   if (name.startsWith("sample_share_") && (!mayLink() || !visitId())) return;
   const body: Props = { ...props };
+  delete body.site_version_id;
   // Older callers can still supply their own ids. Strip these before
   // sending an anonymous count to either the site or an analytics vendor.
   if (!mayLink()) {
@@ -222,9 +223,35 @@ export function track(name: string, props: Props = {}, options: { kit?: boolean;
   // A provider may return the reference even if the browser closed while
   // reporting the CTA. Keep it on the consenting view too, first-party only.
   const ref = sid && w.__shipsiteFunnel?.ref;
-  const firstParty = name === "page_view" && sid && typeof ref === "string" && /^[0-9a-f]{16}$/.test(ref)
+  const firstParty: Props = name === "page_view" && sid && typeof ref === "string" && /^[0-9a-f]{16}$/.test(ref)
     ? { ...body, ref } : body;
-  const payload = JSON.stringify({ name, path, props: firstParty, sid });
+  // Capture the build that rendered this page, including an old tab after a release.
+  // Only the site's own endpoint receives this marker. It is never a visit id.
+  // A cached HTML document and its scripts can come from different releases.
+  // Keep the event unassigned if two sources disagree, even on duplicate tags.
+  const versions = new Set<unknown>();
+  try {
+    const build = process.env.NEXT_PUBLIC_SHIPSITE_VERSION_ID;
+    if (build) versions.add(build);
+  } catch { /* static bundles without process */ }
+  const selector = 'meta[name="shipsite-version"]';
+  const markers = w.document?.querySelectorAll?.(selector) ?? [w.document?.querySelector?.(selector)];
+  for (const marker of markers) if (marker?.content) versions.add(marker.content);
+  const version = versions.size === 1 ? versions.values().next().value : undefined;
+  // Some deployed Workers take the first 12 properties before validating them.
+  // Put attribution and exclusion fields ahead of optional tool details, only
+  // after stripping disallowed identifiers and caller-provided versions.
+  const tagged: Props = {};
+  if (typeof version === "string" && /^ver_[a-zA-Z0-9_.-]{1,124}$/.test(version)) tagged.site_version_id = version;
+  for (const field of ["probe", "entrance", "attempt_id", "ref", "retry", "sample", "demo", "source", "offer_id", "variant", "moment", "plan_id"]) {
+    const value = firstParty[field];
+    if (value !== undefined) tagged[field] = value;
+  }
+  // Integer keys sort before all string keys in JSON and are not event fields.
+  for (const [field, value] of Object.entries(firstParty)) {
+    if (!/^[0-9]+$/.test(field) && field !== "__proto__") tagged[field] = value;
+  }
+  const payload = JSON.stringify({ name, path, props: tagged, sid });
   kitSending = true;
   try {
     try {
@@ -269,7 +296,7 @@ export function pageView(): void {
   const navigation = w.performance?.getEntriesByType?.("navigation")?.[0] as { type?: string } | undefined;
   const first = !(w.__shipsitePageViews > 0);
   w.__shipsitePageViews = (w.__shipsitePageViews || 0) + 1;
-  if (first && host !== w.location.hostname && navigation?.type !== "reload") {
+  if (first && host !== w.location.hostname && navigation?.type !== "reload" && navigation?.type !== "back_forward") {
     props.entrance = true;
     if (host) props.referrer = host;
     const query = new URLSearchParams(w.location.search);

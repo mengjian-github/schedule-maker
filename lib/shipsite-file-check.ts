@@ -8,7 +8,7 @@ const formats: Format[] = [
   { mime: "audio/wav", extensions: ["wav", "wave"] }, { mime: "audio/mpeg", extensions: ["mp3"] },
   { mime: "application/pdf", extensions: ["pdf"] },
 ];
-type Inspection = { issue?: "empty" | "size" | "format" | "damaged" | "pages" | "duration"; detail: string; preview?: "image" | "audio" | "video"; unknown?: boolean };
+type Inspection = { issue?: "empty" | "size" | "format" | "damaged" | "pages" | "duration"; detail: string; preview?: { kind: "image" | "audio" | "video"; blob: Blob }; unknown?: boolean };
 
 function accepts(rule: string, format: Format) {
   return rule === format.mime || rule === format.mime.split("/")[0] + "/*" ||
@@ -43,7 +43,7 @@ function pdfPages(text: string): number | undefined {
   return count;
 }
 
-async function duration(file: File): Promise<number | null> {
+async function duration(file: Blob): Promise<number | null> {
   const el = document.createElement("video");
   const url = URL.createObjectURL(file);
   try {
@@ -126,17 +126,21 @@ export async function inspectTaskFile(file: File, limits: FileLimits = {}): Prom
   }
   if (kind.startsWith("image/")) {
     if (file.size > 16_000_000 || typeof createImageBitmap !== "function") return unknown;
-    const bitmap = await createImageBitmap(file, { resizeWidth: 160 }).catch(() => null);
+    // Preview the same typed bytes we decoded, without the picker filename or claimed MIME.
+    const blob = new Blob([file], { type: kind });
+    const bitmap = await createImageBitmap(blob, { resizeWidth: 160 }).catch(() => null);
     if (!bitmap) return unknown;
     bitmap.close();
-    return { preview: "image", detail: "Local image preview" };
+    return { preview: { kind: "image", blob }, detail: "Local image preview" };
   }
   if (/^(audio|video)\//.test(file.type) || kind.startsWith("audio/") || text.startsWith("ftyp", 4)) {
-    const seconds = await duration(file);
+    const mime = kind || (/^(?:audio|video)\/[a-z0-9.+-]+$/i.test(file.type) ? file.type : "video/mp4");
+    const blob = new Blob([file], { type: mime });
+    const seconds = await duration(blob);
     if (seconds === null) return unknown;
     if (limits.maxSeconds && seconds > limits.maxSeconds + 0.001)
       return { issue: "duration", detail: "Choose a clip up to " + limits.maxSeconds + " seconds." };
-    return { preview: file.type.startsWith("audio/") || kind.startsWith("audio/") ? "audio" : "video", detail: seconds.toFixed(1) + " s" };
+    return { preview: { kind: mime.startsWith("audio/") ? "audio" : "video", blob }, detail: seconds.toFixed(1) + " s" };
   }
   return unknown;
 }
@@ -243,12 +247,14 @@ export function installFileChecks(serverIds: readonly string[]) {
         limits.maxPages && limits.maxPages + (chinese ? " 页" : " pages"), limits.maxSeconds && limits.maxSeconds + " s"]
         .filter(Boolean).map(value => (chinese ? " · 上限 " : " · Max ") + value).join("");
       if (first?.preview && files.length === 1) {
-        const preview = document.createElement(first.preview === "image" ? "img" : first.preview);
+        const preview = first.preview.kind === "image" ? document.createElement("img")
+          : first.preview.kind === "audio" ? document.createElement("audio") : document.createElement("video");
         if (preview instanceof HTMLImageElement) preview.alt = chinese ? "本地预览" : "Local preview";
         else { preview.controls = true; preview.preload = "metadata"; }
         preview.style.cssText = "display:block;max-width:100%;max-height:120px";
-        preview.src = URL.createObjectURL(files[0]!);
-        urls.set(message, preview.src);
+        const url = URL.createObjectURL(first.preview.blob);
+        preview.src = url;
+        urls.set(message, url);
         cleanup.observe(document.documentElement, { subtree: true, childList: true });
         message.append(preview);
       }

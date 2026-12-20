@@ -391,6 +391,33 @@ async function handlePay(request, env, pathname, method) {
 }
 
 // --- site's own intake: contact + aggregate events -----------------------------
+// Only browser events belong on this endpoint, never payment lifecycle events.
+const clientEvents = new Set(["page_view", "tool_start", "task_start", "task_complete", "task_error",
+  "file_selected", "file_ready", "export", "pricing_view", "price_view", "cta_click", "paywall_shown",
+  "checkout_click", "checkout_failure_return", "checkout_cancel_return"]);
+function clientProps(name, input) {
+  const props = {};
+  if (/^(1|true)$/i.test(String(input.probe ?? ""))) props.probe = 1;
+  if (typeof input.site_version_id === "string" && /^ver_[a-zA-Z0-9_.-]{1,124}$/.test(input.site_version_id)) {
+    props.site_version_id = input.site_version_id;
+  }
+  if (name === "page_view" && input.entrance === true) {
+    props.entrance = true;
+    if (typeof input.referrer === "string" && /^[a-z0-9.-]{1,253}$/i.test(input.referrer)) props.referrer = input.referrer;
+    for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content"]) {
+      if (key !== "utm_source" && !props.utm_source) break;
+      const tag = input[key];
+      if (typeof tag !== "string" || !/^[a-z0-9][a-z0-9._-]{0,79}$/i.test(tag)) continue;
+      if (key === "utm_content" && !/^bl_[0-9a-f]{8}-[0-9a-f]{3}$/.test(tag)) continue;
+      props[key] = tag.toLowerCase();
+    }
+  }
+  for (const key of ["format", "plan", "period", "tool", "where", "moment", "offer_id", "plan_id", "variant"]) {
+    if (typeof input[key] === "string" && /^[a-z0-9][a-z0-9_.-]{0,39}$/i.test(input[key])) props[key] = input[key];
+  }
+  return props;
+}
+
 async function handleSite(request, env, pathname, method) {
   if (pathname === "/api/_site/contact" && method === "POST") {
     if (!rateLimit(`contact:${clientIp(request)}`, 5)) return errorJson("rate_limited", 429);
@@ -410,35 +437,28 @@ async function handleSite(request, env, pathname, method) {
     return json({ ok: true, stored });
   }
   if (pathname === "/api/_site/events" && method === "POST") {
+    if (request.headers.get("Sec-GPC") === "1" || request.headers.get("DNT") === "1") return json({ ok: true });
+    const qa = request.headers.get("x-shipsite-qa-visit");
     if (!rateLimit(`events:${clientIp(request)}`, 600)) return errorJson("rate_limited", 429);
-    // First-party intake: the kit's single {name, path, props, sid} or a batch
-    // {events: [...]}. Page views and tool completions are recorded so step 1
-    // and step 8 of the funnel are counted on the site's own data. Aggregate
-    // mode never retains sid, attempt_id or a checkout reference: the session
-    // key is the sid when it is sent, otherwise a hash of the visitor IP, so
-    // no cookie and no sign-in are ever required.
     let body;
     try { body = await request.json(); } catch { return json({ ok: true }); }
     const list = Array.isArray(body?.events) ? body.events : [body];
-    const ip = (await sha256Base64Url(clientIp(request))).slice(0, 24);
-    const day = new Date().toISOString().slice(0, 10);
     const now = new Date().toISOString();
     const statements = [];
-    for (const item of list) {
-      const name = String(item?.name ?? "").trim();
-      if (!name || name.length > 64) continue;
-      const path = String(item?.path ?? "").slice(0, 200);
-      const sid = typeof item?.sid === "string" && /^[0-9a-f]{16}$/.test(item.sid) ? item.sid : null;
-      const sessionKey = sid ? `s:${sid}` : `i:${ip}`;
-      const probe = /^(1|true)$/i.test(String(item?.props?.probe ?? "").trim());
-      if (name === "page_view" && !probe) {
-        // One visit per session per day; the kit resends on every navigation.
-        statements.push(env.DB.prepare("INSERT OR IGNORE INTO shipsite_page_views (session_key, day, path, created_at) VALUES (?, ?, ?, ?)")
-          .bind(sessionKey, day, path, now));
-      } else if (name === "task_complete" && path === "/" && !probe) {
-        // A real result the tool produced; counts as a schedule created.
+    for (const item of list.slice(0, 50)) {
+      const name = item?.name;
+      if (!clientEvents.has(name)) continue;
+      const path = typeof item.path === "string" ? item.path.split(/[?#]/, 1)[0] : "";
+      if (!/^\/[a-zA-Z0-9_/-]{0,199}$/.test(path)) continue;
+      const props = clientProps(name, item.props ?? {});
+      if (qa !== null || request.headers.get("x-shipsite-probe") === "1") props.probe = 1;
+      const id = "evt_" + crypto.randomUUID().replaceAll("-", "").slice(0, 16);
+      statements.push(env.DB.prepare("INSERT INTO shipsite_events (id,name,path,props,occurred_at,sid) VALUES (?,?,?,?,?,'')")
+        .bind(id, name, path, JSON.stringify(props), now));
+      // Preserve the existing schedule count without retaining a visitor key.
+      if (name === "task_complete" && path === "/" && !props.probe) {
         statements.push(env.DB.prepare("INSERT INTO shipsite_funnel_events (name, session_key, path, created_at) VALUES (?, ?, ?, ?)")
-          .bind(name, sessionKey, path, now));
+          .bind(name, id, path, now));
       }
     }
     if (statements.length) {

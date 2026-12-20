@@ -338,7 +338,7 @@ html:root { --background:#f8cc49; --accent:#066252; --accent-hover:#00473b; --ac
 body .ss-header { background:var(--background) }
 body .ss-header .ss-brand { color:#073e35 }
 body .ss-header .ss-brand img { width:38px; height:38px }
-body .ss-hero { background:linear-gradient(180deg,#f8cc49,#ffe9a2); color:#113d34 }
+body .ss-hero { background:#f8cc49; color:#113d34 }
 body .ss-hero.ss-lines { row-gap:30px; padding-top:clamp(26px,3.8vw,53px); padding-bottom:clamp(42px,5.6vw,82px) }
 body .ss-hero-head h1 { font-size:clamp(2.35rem,5vw,4.5rem); line-height:1.04; letter-spacing:-.048em; font-weight:800 }
 body .ss-hero .ss-hero-tool { max-width:1080px }

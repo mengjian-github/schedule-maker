@@ -18,6 +18,7 @@ _(none yet)_
 _(none yet)_
 
 ## Open issues
+- 2026-12-20 · 本站云浏览器被站长选择「不加购」而不可用（本月含额已用/云检查关闭），候选浏览器和回退检查均无法实测 /pricing 的 JS 统计与 page_view 网络请求；只能靠静态抓取和代码审读。 — why: 避免每次复查都重复重试浏览器再失败，改为静态+代码验证并如实告知站长局限。 (from dijiang:turn_627832a2e2244832a548)
 - 2026-12-17 · Sync remains Coming soon; hosted payment methods, renewal and customer portal cancellation have not been verified live. — why: Free-first preview excludes checkout and sign-in; the owner requested no transactions. (from run_026a7c83-dab)
 
 ## Lessons

@@ -20,7 +20,7 @@
     {
       "id": "how-it-works",
       "title": "How it works",
-      "body": "No account, nothing to install, and after the first load it works offline: free schedules are saved on your own device and never leave it unless you choose Sync.",
+      "body": "Set your fixed times first, add what can move, and the tool arranges the rest around them; then check the week before printing or exporting it.",
       "steps": [
         {
           "title": "Add your fixed times",
@@ -62,7 +62,7 @@
     {
       "id": "class-schedule-maker",
       "title": "A class schedule maker for the week you actually have",
-      "body": "Use this class schedule maker to place recurring lectures, labs and seminars on the same weekly grid as work and study time. Keep a regular class on Every week, and choose This week only for a one-time makeup class or another exception. The weekly schedule maker shows both entries with their repeat settings, so you can check the week before printing or exporting it."
+      "body": "Use this class schedule maker to place recurring lectures, labs and seminars on the same weekly grid as work and study time. Keep a regular class on Every week, and choose This week only for a one-time makeup class or another exception."
     },
     {
       "id": "your-data",

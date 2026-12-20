@@ -34,13 +34,15 @@ export function SiteHeader({ config = siteConfig, currentPath }: HeaderProps) {
     href === "/" ? path === "/" : path === href || path.startsWith(href.replace(/\/$/, "") + "/");
 
   return (
-    <Header
-      brand={
-        <a className="ss-brand" href="/" aria-label={`${config.brandName} home`}>
-          <BrandLogo config={config} />
-          <span className="ss-brand-name">{config.brandName}</span>
-        </a>
-      }
+    <>
+      <a className="ss-skip" href="#main">Skip to main content</a>
+      <Header
+        brand={
+          <a className="ss-brand" href="/" aria-label={`${config.brandName} home`}>
+            <BrandLogo config={config} />
+            <span className="ss-brand-name">{config.brandName}</span>
+          </a>
+        }
       links={config.nav.map((item) => (
         <a
           key={item.href}
@@ -51,7 +53,8 @@ export function SiteHeader({ config = siteConfig, currentPath }: HeaderProps) {
           {item.label}
         </a>
       ))}
-    />
+      />
+    </>
   );
 }
 

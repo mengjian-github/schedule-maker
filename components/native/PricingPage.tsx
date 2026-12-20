@@ -167,7 +167,6 @@ export default function PricingPage() {
             <article className="ss-plan-card">
               <h3 className="ss-plan-name">Free</h3>
               <p className="ss-plan-price">$0</p>
-              <TrustLine count={count} />
               <p className="ss-plan-note">For planning on one device</p>
               <p className="ss-plan-terms">No sign-up, nothing to cancel · <a href="/refund/">Cancellation and refund terms</a></p>
               <ul className="ss-plan-list">
@@ -199,6 +198,7 @@ export default function PricingPage() {
                 {pricing.ctas.find((c) => !c.primary)?.label ?? "Build my schedule free"}
               </a>
             </p>
+            <TrustLine count={count} />
 
         </Section>
 

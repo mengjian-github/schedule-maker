@@ -137,6 +137,25 @@ input:disabled, select:disabled, textarea:disabled {
   pointer-events: none;
 }
 
+/* Skip link: the first tab stop on every page, out of the way until it is focused. */
+.ss-skip {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  transform: translateY(-150%);
+  z-index: 60;
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--text);
+  border-radius: 0 0 var(--radius-control) 0;
+  padding: 10px 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.ss-skip:focus-visible, .ss-skip:focus {
+  transform: translateY(0);
+}
+
 /* Tool frame */
 .ss-tool {
   background: var(--surface);
@@ -498,6 +517,18 @@ body .ss-section#plans { padding-top:28px; background:#fffdf7 }
 }
 
 #tool .sm-announced { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap }
+
+/* The update line below the hero sits on the feature line's edge like the other blocks (it is a bare .ss-container in
+   main, so it would take the container's own centred 1020px edge and start left of every .ss-section's 80ch content). */
+body .ss-updated { grid-column:feature; max-inline-size:1020px; margin-inline:0; text-align:start }
+
+/* The pricing comparison stacks into labelled rows below 720px: the label keeps its own full-width row (never squeezed
+   into a 46px column), and each value sits under its own heading on the next row. */
+@media (max-width:720px) {
+  body .ss-section tr:has([data-column]) { grid-template-columns:minmax(0,1fr) }
+  body .ss-section tr:has([data-column])>* { grid-column:1 }
+  body .ss-section tr:has([data-column])>:first-child { margin-block-end:2px }
+}
 
 @media print {
   body:has(#tool [data-week-grid]) :is(.ss-section,.ss-closing,.ss-updated),

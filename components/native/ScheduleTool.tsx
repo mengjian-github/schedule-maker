@@ -79,19 +79,107 @@ async function saveSchedule(data: SavedSchedule): Promise<void> {
 // --- PNG export: the grid drawn onto a canvas from the real block data ---
 const CANVAS_BY_PAPER: Record<string, [number, number]> = { A4: [1240, 1754], Letter: [1275, 1650] };
 
+function fmtDayRange(startMin: number, endMin: number, day: string): string {
+  return `${day}, ${fmtRange(startMin, endMin)}`;
+}
+
+/** Grapheme clusters, so a long English word, a CJK character or an emoji is
+ * never cut in half when a title wraps. */
+function graphemes(text: string): string[] {
+  if (typeof Intl !== "undefined" && "Segmenter" in Intl) {
+    const seg = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+    return Array.from(seg.segment(text), (s) => s.segment);
+  }
+  return Array.from(text);
+}
+
+/** Spaces (and only spaces) are legal break points: a long English word stays
+ * whole on its own line, CJK and emoji break between grapheme clusters. */
+function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxW: number): string[] {
+  const words = text.split(/(\s+)/).filter((t) => t.length > 0);
+  const lines: string[] = [];
+  let cur = "";
+  for (const word of words) {
+    const candidate = cur ? cur + word : word;
+    // A token wider than the cell (a very long word, or an unbroken run of CJK
+  // or emoji with no spaces) is split between whole grapheme clusters, so no
+  // character is ever cut in half.
+  if (!cur && ctx.measureText(word).width > maxW) {
+    let part = "";
+    for (const cluster of graphemes(word)) {
+      const next = part + cluster;
+      if (part && ctx.measureText(next).width > maxW) {
+        lines.push(part.trimEnd());
+        part = cluster;
+      } else {
+        part = next;
+      }
+    }
+    cur = part;
+    continue;
+  }
+  if (!cur || ctx.measureText(candidate.trimEnd()).width <= maxW) {
+      cur = candidate;
+      continue;
+    }
+    lines.push(cur.trimEnd());
+    cur = word.replace(/^\s+/, "");
+  }
+  if (cur.trim()) lines.push(cur.trimEnd());
+  return lines;
+}
+
+/** Wrap into at most `maxLines` lines. `fits` is false when the title does not
+ * fit in full — the caller then falls back to a smaller font, then to a
+ * numbered key with the complete title listed under the exported picture. */
+function fitTitle(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxW: number,
+  lineH: number,
+  maxLines: number,
+): { shown: string[]; fits: boolean } {
+  if (maxLines <= 0) return { shown: [], fits: false };
+  const lines = wrapLines(ctx, text, maxW);
+  if (lines.length <= maxLines) return { shown: lines, fits: true };
+  const shown = lines.slice(0, maxLines);
+  const last = shown[shown.length - 1];
+  // Ellipsis on a whole grapheme cluster, never mid-emoji or mid-character.
+  const clusters = graphemes(last);
+  while (clusters.length && ctx.measureText(clusters.join("") + "…").width > maxW) clusters.pop();
+  shown[shown.length - 1] = clusters.join("").replace(/\s+$/, "") + "…";
+  return { shown, fits: false };
+}
+
+/** Append `(n)` to the last drawn line when it fits; otherwise give it a line
+ * of its own so the title text is never clipped by the key. */
+function withKey(shown: string[], key: string, ctx: CanvasRenderingContext2D, maxW: number): string[] {
+  if (!shown.length || !key) return shown;
+  const out = [...shown];
+  const last = out.length - 1;
+  const tail = ` (${key})`;
+  if (ctx.measureText(out[last] + tail).width <= maxW) {
+    out[last] = out[last] + tail;
+    return out;
+  }
+  if (ctx.measureText(tail.trim()).width <= maxW) out.push(tail.trim());
+  return out;
+}
+
 function exportPng(data: SavedSchedule) {
-  const [w, h] = CANVAS_BY_PAPER[data.paperSize] ?? CANVAS_BY_PAPER.A4;
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
+  const [w, baseH] = CANVAS_BY_PAPER[data.paperSize] ?? CANVAS_BY_PAPER.A4;
   const days = daysOrder(data.weekStart);
   const range = gridRange(data.blocks);
   const margin = 72;
   const headH = 120;
-  const rowH = Math.max(28, Math.min(44, Math.floor((h - headH - margin * 2) / Math.max(1, (range.max - range.min) / 30))));
+  const rowH = Math.max(28, Math.min(44, Math.floor((baseH - headH - margin * 2) / Math.max(1, (range.max - range.min) / 30))));
   const colW = (w - margin * 2 - 90) / days.length;
+  const overflow: { key: string; text: string; when: string }[] = [];
+
+  // The grid is drawn from scratch whenever the canvas grows to hold the
+  // numbered key list, so the picture is always complete.
+  const draw = (ctx: CanvasRenderingContext2D, h: number) => {
+  overflow.length = 0;
   ctx.fillStyle = "#FFFFFF";
   ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = "#17211B";
@@ -134,13 +222,97 @@ function exportPng(data: SavedSchedule) {
     ctx.fillStyle = hit ? "#FCE9E7" : "#DCEFE7";
     ctx.fillRect(x, y, colW - 6, bh);
     ctx.fillStyle = hit ? "#A32121" : "#075F52";
-    ctx.fillRect(x, y, 5, bh);
-    ctx.fillStyle = hit ? "#721B1B" : "#17211B";
-    ctx.font = "700 14px 'Public Sans', sans-serif";
-    ctx.fillText(b.title.slice(0, 18), x + 12, y + (bh < 38 ? 15 : 18), colW - 24);
+    const railW = 3;
+
+    // The time range is reserved at the bottom of the cell so it can never be
+    // covered by, or cut off under, the title text.
+    const padX = 7;
+    const innerW = colW - 6 - padX * 2;
+    const timeText = fmtRange(b.start, b.end);
     ctx.font = "400 12px 'Public Sans', sans-serif";
-    ctx.fillText(fmtRange(b.start, b.end), x + 12, y + (bh < 38 ? 30 : 34), colW - 24);
+    const timeW = ctx.measureText(timeText).width;
+    const timeLineH = 14;
+    // One line when the range fits on one line; two otherwise (short cells
+    // still get the start and end times rather than a clipped range).
+    const timeLines: string[] = timeW <= innerW ? [timeText] : [fmtClock(b.start), fmtClock(b.end)];
+    const timeBlockH = timeLines.length * timeLineH + 4;
+    const titleTop = y + 4;
+    const titleBoxH = Math.max(0, bh - 8 - timeBlockH);
+    // When the range does not fit on one line at all — a short class in a
+    // narrow column — the start and end times share one line instead of
+    // pushing the title out of the cell.
+    const oneLine = [timeText, `${fmtClock(b.start)}–${fmtClock(b.end)}`].find(
+      (t) => ctx.measureText(t).width <= innerW,
+    );
+    const timeOneLineH = timeLineH + 4;
+    const timeLines1 = oneLine ? [oneLine] : timeLines;
+    const timeBlockH1 = oneLine ? timeOneLineH : timeBlockH;
+    const titleBoxH1 = Math.max(0, bh - 8 - timeBlockH1);
+    const titleLineH = 14;
+    const maxTitleLines = Math.max(0, Math.floor(titleBoxH1 / titleLineH));
+    // Fit the title by measuring the real font, not by slicing characters.
+    let titleFontPx = 14;
+    const fit = (px: number) => {
+      ctx.font = `700 ${px}px 'Public Sans', sans-serif`;
+      return fitTitle(ctx, b.title, innerW, px + 2, maxTitleLines);
+    };
+    let lines = fit(titleFontPx);
+    while (!lines.fits && titleFontPx > 10 && maxTitleLines > 0) {
+      titleFontPx -= 1;
+      lines = fit(titleFontPx);
+    }
+    ctx.fillStyle = hit ? "#721B1B" : "#17211B";
+    let drawLines = lines.shown;
+    if (!lines.fits) {
+      // The title does not fit even at the smallest font: number it and list
+      // the complete title under the picture instead of clipping it.
+      const key = String(overflow.length + 1);
+      overflow.push({ key, text: b.title, when: fmtDayRange(b.start, b.end, b.day) });
+      ctx.font = `700 ${titleFontPx}px 'Public Sans', sans-serif`;
+      drawLines = withKey(lines.shown, key, ctx, innerW);
+    }
+    if (drawLines.length) {
+      ctx.font = `700 ${titleFontPx}px 'Public Sans', sans-serif`;
+      drawLines.forEach((line, i) => ctx.fillText(line, x + padX, titleTop + titleLineH * (i + 1) - 3));
+    }
+    // The reserved time block, drawn last so it always stays legible.
+    ctx.font = "400 12px 'Public Sans', sans-serif";
+    ctx.fillStyle = "#3E4B44";
+    const timeTop = y + bh - (oneLine ? timeOneLineH : timeBlockH) + 2;
+    (oneLine ? timeLines1 : timeLines).forEach((line, i) => ctx.fillText(line, x + padX, timeTop + timeLineH * i + 11));
+    ctx.fillStyle = hit ? "#A32121" : "#075F52";
+    ctx.fillRect(x, y, railW, bh);
   });
+  };
+
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = baseH;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  draw(ctx, baseH);
+
+  // Titles that could not fit inside their cell are listed in full below the
+  // picture, keyed by the number drawn on the block; the canvas grows to fit.
+  if (overflow.length) {
+    const footTop = headH + 56 + ((range.max - range.min) / 30) * rowH + 30;
+    const footLineH = 22;
+    const shown = overflow.slice(0, 24);
+    const need = footTop + 44 + shown.length * footLineH + 40;
+    if (need > baseH) {
+      canvas.height = Math.ceil(need);
+      draw(ctx, canvas.height);
+    }
+    ctx.fillStyle = "#075F52";
+    ctx.font = "700 16px 'Public Sans', sans-serif";
+    ctx.fillText("Full titles for the numbered blocks", margin, footTop + 16);
+    ctx.fillStyle = "#17211B";
+    ctx.font = "400 14px 'Public Sans', sans-serif";
+    shown.forEach((item, i) => {
+      ctx.fillText(`${item.key}. ${item.when} · ${item.text}`, margin, footTop + 44 + i * footLineH);
+    });
+  }
+
   const a = document.createElement("a");
   a.href = canvas.toDataURL("image/png");
   a.download = `${(data.title || "my-week").replace(/[^\w-]+/g, "-").toLowerCase()}-weekly-schedule.png`;

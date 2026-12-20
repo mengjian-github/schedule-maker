@@ -181,15 +181,20 @@ function watchOwnReports(): void {
 watchOwnReports();
 
 /** Report one event: the in-page record, every analytics platform the page loads (production), and the site's own record. */
-export function track(name: string, props: Props = {}, options: { kit?: boolean; path?: string } = {}): void {
+export function track(name: string, props: Readonly<Record<string, unknown>> = {}, options: { kit?: boolean; path?: string } = {}): void {
   const w = win();
   if (!w || !NAME.test(name)) return;
   name = canonical(name);
   if (name === "cta_click") for (const send of pending) send();
   const path = options.path || w.location.pathname || "/";
   if (name.startsWith("sample_share_") && (!mayLink() || !visitId())) return;
-  const body: Props = { ...props };
-  delete body.site_version_id;
+  // Older helpers pass untyped records. Filter before recording or forwarding.
+  const body: Props = {};
+  for (const [field, value] of Object.entries(props ?? {})) {
+    if (field === "__proto__" || field === "site_version_id") continue;
+    if (typeof value === "string" || typeof value === "boolean" ||
+        (typeof value === "number" && Number.isFinite(value))) body[field] = value;
+  }
   // Older callers can still supply their own ids. Strip these before
   // sending an anonymous count to either the site or an analytics vendor.
   if (!mayLink()) {
@@ -267,7 +272,7 @@ export function track(name: string, props: Props = {}, options: { kit?: boolean;
 
 /** Defer only to an actual report on this page, never a queue entry or a different route.
  * Flush on pagehide before navigation can discard the timer. A buy press goes straight to track(). */
-export function trackSeen(name: string, props: Props = {}): void {
+export function trackSeen(name: string, props: Readonly<Record<string, unknown>> = {}): void {
   const w = win();
   if (!w) return;
   // A pre-consent action must not turn into a consenting action just

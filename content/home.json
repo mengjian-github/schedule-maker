@@ -60,6 +60,11 @@
       ]
     },
     {
+      "id": "college-schedule-maker",
+      "title": "College schedule maker: lectures, labs and shifts on one grid",
+      "body": "College timetables are rarely neat: a lecture runs three days a week, the lab meets once, and a part-time shift sits on top. Add each lecture once and tick the days it meets, put the lab in as a one-time fixed block, and let study sessions fall automatically into the gaps. Overlaps are flagged in red with the exact conflicting times, and the finished week exports to PNG for printing or .ics for your calendar — all in your browser, no account needed."
+    },
+    {
       "id": "class-schedule-maker",
       "title": "A class schedule maker for the week you actually have",
       "body": "Use this class schedule maker to place recurring lectures, labs and seminars on the same weekly grid as work and study time. Keep a regular class on Every week, and choose This week only for a one-time makeup class or another exception."
@@ -95,6 +100,18 @@
     {
       "question": "How do I add a one-time class to my weekly schedule?",
       "answer": "Open Timing & repeat and choose This week only for the makeup class. Keep the regular class set to Every week. For example, add your regular Monday class once, then add the Thursday makeup class once with its own day and time. Both entries appear on the weekly grid with their repeat settings shown, so you can check them before printing or exporting."
+    },
+    {
+      "question": "How do I make a college schedule with classes on different days?",
+      "answer": "Add your lecture as a fixed time with \"Every week\", tick the days it meets (a Mon/Wed/Fri lecture is three ticks on one entry), and add the lab as a second entry with \"This week only\" if it meets just once. Any overlap with a shift or another class is flagged in red right away."
+    },
+    {
+      "question": "Can I combine my class schedule with my part-time work hours?",
+      "answer": "Yes. Add your work hours as fixed blocks on the same weekly grid, then add study sessions as flexible times with the window they must fit in — the tool arranges them into the free 15-minute-aligned slots around classes and shifts."
+    },
+    {
+      "question": "Can I print my college schedule or save it as an image?",
+      "answer": "Yes — the grid is drawn onto a PNG image (letter or A4), so it prints clean without buttons or controls, and you can also export an .ics to carry it in your calendar."
     }
   ],
   "schema": {

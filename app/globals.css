@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./frame-theme.css";
+@import "./schedule-maker.css";
 
 /* Schedule Maker — "marigold field, teal work" visual recipe.
    The geometry is the platform's (app/frame.css); every colour, font,

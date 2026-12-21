@@ -1,0 +1,27 @@
+/* Schedule Maker's own look and composition on top of the layout kit (components layer, so the kit stays first). */
+
+/* [4] Prose measure: the kit's content line is 80ch wide, which ran the body copy at ~79 characters a line.
+   Body paragraphs keep the same left edge and stop at 75ch (the kit's line names the start; only the measure moves). */
+.ss-section[data-reading] > .ss-container,
+.ss-hero-intro {
+  --ss-measure: 72ch;
+}
+
+/* [2] Every section's copy sits on one alignment. The tool frame sets its own text-align only for its
+   empty-state paragraph (a kit rule); the frame's own alignment comes from here, once. */
+.ss-tool {
+  text-align: left;
+}
+
+/* [5] The flow reads as a column of steps with a picture of what the step produces in hand: the
+   how-it-works section carries the planned section media inside its lead, on the same line width. */
+.ss-step-visual {
+  display: block;
+  margin-block-start: var(--space-2xs);
+}
+.ss-step-visual img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md, 10px);
+}

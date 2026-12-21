@@ -673,31 +673,12 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
           </Field>
         </>
       )}
-      <details className="sm-timing">
-        <summary>
-          <strong>Timing &amp; repeat</strong>
-          <span>{form.blockType === "fixed" ? strings.typeFixed : strings.typeFlexible} · {form.repeat === "this-week" ? strings.repeatThisWeek : strings.repeatEveryWeek}</span>
-        </summary>
-        <Fields>
-          <Field className="sm-type" label={strings.blockType} htmlFor="sm-type">
-              <span className="ss-field-select sm-grow">
-                <select id="sm-type" data-tool-input="block-type" data-input="block_type" value={form.blockType} onChange={set("blockType")}>
-                  <option value="fixed">{strings.typeFixed}</option>
-                  <option value="flexible">{strings.typeFlexible}</option>
-                </select>
-              </span>
-          </Field>
-          <Field className="sm-repeat" label={strings.repeat} htmlFor="sm-repeat">
-            <span className="ss-field-select sm-grow">
-              <select id="sm-repeat" data-tool-input="repeat" data-input="repeat" value={form.repeat} onChange={set("repeat")}>
-                <option value="every-week">{strings.repeatEveryWeek}</option>
-                <option value="this-week">{strings.repeatThisWeek}</option>
-              </select>
-            </span>
-          </Field>
-        </Fields>
-      </details>
+      {/* Timing & repeat folds into the one More options disclosure: the
+              first screen keeps the fields and the start, settings live behind it. */}
       <div className="sm-main-actions">
+        <button type="button" className="ss-quiet" data-action="load-sample" disabled={!loaded} onClick={loadSample}>
+          {example ? "Exit sample week" : "Try a sample"}
+        </button>
         <PrimaryAction
           data-action="add-block"
           aria-disabled={!ready || !loaded}
@@ -706,9 +687,6 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
         >
           {strings.addBlock}
         </PrimaryAction>
-        <button type="button" className="ss-quiet" data-action="load-sample" disabled={!loaded} onClick={loadSample}>
-          {example ? "Exit sample week" : "Try a sample"}
-        </button>
       </div>
     </Fields>
   );
@@ -825,7 +803,7 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
         <span className="sm-save" data-save-state="" data-state={example || saveState === "idle" ? undefined : saveState}>
           {example ? "Sample only · your week stays separate" : saveState === "failed" ?
             <span role="alert">Not saved. Browser storage is unavailable. Export or copy your schedule before leaving this page.</span>
-            : saveState === "saving" ? strings.saveSaving : saveState === "saved" ? strings.saveSaved : strings.saveOffline}
+            : saveState === "saving" ? strings.saveSaving : saveState === "saved" ? strings.saveSaved : strings.saveDevice}
         </span>
       </div>
     </ToolFrame>

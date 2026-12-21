@@ -35,6 +35,7 @@ export type ScheduleToolStrings = {
   saveSaving: string;
   saveSaved: string;
   saveOffline: string;
+  saveDevice: string;
   exportPng: string;
   exportIcs: string;
   print: string;
@@ -83,7 +84,8 @@ const en: ScheduleToolStrings = {
   overlapsTitle: "Overlaps",
   saveSaving: "Saving…",
   saveSaved: "Saved on this device",
-  saveOffline: "Works offline after the first load",
+  saveOffline: "Saved on this device",
+  saveDevice: "Saved on this device",
   exportPng: "Download PNG",
   exportIcs: "Add to calendar (.ics)",
   print: "Print",

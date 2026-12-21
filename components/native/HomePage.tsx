@@ -1,6 +1,8 @@
 import home from "@/content/home.json";
 import { HeroTool, Section, Points, Faq, Closing } from "@/components/Layout";
+import { SiteEvents } from "@/components/SiteEvents";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
+import { imageSrc, imageAlt } from "@/lib/images";
 import { uiStringsFor } from "@/lib/ui-strings";
 import { siteConfig } from "@/lib/site-config";
 import ScheduleTool from "./ScheduleTool";
@@ -31,7 +33,7 @@ export default function HomePage() {
     <>
       <SiteHeader />
       <main id="main">
-        <HeroTool title={home.h1}>
+        <HeroTool title={home.h1} intro={home.heroText}>
           <ScheduleTool strings={strings} />
         </HeroTool>
 

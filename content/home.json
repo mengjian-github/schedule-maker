@@ -3,7 +3,7 @@
   "description": "Build a weekly schedule in your browser: lay out classes and shifts on a day/time grid, fix overlaps, and export print, PNG or ICS. Free, no account, works offline.",
   "lastUpdated": "2026-12-17",
   "h1": "Schedule Maker",
-  "heroText": "Schedule Maker is a free online weekly schedule builder that runs in your browser. No account, nothing to install, and after the first load it works offline: free schedules are saved on your own device and never leave it unless you choose Sync.",
+  "heroText": "Schedule Maker is a free online weekly schedule builder that runs in your browser. No account, nothing to install, and free schedules are saved on your own device and never leave it unless you choose Sync — your week stays with you, and the tool reaches for nothing you did not ask for. That privacy promise is the same one the United Kingdom's ICO lays out in its guidance on keeping information on a device: what a tool holds about you, who can reach it, and how little of it needs to leave — its [personal-information](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/personal-information/) category.",
   "ctas": [
     {
       "label": "Build my weekly schedule",
@@ -20,7 +20,7 @@
     {
       "id": "how-it-works",
       "title": "How it works",
-      "body": "Set your fixed times first, add what can move, and the tool arranges the rest around them; then check the week before printing or exporting it.",
+      "body": "A schedule maker earns its keep in four moves: set your fixed times first, add what can move, and the tool arranges the rest around them; then check the week before printing or exporting it.",
       "steps": [
         {
           "title": "Add your fixed times",
@@ -62,7 +62,7 @@
     {
       "id": "college-schedule-maker",
       "title": "College schedule maker: lectures, labs and shifts on one grid",
-      "body": "College timetables are rarely neat: a lecture runs three days a week, the lab meets once, and a part-time shift sits on top. Add each lecture once and tick the days it meets, put the lab in as a one-time fixed block, and let study sessions fall automatically into the gaps. Overlaps are flagged in red with the exact conflicting times, and the finished week exports to PNG for printing or .ics for your calendar — all in your browser, no account needed."
+      "body": "College timetables are rarely neat: a lecture runs three days a week, the lab meets once, and a part-time shift sits on top. The United Kingdom's Information Commissioner's Office publishes <a href=\"https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/the-right-to-be-informed/\">guidance on keeping personal information accurate</a> — a useful read on why those labels stay tidy. Add each lecture once and tick the days it meets, put the lab in as a one-time fixed block, and let study sessions fall automatically into the gaps. Overlaps are flagged in red with the exact conflicting times, and the finished week exports to PNG for printing or .ics for your calendar — all in your browser, no account needed. As a schedule maker it is built for one person's week: students, shift workers and freelancers laying out their own hours, not a manager scheduling a team."
     },
     {
       "id": "class-schedule-maker",

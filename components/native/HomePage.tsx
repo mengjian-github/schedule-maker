@@ -45,6 +45,9 @@ export default function HomePage() {
             className={index === 0 ? "ss-home-lede" : undefined}
           >
             {sectionChildren(section)}
+            {section.id === "export" ? (
+              <a className="ss-quiet" href="#your-data">How your schedule data is handled</a>
+            ) : null}
           </Section>
         ))}
 
@@ -57,7 +60,6 @@ export default function HomePage() {
           title="Lay out this week in minutes"
           line={sample?.body}
           action={
-            <>
               <a className="ss-button ss-button-primary" href="#tool">
                 {home.ctas.find((c) => c.primary)?.label ?? "Build my weekly schedule"}
               </a>

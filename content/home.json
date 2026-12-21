@@ -60,6 +60,11 @@
       ]
     },
     {
+      "id": "your-data",
+      "title": "Your data stays on your device",
+      "body": "Schedule Maker runs in your browser: free schedules are saved on your own device and never leave it unless you choose Sync. Nothing needs an account, so there is nothing to sign up for, and after the first load the page works offline."
+    },
+    {
       "id": "college-schedule-maker",
       "title": "College schedule maker: lectures, labs and shifts on one grid",
       "body": "College timetables are rarely neat: a lecture runs three days a week, the lab meets once, and a part-time shift sits on top. Add each lecture once and tick the days it meets, put the lab in as a one-time fixed block, and let study sessions fall automatically into the gaps. Overlaps are flagged in red with the exact conflicting times, and the finished week exports to PNG for printing or .ics for your calendar — all in your browser, no account needed."

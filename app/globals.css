@@ -446,7 +446,7 @@ body .ss-footer a { text-decoration:underline; text-decoration-color:#98bcb3; te
   #tool .sm-flexible .ss-field:has(#sm-day),#tool .sm-flexible .ss-field:has(#sm-duration) { grid-column:1/-1 }
   #tool #sm-block-title { font-size:1rem; padding-inline:10px }
 }
-body #main>.ss-page-head { width:100%; max-width:none; grid-column:full; margin-inline:auto; background:linear-gradient(#f8cc49,#ffdf83); padding:clamp(32px,4vw,56px) 20px 34px; text-align:center }
+body #main>.ss-page-head { width:100%; max-width:none; grid-column:full; margin-inline:auto; background:#f8cc49; padding:clamp(32px,4vw,56px) 20px 34px; text-align:center }
 body .ss-page-head>.ss-container { margin-inline:auto; width:100%; max-width:1020px; display:grid; grid-template-columns:minmax(0,1fr); gap:16px }
 /* Paragraphs share the section body's class, but their text, links and punctuation form one sentence. */
 body main p.ss-body { display:block; overflow-wrap:anywhere; text-wrap:pretty; line-height:1.65 }

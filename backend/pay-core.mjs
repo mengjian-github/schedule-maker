@@ -128,7 +128,7 @@ function periodFromInterval(interval) {
 function orderBindings(object) {
   const meta = { ...(object.metadata ?? {}) };
   const planId = String(meta.shipsite_plan ?? "");
-  const period = periodFromInterval(String(meta.shipsite_billing ?? meta.shipsite_period ?? ""));
+  let period = periodFromInterval(String(meta.shipsite_billing ?? meta.shipsite_period ?? ""));
   const customerId = typeof object.customer === "string" ? object.customer : object.customer?.id ?? "";
   const items = Array.isArray(object.lines?.data) ? object.lines.data : [];
   let amountCents = null;

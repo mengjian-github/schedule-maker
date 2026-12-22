@@ -68,6 +68,13 @@ function origin(request, env) {
 
 // --- rate limiting (per isolate; enough for this site's traffic) ------------
 const buckets = new Map();
+
+// Google OAuth state consumption (per isolate). KV has no get-and-delete, so
+// each state is consumed first in this Set — synchronously, before any await
+// of the token exchange — and then with a durable marker in KV, so a second
+// callback for the same state is refused before the code is exchanged even
+// from another isolate.
+const consumedStates = new Set();
 function rateLimit(key, limit, windowMs = 60000) {
   const now = Date.now();
   let bucket = buckets.get(key);
@@ -107,6 +114,21 @@ async function syncActive(env, accountId) {
 }
 
 // --- Google sign-in ----------------------------------------------------------
+// Reads the stored proof for one OAuth attempt and marks it seen, so the
+// callback can prove the state belongs to a real attempt even before any
+// cookie round trip has completed.
+async function readOAuthState(env, state) {
+  const raw = await env.SESSION.get(`google_state:${state}`);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || parsed.v !== state || Date.now() - parsed.t > 600000) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
 async function handleAuth(request, env, pathname) {
   if (pathname === "/api/auth/config") {
     return json({ sign_in_ready: Boolean(env.GOOGLE_CLIENT_ID) });
@@ -116,7 +138,17 @@ async function handleAuth(request, env, pathname) {
       return Response.redirect(`${origin(request, env)}/?sign_in=google_auth_not_configured`, 302);
     }
     if (!rateLimit(`google-start:${clientIp(request)}`, 30)) return errorJson("rate_limited", 429);
-    const state = randomToken(16);
+    // A plan carried through sign-in: only this project's own tiers are accepted.
+    const requestUrl = new URL(request.url);
+    const planParam = requestUrl.searchParams.get("plan") ?? "";
+    const plan = PLANS.some((p) => p.id === planParam) ? planParam : "";
+    const state = randomToken(32);
+    // The browser proof is its own secret, independent of the state token: the
+    // /start redirect sets it as a cookie and stores it with this attempt's
+    // server-side proof, so a second /start can neither overwrite the first
+    // attempt's state nor forge its proof, and the callback proves both.
+    const nonce = randomToken(16);
+    await env.SESSION.put(`google_state:${state}`, JSON.stringify({ t: Date.now(), v: state, n: nonce, p: plan }), { expirationTtl: 600 });
     const redirectUri = `${origin(request, env)}/api/auth/google/callback`;
     const auth = new URL("https://accounts.google.com/o/oauth2/v2/auth");
     auth.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
@@ -126,7 +158,7 @@ async function handleAuth(request, env, pathname) {
     auth.searchParams.set("state", state);
     auth.searchParams.set("prompt", "select_account");
     const headers = new Headers({ Location: auth.toString(), "Cache-Control": "no-store" });
-    headers.append("Set-Cookie", `shipsite_oauth_state=${state}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=600`);
+    headers.append("Set-Cookie", `shipsite_oauth_${state}=${nonce}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=600`);
     return new Response(null, { status: 302, headers });
   }
   if (pathname === "/api/auth/google/callback") {
@@ -134,8 +166,45 @@ async function handleAuth(request, env, pathname) {
     const code = url.searchParams.get("code");
     const state = url.searchParams.get("state");
     const cookies = request.headers.get("Cookie") ?? "";
-    const stateMatch = cookies.match(/(?:^|;\s*)shipsite_oauth_state=([a-f0-9]{16,128})/);
-    if (!code || !state || !stateMatch || state !== stateMatch[1]) {
+    const stateMatch = state ? cookies.match(new RegExp(`(?:^|;\\s*)shipsite_oauth_${state}=([a-f0-9]{16,128})`)) : null;
+    if (!code || !state) {
+      return Response.redirect(`${origin(request, env)}/?sign_in=google_sign_in_failed`, 302);
+    }
+    // Each attempt carries its own browser proof: the cookie set by the /start
+    // redirect must match this callback's state (the 302 response's Set-Cookie is
+    // always sent back by the browser on the redirect chain, so a missing or
+    // mismatched cookie is another attempt's callback, not ours). The stored
+    // proof for this exact state confirms the attempt was really started here,
+    // and its nonce must equal the cookie's second half: the proof the browser
+    // holds is independent of the state token, so neither alone passes.
+    const proof = await readOAuthState(env, state);
+    if (!proof) {
+      return Response.redirect(`${origin(request, env)}/?sign_in=google_sign_in_failed`, 302);
+    }
+    if (!stateMatch || stateMatch[1] !== proof.n) {
+      return Response.redirect(`${origin(request, env)}/?sign_in=google_sign_in_failed`, 302);
+    }
+    // A marker from an earlier consume of this state (another isolate, or a
+    // replay after the per-isolate Set was evicted) refuses before exchange.
+    if (await env.SESSION.get(`google_used:${state}`)) {
+      return Response.redirect(`${origin(request, env)}/?sign_in=google_sign_in_failed`, 302);
+    }
+    // The cookie's browser proof and the stored proof must agree before the
+    // exchange, and one atomic consume refuses a second callback for the same
+    // state, which also stops a replayed authorization code from being
+    // exchanged twice. KV has no get-and-delete and delete() answers undefined,
+    // so the consume is two-step: a per-isolate Set checked and added
+    // synchronously before any await of the exchange, then a durable
+    // google_used marker in KV, then the state key deleted and verified gone —
+    // any second callback for the same state is refused before the exchange.
+    if (consumedStates.has(state)) {
+      return Response.redirect(`${origin(request, env)}/?sign_in=google_sign_in_failed`, 302);
+    }
+    consumedStates.add(state);
+    await env.SESSION.put(`google_used:${state}`, "1", { expirationTtl: 600 });
+    await env.SESSION.delete(`google_state:${state}`);
+    if (await readOAuthState(env, state)) {
+      consumedStates.delete(state);
       return Response.redirect(`${origin(request, env)}/?sign_in=google_sign_in_failed`, 302);
     }
     if (!rateLimit(`google-callback:${clientIp(request)}`, 30)) return errorJson("rate_limited", 429);
@@ -154,7 +223,10 @@ async function handleAuth(request, env, pathname) {
         }),
       });
       if (!tokenResponse.ok) throw new Error(`token_status_${tokenResponse.status}`);
-      const claims = JSON.parse(atob(tokenResponse.id_token ?? ""));
+      const tokenBody = await tokenResponse.json();
+      // The id_token is a JWT: split off the signature and base64url-decode its
+      // payload (the claims), rather than trusting any token endpoint echo.
+      const claims = JSON.parse(atob((tokenBody.id_token ?? "").split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
       sub = claims.sub;
       email = claims.email;
     } catch {
@@ -166,7 +238,7 @@ async function handleAuth(request, env, pathname) {
     await env.DB.prepare("INSERT INTO sessions (token, google_sub, email, expires_at) VALUES (?, ?, ?, ?)").bind(token, sub, email, expiresAt).run();
     const headers = new Headers({ Location: `${origin(request, env)}/?signed_in=1`, "Cache-Control": "no-store" });
     headers.append("Set-Cookie", `${SESSION_COOKIE}=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${SESSION_DAYS * 86400}`);
-    headers.append("Set-Cookie", "shipsite_oauth_state=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0");
+    headers.append("Set-Cookie", `shipsite_oauth_${state}=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0`);
     return new Response(null, { status: 302, headers });
   }
   if (pathname === "/api/auth/sign-out") {

@@ -8,7 +8,7 @@
 // the tool itself is all browser-side.
 
 import { handleRelay } from "./pay-relay.mjs";
-import { APPROVED_PLANS, APPROVED_PLAN_PERIODS, recordPendingOrder, handleWebhookEvent } from "./pay-core.mjs";
+import { APPROVED_PLAN_PERIODS, recordPendingOrder, handleWebhookEvent } from "./pay-core.mjs";
 
 const SESSION_COOKIE = "shipsite_session";
 const SESSION_DAYS = 30;

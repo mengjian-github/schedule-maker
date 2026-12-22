@@ -80,10 +80,19 @@ async function sha256Base64Url(text) {
 // Constant-time comparison of two signature strings. Both are normalised to
 // one canonical form first, so the provider's base64 (`+/=`), base64url
 // (`-_`) and hex spellings of the same HMAC all compare equal.
+// Canonical spelling of one HMAC: base64url with no padding. A hex digest
+// (Stripe's own SDK signs with a hex HMAC) is converted to base64url first,
+// so the same HMAC compares equal however the caller spelled it.
 function normalizeSignature(input) {
   const value = String(input ?? "");
-  // Hex digest (Stripe signs with a hex HMAC): lowercase it.
-  if (/^[0-9a-fA-F]+$/.test(value) && value.length % 2 === 0) return value.toLowerCase();
+  if (/^[0-9a-fA-F]+$/.test(value) && value.length % 2 === 0) {
+    const hex = value.toLowerCase();
+    const bytes = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < bytes.length; i += 1) bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+    let binary = "";
+    for (const byte of bytes) binary += String.fromCharCode(byte);
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
   return value.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 

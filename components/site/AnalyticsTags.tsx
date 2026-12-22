@@ -78,10 +78,14 @@ export default function AnalyticsTags() {
 
     // Plausible (the src comes from the config, never written here)
     if (tags.plausible?.src && tags.plausible.domain) {
-      addScript(tags.plausible.src, [
-        ["defer", "defer"],
-        ["data-domain", tags.plausible.domain],
-      ]);
+      // Only an https address ships: an http or unparseable src would be a
+      // broken (or worse) beacon, so it is skipped rather than injected.
+      try {
+        if (new URL(tags.plausible.src).protocol !== "https:") return;
+      } catch {
+        return;
+      }
+      addScript(tags.plausible.src, [["data-domain", tags.plausible.domain]]);
     }
   }, []);
 

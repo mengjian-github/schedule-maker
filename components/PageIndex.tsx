@@ -61,9 +61,17 @@ export function PageIndex({ indexedPage }: { indexedPage: string }) {
       if (!first || !last) return;
       // The rail is the reading sections' own second column, measured, so the index lines up whatever font it has.
       const grid = box.parentElement;
-      if (track && grid) {
+      if (track && grid && host) {
         const style = getComputedStyle(track);
         if (/px\s+\S+px/.test(style.gridTemplateColumns)) {
+          // The portal lives outside the site's reading wrapper. Match both
+          // edges as well as the columns, even when the wrapper is off centre.
+          const rail = host.getBoundingClientRect();
+          const reading = track.getBoundingClientRect();
+          grid.style.inlineSize = "auto";
+          grid.style.marginLeft = `${reading.left - rail.left}px`;
+          grid.style.marginRight = `${rail.right - reading.right}px`;
+          grid.style.direction = style.direction;
           grid.style.gridTemplateColumns = style.gridTemplateColumns;
           grid.style.columnGap = style.columnGap;
         }
@@ -83,6 +91,7 @@ export function PageIndex({ indexedPage }: { indexedPage: string }) {
     // the reading column, never the portal whose position we write.
     const column = track?.querySelector(":scope > .ss-body");
     const observer = new ResizeObserver(queue);
+    if (track) observer.observe(track);
     if (column) observer.observe(column);
     document.fonts.addEventListener("loadingdone", queue);
     window.addEventListener("scroll", queue, { passive: true });

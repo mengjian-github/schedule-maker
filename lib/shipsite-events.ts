@@ -13,7 +13,7 @@
 // helper posts there itself). In "aggregate" mode a browser sending Do Not Track or Global Privacy Control is not
 // counted, as the site's privacy page says. An automated browser's events are marked probe: 1 (automated()).
 import { eventAliases } from "./shipsite-funnel";
-import measurementMode from "./shipsite-measure-mode";
+import measurementMode, { firstPartyOnly } from "./shipsite-measure-mode";
 
 type Props = Record<string, string | number | boolean>;
 type Recorded = { name: string; path: string; at: string; props?: Props; kit?: boolean };
@@ -47,12 +47,14 @@ export function allowMeasurement(allowed = true): void {
   delete w.__shipsitePricingVisible;
   pending.clear();
   last.clear();
+  lastViews.clear();
   ownReports.length = 0;
   attempt = "";
   if (!allowed) {
     try { sessionStorage.removeItem(SID_KEY); sessionStorage.removeItem(exampleKey); } catch { /* storage unavailable */ }
   }
   w.__shipsitePageViews = 0;
+  delete w.__shipsiteViewPath;
   if (mayReport()) { pageView(); exampleReady(); }
   // Refresh on withdrawal too. Remove the old reference even when there is no link on screen.
   w.__shipsiteFunnel?.refresh?.();
@@ -117,6 +119,7 @@ function visitId(): string {
 }
 
 const last = new Map<string, number>();
+const lastViews = new Map<string, number>();
 
 /** Reports the site's own helper sent to the events route itself (name, when), for trackSeen; the kit's own sends excluded. */
 const ownReports: Array<{ name: string; path: string; at: number }> = [];
@@ -212,14 +215,21 @@ export function track(name: string, props: Readonly<Record<string, unknown>> = {
   else delete body.probe;
   delete body.test_run_id;
   delete body.testRunId;
+  if (firstPartyOnly) {
+    for (const field of Object.keys(body)) if (/^(referrer|referer|source|utm_.*)$/i.test(field)) delete body[field];
+  }
   const key = `${body.sample_code ?? ""}|${body.probe || 0}|${name}|${path}|${String(body.attempt_id ?? "")}|${body.offer_id ?? ""}|${body.variant ?? ""}|${body.moment ?? ""}`;
   const now = Date.now();
   if (!options.kit && mayReport()) sentBySite(name, path, now);
-  if (now - (last.get(key) ?? 0) < REPEAT_MS) return;
-  last.set(key, now);
+  const recent = name === "page_view" ? lastViews : last;
+  if (now - (recent.get(key) ?? 0) < REPEAT_MS) return;
+  recent.set(key, now);
   (w.__shipsiteEvents ||= []).push({ name, path, at: new Date(now).toISOString(), props: body, ...(options.kit ? { kit: true } : {}) } satisfies Recorded);
   if (!mayReport()) return;
-  if (!name.startsWith("sample_share_") && process.env.NEXT_PUBLIC_BUILD_ENV === "production" && !body.probe) {
+  if (firstPartyOnly && process.env.NEXT_PUBLIC_BUILD_ENV === "production" && body.probe) return;
+  // The production loaders own vendor page views. Sending another GA4
+  // page_view here doubles automatic views. Forward only custom actions.
+  if (!firstPartyOnly && name !== "page_view" && !name.startsWith("sample_share_") && process.env.NEXT_PUBLIC_BUILD_ENV === "production" && !body.probe) {
     try { w.gtag?.("event", name, body); } catch { /* a vendor's failure is never the page's */ }
     try { w.plausible?.(name, { props: body }); } catch { /* idem */ }
     try { w.clarity?.("event", name); w.clarity?.("set", "funnel_step", name); } catch { /* idem */ }
@@ -295,11 +305,27 @@ export function pageView(): void {
   const w = win();
   if (!w) return;
   if (measurementMode === "session" && !mayReport()) return;
+  // Header, Footer and ToolFrame may hydrate or remount seconds apart.
+  // Deduplicate by the displayed route, not by elapsed time. A -> B -> A
+  // is three views even if all three render within the helper grace period.
+  const path = w.location.pathname || "/";
+  if (w.__shipsiteViewPath === path) return;
+  if (w.__shipsiteViewPath != null) {
+    for (const send of pending) send();
+    lastViews.clear();
+    for (let i = ownReports.length - 1; i >= 0; i--) {
+      if (ownReports[i]?.name === "page_view" && ownReports[i]?.path !== path) ownReports.splice(i, 1);
+    }
+  }
+  w.__shipsiteViewPath = path;
   const props: Props = {};
   let host = "";
   try { host = w.document?.referrer ? new URL(w.document.referrer).hostname : ""; } catch { host = ""; }
   const navigation = w.performance?.getEntriesByType?.("navigation")?.[0] as { type?: string } | undefined;
   const first = !(w.__shipsitePageViews > 0);
+  if (first) w.addEventListener?.("shipsite:login-start", () => {
+    if (mayReport()) track("login_start", {}, { kit: true });
+  });
   w.__shipsitePageViews = (w.__shipsitePageViews || 0) + 1;
   if (first && host !== w.location.hostname && navigation?.type !== "reload" && navigation?.type !== "back_forward") {
     props.entrance = true;
@@ -326,7 +352,6 @@ export function pageView(): void {
     }
   }
   delete w.__shipsitePricingVisible;
-  const path = w.location.pathname;
   if (/^\/(?:pricing|plans)\/?$/.test(path) && mayReport()) {
     w.__shipsitePricingVisible = () => {
       if (w.location.pathname !== path || !mayReport()) return;

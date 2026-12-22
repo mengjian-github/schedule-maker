@@ -7,6 +7,9 @@
 // checkout answers 503 payment_not_connected. Free-tool routes never exist:
 // the tool itself is all browser-side.
 
+import { handleRelay } from "./pay-relay.mjs";
+import { APPROVED_PLANS, APPROVED_PLAN_PERIODS, recordPendingOrder, handleWebhookEvent } from "./pay-core.mjs";
+
 const SESSION_COOKIE = "shipsite_session";
 const SESSION_DAYS = 30;
 
@@ -338,35 +341,57 @@ async function handlePay(request, env, pathname, method) {
       products: ["sync-monthly", "sync-yearly"],
     });
   }
-  if (pathname === "/api/pay/checkout" && method === "GET") {
+  if ((pathname === "/api/pay/checkout" || pathname === "/api/pay/checkout/") && method === "GET") {
     const key = stripeKey(env);
     if (!key) return errorJson("payment_not_connected", 503);
-    const session = await sessionFromRequest(request, env);
-    if (!session) return errorJson("unauthorized", 401);
+    // The approved pricing contract decides first: an unknown plan, a wrong
+    // period or a plan with no price is rejected before sign-in and before
+    // any provider call, so a bad plan id can never start checkout.
     const url = new URL(request.url);
     const plan = url.searchParams.get("plan") ?? "sync";
     const billing = url.searchParams.get("billing") === "yearly" ? "yearly" : "monthly";
-    if (plan !== "sync") return errorJson("unknown_plan", 404);
+    const period = billing === "yearly" ? "year" : "month";
+    const approved = APPROVED_PLAN_PERIODS[`${plan}/${period}`];
+    if (!approved) return errorJson("unknown_plan", 404);
+    if (approved.priceId == null) return errorJson("missing_price", 404);
+    if (approved.interval !== period) return errorJson("wrong_interval", 404);
+    const session = await sessionFromRequest(request, env);
+    if (!session) return errorJson("unauthorized", 401);
+    // Approved pricing contract (offline-checkout.json): only the plans it
+    // lists may ever reach the provider; anything else (an unknown plan, a
+    // wrong period, a plan without a price) is rejected before any network
+    // call — and without a price id no checkout can be created.
+    if (!key) return errorJson("payment_not_connected", 503);
     if (!rateLimit(`checkout:${session.google_sub}`, 10)) return errorJson("rate_limited", 429);
     const clean = (value, fallback = "") => (/^[a-z0-9][a-z0-9_.-]{0,39}$/i.test(value ?? "") ? value : fallback);
-    const price = billing === "yearly" ? 3600 : 400;
+    const price = approved.amountCents;
+    // Use payment mode for one-time packs and subscription mode for recurring plans.
+    const mode = approved.mode ?? "subscription";
     const body = new URLSearchParams({
-      mode: "subscription",
+      mode,
       "line_items[0][quantity]": "1",
       "line_items[0][price_data][currency]": "usd",
       "line_items[0][price_data][unit_amount]": String(price),
-      "line_items[0][price_data][recurring][interval]": billing === "yearly" ? "year" : "month",
-      "line_items[0][price_data][product_data][name]": `Schedule Maker Sync (${billing})`,
+      "line_items[0][price_data][product_data][name]": plan === "pack"
+        ? `Schedule Maker Pack (${billing})`
+        : `Schedule Maker Sync (${billing})`,
       client_reference_id: session.google_sub,
       success_url: `${origin(request, env)}/api/pay/return?status=success`,
       cancel_url: `${origin(request, env)}/pricing/?checkout=cancelled`,
-      "subscription_data[metadata][shipsite_plan]": plan,
+      "metadata[shipsite_project_id]": env.SHIPSITE_PROJECT_ID ?? "",
+      "metadata[shipsite_tier_id]": approved.tierId,
       "metadata[shipsite_plan]": plan,
       "metadata[shipsite_billing]": billing,
       "metadata[shipsite_moment]": clean(url.searchParams.get("moment")),
       "metadata[shipsite_offer]": clean(url.searchParams.get("offer")),
       "metadata[shipsite_variant]": clean(url.searchParams.get("variant")),
     });
+    if (mode === "subscription") {
+      body.set("line_items[0][price_data][recurring][interval]", approved.interval);
+      body.set("subscription_data[metadata][shipsite_project_id]", env.SHIPSITE_PROJECT_ID ?? "");
+      body.set("subscription_data[metadata][shipsite_tier_id]", approved.tierId);
+      body.set("subscription_data[metadata][shipsite_plan]", plan);
+    }
     const ref = url.searchParams.get("sfr");
     if (/^[a-f0-9]{16}$/.test(ref ?? "")) body.set("metadata[shipsite_ref]", ref);
     let checkoutUrl = null;
@@ -381,6 +406,17 @@ async function handlePay(request, env, pathname, method) {
       const created = await response.json();
       checkoutUrl = created.url;
       providerId = created.id;
+      // Durable order before redirect: the row exists (pending) so the
+      // webhook, relay or a bounded refresh can fulfil against it exactly
+      // once. The redirect itself never grants.
+      if (providerId) {
+        await recordPendingOrder(env, {
+          sessionKey: providerId,
+          planId: plan,
+          period: billing === "yearly" ? "year" : "month",
+          accountId: session.google_sub || "",
+        }).catch(() => null);
+      }
     } catch {
       return errorJson("checkout_failed", 502);
     }
@@ -414,12 +450,20 @@ async function handlePay(request, env, pathname, method) {
       });
       if (!response.ok) throw new Error(`portal_status_${response.status}`);
       const created = await response.json();
+      // The portal session is only a way back to Stripe's own management
+      // page: it is not a checkout, so no order row is created here. Every
+      // later grant (webhook, relay or a bounded refresh) matches against
+      // the durable order recorded at checkout time, never a redirect.
       return json({ url: created.url });
     } catch {
       return errorJson("portal_failed", 502);
     }
   }
+  if (pathname === "/api/pay/relay" && method === "POST") return handleRelay(request, env);
   if (pathname === "/api/pay/webhook" && method === "POST") {
+    // Stripe's own webhook: the raw body is verified against this
+    // endpoint's signing secret, then handed to the shared handler so
+    // direct and relayed events go through one fulfillment path.
     const secret = env.STRIPE_WEBHOOK_SECRET;
     const raw = await request.text();
     const signature = request.headers.get("Stripe-Signature") ?? "";
@@ -432,32 +476,8 @@ async function handlePay(request, env, pathname, method) {
     if (base64url(mac) !== expected.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")) return errorJson("invalid_signature", 400);
     let event;
     try { event = JSON.parse(raw); } catch { return errorJson("invalid_signature", 400); }
-    const eventId = String(event.id ?? "");
-    if (eventId) {
-      const seen = await env.DB.prepare("SELECT id FROM applied_events WHERE id = ?").bind(eventId).first();
-      if (seen) return json({ received: true });
-      await env.DB.prepare("INSERT OR IGNORE INTO applied_events (id, applied_at) VALUES (?, ?)").bind(eventId, new Date().toISOString()).run();
-    }
-    if (event.type === "checkout.session.completed" || event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
-      const object = event.data?.object ?? {};
-      const meta = { ...(object.metadata ?? {}), ...(object.subscription_details?.metadata ?? object.plan?.metadata ?? {}) };
-      const tier = meta.shipsite_plan ?? "sync";
-      const billing = meta.shipsite_billing ?? "monthly";
-      const status = event.type === "customer.subscription.deleted" || object.status === "canceled" ? "canceled" : "active";
-      const accountId = object.client_reference_id ?? meta.shipsite_account_id ?? "";
-      const customerId = typeof object.customer === "string" ? object.customer : object.customer?.id ?? null;
-      if (accountId && tier && tier !== "free") {
-        const existing = await env.DB.prepare("SELECT id FROM orders_plans WHERE account_id = ? AND tier = ?").bind(accountId, tier).first();
-        if (existing?.id) {
-          await env.DB.prepare("UPDATE orders_plans SET stripe_customer_id = ?, billing_period = ?, status = ? WHERE id = ?").bind(customerId, billing, status, existing.id).run();
-        } else {
-          await env.DB.prepare("INSERT INTO orders_plans (id, stripe_customer_id, tier, billing_period, status, account_id) VALUES (?, ?, ?, ?, ?, ?)")
-            .bind(randomToken(12), customerId, tier, billing, status, accountId)
-            .run();
-        }
-      }
-    }
-    return json({ received: true });
+    const applied = await handleWebhookEvent(event, env, raw);
+    return json({ received: true, applied: applied.fulfilled });
   }
   return null;
 }
@@ -570,6 +590,9 @@ async function handleSite(request, env, pathname, method) {
   }
   return null;
 }
+
+export { handlePay };
+export { handlePay as handle };
 
 export async function handleApi(request, env, ctx) {
   const url = new URL(request.url);

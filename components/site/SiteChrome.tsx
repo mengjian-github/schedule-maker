@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { Header, Footer } from "@/components/Layout";
+import { AccountArea } from "@/components/AccountArea";
 import { siteConfig, type SiteConfig } from "@/lib/site-config";
 
 type HeaderProps = {
@@ -53,6 +54,7 @@ export function SiteHeader({ config = siteConfig, currentPath }: HeaderProps) {
           {item.label}
         </a>
       ))}
+      actions={<AccountArea />}
       />
     </>
   );

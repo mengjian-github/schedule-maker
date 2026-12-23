@@ -72,6 +72,7 @@ function TrustLine({ count }: { count: ScheduleCount }) {
 
 function SyncCard({
   product,
+  tierId,
   title,
   price,
   note,
@@ -80,6 +81,7 @@ function SyncCard({
   count,
 }: {
   product: string;
+  tierId: string;
   title: string;
   price: string;
   note: string;
@@ -89,7 +91,7 @@ function SyncCard({
 }) {
   return (
     <article className={`ss-plan-card${featured ? " ss-plan-card-featured" : ""}`}>
-      <h3 className="ss-plan-name">{title} · Coming soon</h3>
+      <h3 className="ss-plan-name">{title}</h3>
       <p className="ss-plan-price">
         {price}
         {save ? <span className="ss-plan-save"> {save}</span> : null}
@@ -103,9 +105,20 @@ function SyncCard({
         <li>Up to 10 synced devices</li>
         <li>30 days of backup history</li>
       </ul>
-      <p className="ss-plan-soon" aria-live="polite">
-        Planned subscription
-      </p>
+      {product ? (
+        <a
+          className="ss-plan-cta ss-plan-cta-primary"
+          href={`/api/pay/checkout?plan=${tierId}`}
+          data-shipsite-checkout=""
+          data-product={tierId}
+        >
+          Start {title}
+        </a>
+      ) : (
+        <p className="ss-plan-soon" aria-live="polite">
+          Planned subscription
+        </p>
+      )}
       <p className="ss-plan-trust ss-small">Cancel before the next renewal through the billing portal in your account. Your local schedules stay free.</p>
     </article>
   );
@@ -121,6 +134,7 @@ export default function PricingPage() {
   const yearlyCard = (
     <SyncCard
       product="sync-annual"
+      tierId="sync-annual"
       title="Sync — yearly"
       price="$36"
       note="per year · equivalent to $3/month"
@@ -184,6 +198,7 @@ export default function PricingPage() {
               <>
                 <SyncCard
                   product="sync"
+                  tierId="sync"
                   title="Sync — monthly"
                   price="$4"
                   note="per month"

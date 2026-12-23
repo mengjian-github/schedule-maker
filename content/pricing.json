@@ -1,9 +1,9 @@
 {
   "lastUpdated": "2026-12-17",
   "title": "Pricing – Free & Sync Plans | Schedule Maker Pro",
-  "description": "Schedule Maker is free to use with no account. Sync, with up to 10 devices and 30 days of backup history, is coming soon.",
+  "description": "Schedule Maker is free to use with no account. Sync, with up to 10 devices and 30 days of backup history, is $4 a month or $36 a year.",
   "h1": "Schedule Maker pricing",
-  "heroText": "Build and export schedules for free without an account. Sync is coming soon. You can compare planned prices below, but you can’t subscribe yet.",
+  "heroText": "Build and export schedules for free without an account, or sign in and subscribe to Sync to back them up across your devices. Compare the plans below and pick the billing period that suits you.",
   "ctas": [
     {
       "label": "Build my schedule free",
@@ -22,12 +22,12 @@
           "body": "For students and workers using one device. Full offline editor, any number of local schedules, no watermark, templates, undo, and print, PNG and ICS export."
         },
         {
-          "title": "Sync — $4 a month (coming soon)",
-          "body": "Planned: automatic cloud backup, up to 10 synced devices and 30 days of backup history. Everything in Free stays offline-capable."
+          "title": "Sync — $4 a month",
+          "body": "Automatic cloud backup, up to 10 synced devices and 30 days of backup history. Everything in Free stays offline-capable."
         },
         {
-          "title": "Sync — $36 a year (coming soon)",
-          "body": "Equivalent to $3 a month · save 25%. The same planned Sync features and limits as the monthly plan."
+          "title": "Sync — $36 a year",
+          "body": "Equivalent to $3 a month · save 25%. The same Sync features and limits as the monthly plan."
         }
       ]
     },
@@ -40,7 +40,7 @@
         "columns": [
           "Feature or limit",
           "Free",
-          "Sync (coming soon)"
+          "Sync"
         ],
         "rows": [
           {
@@ -81,19 +81,19 @@
       "items": [
         {
           "title": "How does renewal work?",
-          "body": "There are no Sync renewals yet. At launch, a monthly or yearly plan will renew at its chosen interval until cancelled, and checkout will show the price and any tax before payment."
+          "body": "A monthly or yearly plan renews at its chosen interval until cancelled. Checkout shows the price and any tax before you pay."
         },
         {
           "title": "Which payment methods can I use?",
-          "body": "None yet: Sync is coming soon and no checkout is open. The available payment methods will be shown before any future purchase."
+          "body": "Checkout is handled by Stripe, so you can pay with the card or wallet methods it offers. Every payment method available to you is shown on the checkout page before you pay."
         },
         {
           "title": "How do I cancel?",
-          "body": "There is no Sync subscription to cancel yet. After launch, cancellation is planned from your account through the Stripe customer portal, at any time before the next renewal. The free builder has no account and nothing to cancel."
+          "body": "Cancel any time before the next renewal from your account through the Stripe customer portal. The free builder needs no account and has nothing to cancel."
         },
         {
           "title": "How do refunds work?",
-          "body": "No Sync charge can be made yet. The [refund policy](/refund/) explains the terms that will apply to future charges and how to request a review through the [contact page](/contact/)."
+          "body": "The [refund policy](/refund/) explains the terms that apply to a Sync charge and how to request a review through the [contact page](/contact/)."
         }
       ]
     },

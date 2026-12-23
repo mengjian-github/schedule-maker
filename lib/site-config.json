@@ -1177,9 +1177,9 @@
       "Visitor edits a weekly day/time grid: adds recurring class, shift and routine blocks; overlaps are flagged red with the reason; flexible items auto-fill free slots by local rules; saves locally; exports print, PNG and ICS offline."
     ],
     "requiresAuth": true,
-    "requiresBilling": false
+    "requiresBilling": true
   },
-  "publicSalesAllowed": false,
+  "publicSalesAllowed": true,
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
@@ -1339,13 +1339,6 @@
   "footerNote": "Schedule Maker is an independent tool made for one person's week. Free schedules stay in your browser; Sync is optional.",
   "attribution": false,
   "contactEmail": "hello@schedule-maker.com",
-  "freeFirstLaunch": {
-    "reason": "no_domain",
-    "deferred": [
-      "own_domain",
-      "google_sign_in"
-    ]
-  },
   "analyticsTags": {
     "ga4": "G-F2FWLTWDDQ",
     "clarity": "ztpsfrw4hp",

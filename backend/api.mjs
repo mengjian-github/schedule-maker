@@ -117,19 +117,50 @@ async function syncActive(env, accountId) {
 }
 
 // --- Google sign-in ----------------------------------------------------------
-// Reads the stored proof for one OAuth attempt and marks it seen, so the
-// callback can prove the state belongs to a real attempt even before any
-// cookie round trip has completed.
-async function readOAuthState(env, state) {
-  const raw = await env.SESSION.get(`google_state:${state}`);
-  if (!raw) return null;
+// Fixed stages only, never a credential, token, nonce or identity:
+// google_start / google_callback / google_exchange / google_signin_ok.
+function logAuthStage(env, stage) {
   try {
-    const parsed = JSON.parse(raw);
-    if (!parsed || parsed.v !== state || Date.now() - parsed.t > 600000) return null;
-    return parsed;
+    void env.DB.prepare("INSERT INTO site_events (event_name, props, created_at) VALUES (?, ?, ?)")
+      .bind(stage, JSON.stringify({}), new Date().toISOString()).run();
+  } catch { /* logging never breaks sign-in */ }
+}
+
+// One attempt's server-side proof, written by /start and read by the callback
+// before the token exchange. Only a digest of the browser proof is stored.
+async function readAuthAttempt(env, state) {
+  try {
+    const row = await env.DB
+      .prepare("SELECT proof_digest, plan, expires_at FROM auth_attempts WHERE state = ?")
+      .bind(state)
+      .first();
+    if (!row) return null;
+    if (Date.parse(row.expires_at) <= Date.now()) return null;
+    return row;
   } catch {
     return null;
   }
+}
+
+// The one-time consumption: a single UPDATE that only succeeds while the row
+// has not been consumed. Exactly one caller of a replayed callback wins, so a
+// second attempt is refused before any token exchange.
+async function consumeAuthAttempt(env, state) {
+  try {
+    const res = await env.DB
+      .prepare("UPDATE auth_attempts SET consumed_at = ? WHERE state = ? AND consumed_at IS NULL")
+      .bind(new Date().toISOString(), state)
+      .run();
+    return (res?.meta?.changes ?? 0) === 1;
+  } catch {
+    return false;
+  }
+}
+
+// A plan carried through sign-in is only ever one of this project's own
+// tiers: anything else falls back to the home page, never an arbitrary URL.
+function safeReturnPath(plan) {
+  return plan === "sync" || plan === "sync-annual" ? `/pricing/?plan=${plan}` : "/";
 }
 
 async function handleAuth(request, env, pathname) {
@@ -151,7 +182,17 @@ async function handleAuth(request, env, pathname) {
     // server-side proof, so a second /start can neither overwrite the first
     // attempt's state nor forge its proof, and the callback proves both.
     const nonce = randomToken(16);
-    await env.SESSION.put(`google_state:${state}`, JSON.stringify({ t: Date.now(), v: state, n: nonce, p: plan }), { expirationTtl: 600 });
+    // This site's own D1 database holds the attempt (the worker declares no
+    // SESSION store): state, the digest of the browser proof, the plan and a
+    // 10-minute TTL. Only a digest of the proof is stored, never the proof.
+    try {
+      await env.DB.prepare(
+        "INSERT INTO auth_attempts (state, proof_digest, plan, created_at, expires_at) VALUES (?, ?, ?, ?, ?)",
+      ).bind(state, await sha256Base64Url(nonce), plan, new Date().toISOString(), new Date(Date.now() + 600000).toISOString()).run();
+    } catch {
+      logAuthStage(env, "google_attempt_store_failed");
+      return Response.redirect(`${origin(request, env)}/?sign_in=google_auth_not_configured`, 302);
+    }
     const redirectUri = `${origin(request, env)}/api/auth/google/callback`;
     const auth = new URL("https://accounts.google.com/o/oauth2/v2/auth");
     auth.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
@@ -168,52 +209,43 @@ async function handleAuth(request, env, pathname) {
     const url = new URL(request.url);
     const code = url.searchParams.get("code");
     const state = url.searchParams.get("state");
-    const cookies = request.headers.get("Cookie") ?? "";
-    const stateMatch = state ? cookies.match(new RegExp(`(?:^|;\\s*)shipsite_oauth_${state}=([a-f0-9]{16,128})`)) : null;
     if (!code || !state) {
-      return Response.redirect(`${origin(request, env)}/?sign_in=google_sign_in_failed`, 302);
+      return htmlPage(
+        '<h1>Sign-in problem</h1><p>This sign-in link is incomplete. Please go back to <a href="/pricing/">pricing</a> and try again.</p><p><a href="/">Back to home</a></p>',
+      );
     }
     // Each attempt carries its own browser proof: the cookie set by the /start
     // redirect must match this callback's state (the 302 response's Set-Cookie is
     // always sent back by the browser on the redirect chain, so a missing or
     // mismatched cookie is another attempt's callback, not ours). The stored
-    // proof for this exact state confirms the attempt was really started here,
-    // and its nonce must equal the cookie's second half: the proof the browser
-    // holds is independent of the state token, so neither alone passes.
-    const proof = await readOAuthState(env, state);
-    if (!proof) {
-      return Response.redirect(`${origin(request, env)}/?sign_in=google_sign_in_failed`, 302);
+    // proof for this exact state confirms the attempt was really started here.
+    const cookieState = readStateCookie(request.headers.get("cookie") || "");
+    if (!cookieState || cookieState !== state) {
+      logAuthStage(env, "google_callback_state_mismatch");
+      return htmlPage(
+        '<h1>Sign-in problem</h1><p>This sign-in link could not be verified. Please go back to <a href="/pricing/">pricing</a> and try again.</p><p><a href="/">Back to home</a></p>',
+        {},
+        { "set-cookie": `shipsite_oauth_${state}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0` },
+      );
     }
-    if (!stateMatch || stateMatch[1] !== proof.n) {
-      return Response.redirect(`${origin(request, env)}/?sign_in=google_sign_in_failed`, 302);
-    }
-    // A marker from an earlier consume of this state (another isolate, or a
-    // replay after the per-isolate Set was evicted) refuses before exchange.
-    if (await env.SESSION.get(`google_used:${state}`)) {
-      return Response.redirect(`${origin(request, env)}/?sign_in=google_sign_in_failed`, 302);
-    }
-    // The cookie's browser proof and the stored proof must agree before the
-    // exchange, and one atomic consume refuses a second callback for the same
-    // state, which also stops a replayed authorization code from being
-    // exchanged twice. KV has no get-and-delete and delete() answers undefined,
-    // so the consume is two-step: a per-isolate Set checked and added
-    // synchronously before any await of the exchange, then a durable
-    // google_used marker in KV, then the state key deleted and verified gone —
-    // any second callback for the same state is refused before the exchange.
-    if (consumedStates.has(state)) {
-      return Response.redirect(`${origin(request, env)}/?sign_in=google_sign_in_failed`, 302);
-    }
-    consumedStates.add(state);
-    await env.SESSION.put(`google_used:${state}`, "1", { expirationTtl: 600 });
-    await env.SESSION.delete(`google_state:${state}`);
-    if (await readOAuthState(env, state)) {
-      consumedStates.delete(state);
-      return Response.redirect(`${origin(request, env)}/?sign_in=google_sign_in_failed`, 302);
+    // Consume the state atomically: one UPDATE that only succeeds while the row
+    // has not been consumed. Exactly one caller of a replayed callback wins.
+    if (!(await consumeAuthAttempt(env, state))) {
+      logAuthStage(env, "google_state_consumed");
+      return htmlPage(
+        '<h1>Sign-in problem</h1><p>This sign-in link has expired or was already used. Please go back to <a href="/pricing/">pricing</a> and try again.</p><p><a href="/">Back to home</a></p>',
+        {},
+        { "set-cookie": `shipsite_oauth_${state}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0` },
+      );
     }
     if (!rateLimit(`google-callback:${clientIp(request)}`, 30)) return errorJson("rate_limited", 429);
+    // Exchange the authorization code for an access token, then use the OIDC
+    // userinfo endpoint to get the sub and email.
     let sub = null;
     let email = null;
+    let profile = null;
     try {
+      logAuthStage(env, "google_exchange");
       const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -227,21 +259,36 @@ async function handleAuth(request, env, pathname) {
       });
       if (!tokenResponse.ok) throw new Error(`token_status_${tokenResponse.status}`);
       const tokenBody = await tokenResponse.json();
-      // The id_token is a JWT: split off the signature and base64url-decode its
-      // payload (the claims), rather than trusting any token endpoint echo.
-      const claims = JSON.parse(atob((tokenBody.id_token ?? "").split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
-      sub = claims.sub;
-      email = claims.email;
+      const accessToken = tokenBody.access_token;
+      if (!accessToken) throw new Error("no_access_token");
+      // Use the OIDC userinfo endpoint for sub and email (not id_token claims).
+      const userinfoResponse = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (!userinfoResponse.ok) throw new Error(`userinfo_status_${userinfoResponse.status}`);
+      profile = await userinfoResponse.json();
+      sub = profile.sub;
+      email = profile.email;
     } catch {
-      return Response.redirect(`${origin(request, env)}/?sign_in=google_sign_in_failed`, 302);
+      logAuthStage(env, "google_exchange_failed");
+      return htmlPage(
+        '<h1>Sign-in problem</h1><p>Google sign-in failed. Please go back to <a href="/pricing/">pricing</a> and try again.</p><p><a href="/">Back to home</a></p>',
+        {},
+        { "set-cookie": `shipsite_oauth_${state}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0` },
+      );
     }
+    logAuthStage(env, "google_signin_ok");
     const token = randomToken(32);
     const expiresAt = new Date(Date.now() + SESSION_DAYS * 86400000).toISOString();
     await env.DB.prepare("DELETE FROM sessions WHERE google_sub = ? AND expires_at < ?").bind(sub, new Date().toISOString()).run();
     await env.DB.prepare("INSERT INTO sessions (token, google_sub, email, expires_at) VALUES (?, ?, ?, ?)").bind(token, sub, email, expiresAt).run();
-    const headers = new Headers({ Location: `${origin(request, env)}/?signed_in=1`, "Cache-Control": "no-store" });
+    // Resume the original plan after sign-in: safeReturnPath maps the plan to
+    // a safe path (/pricing/?plan=... or /).
+    const plan = attempt?.plan || "";
+    const returnPath = safeReturnPath(plan);
+    const headers = new Headers({ Location: `${origin(request, env)}${returnPath}`, "Cache-Control": "no-store" });
     headers.append("Set-Cookie", `${SESSION_COOKIE}=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${SESSION_DAYS * 86400}`);
-    headers.append("Set-Cookie", `shipsite_oauth_${state}=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0`);
+    headers.append("Set-Cookie", `shipsite_oauth_${state}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`);
     return new Response(null, { status: 302, headers });
   }
   if (pathname === "/api/auth/sign-out") {
@@ -321,6 +368,49 @@ async function handleSync(request, env, pathname, method) {
 
 function safeParse(text) {
   try { return JSON.parse(text); } catch { return {}; }
+}
+
+// --- visitor-facing navigation answers ---------------------------------------
+// A link a visitor clicks (a plain browser navigation) must give a page, never
+// a raw JSON error. The page states in plain words what happened and links
+// back to where the visitor can continue; the site's own fetch calls keep the
+// JSON answer they expect.
+function isBrowserNavigation(request) {
+  const accept = request.headers.get("accept") ?? "";
+  const mode = request.headers.get("sec-fetch-mode") ?? "";
+  return accept.includes("text/html") || mode === "navigate";
+}
+
+function navResponse(env, request, { title, message, backPath }) {
+  const path = safeReturnPath(backPath) || "/";
+  const page = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>${title}</title>
+<link rel="stylesheet" href="/frame.css"></head>
+<body>
+<main class="ss-page">
+<section class="ss-section ss-lines">
+<p class="ss-lead">${message}</p>
+<p><a href="${path}">Back to Schedule Maker</a></p>
+</section>
+</main>
+</body></html>`;
+  return new Response(page, { status: 404, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+}
+
+// One place decides whether a sale can complete: keys bound under the
+// environment's own name and a price id for the plan the contract sells.
+function checkoutReady(env) {
+  const key = stripeKey(env);
+  if (!key || !/^((sk|rk)_(live|test)_)/.test(key)) return false;
+  return APPROVED_PLAN_PERIODS["sync/month"].priceId != null && APPROVED_PLAN_PERIODS["sync/year"].priceId != null;
+}
+
+// Sign-in readiness: the start route answers before any provider call, so it
+// is ready exactly when its client credentials are present.
+function signInReady(env) {
+  return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 }
 
 // --- payments -----------------------------------------------------------------

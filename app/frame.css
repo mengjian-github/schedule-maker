@@ -525,7 +525,7 @@
     .ss-header-row:has(> .ss-header-actions > [data-shipsite-account]) > .ss-brand { gap: 4px; font-size: 0.875rem; }
     .ss-header-actions:has(> [data-shipsite-account]) { gap: 6px; }
     .ss-header-actions:has(> [data-shipsite-account]) .ss-header-menu > summary { min-inline-size: 40px; justify-content: center; }
-    .ss-header-actions > [data-shipsite-account] > [data-shipsite-google-login] {
+    .ss-header-actions > [data-shipsite-account] > :is([data-shipsite-google-login], [data-shipsite-retry-config]) {
       box-sizing: border-box; max-inline-size: 6.25rem; justify-content: center; text-align: center;
       font-size: var(--step--1) !important; line-height: 1.2 !important; padding: 4px 6px !important;
       white-space: normal !important; text-wrap: balance;

@@ -303,6 +303,26 @@ function hostOf(env) {
   return "";
 }
 
+// Can a checkout be started right now? Only with this environment's Stripe key bound
+// and a price set for every plan it sells — otherwise every control shows "coming soon".
+export async function checkoutReady(env, askStripe, pricesFor) {
+  try {
+    if (!(await askStripe(env))) return false;
+    const plans = [APPROVED_PLANS["sync/month"], APPROVED_PLANS["sync/year"]];
+    return plans.every((plan) => plan && Boolean(pricesFor(plan.planId)));
+  } catch {
+    return false;
+  }
+}
+
+// The price id this environment charges with for a plan, or null when the plan has no price here.
+export function checkoutPriceId(planId, pricesFor) {
+  if (!planId) return null;
+  const known = Boolean(APPROVED_PLANS[`${planId}/month`]) || Boolean(APPROVED_PLANS[`${planId}/year`]);
+  if (!known) return null;
+  return pricesFor(planId) || null;
+}
+
 export {
   applyEvent,
   constantTimeEqual,

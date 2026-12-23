@@ -3,7 +3,7 @@
 import pricing from "@/content/pricing.json";
 import { Section, Faq } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
-import { inline } from "@/components/Layout";
+import { inlineRich, paragraphs } from "@/lib/prose";
 import { useEffect, useState } from "react";
 
 type Item = { title?: string; body?: string };
@@ -151,7 +151,7 @@ export default function PricingPage() {
         <div className="ss-page-head">
           <div className="ss-container">
             <h1 className="text-display">{pricing.h1}</h1>
-            <p className="ss-body">{inline(pricing.heroText)}</p>
+            <p className="ss-body">{inlineRich(pricing.heroText)}</p>
             <p className="ss-small">
               Last updated <time dateTime={pricing.lastUpdated}>{pricing.lastUpdated}</time>
             </p>
@@ -236,7 +236,7 @@ export default function PricingPage() {
                   {comparison.table.rows.map((row, i) => (
                     <tr key={i}>
                       {row.cells.map((cell, j) => (
-                        <td key={j} data-column={comparison.table?.columns[j]}>{cell}</td>
+                        <td key={j} data-column={comparison.table?.columns[j]}>{inlineRich(cell)}</td>
                       ))}
                     </tr>
                   ))}
@@ -252,14 +252,14 @@ export default function PricingPage() {
         ) : null}
 
         <Section id="faq" title="Billing and cancellation">
-          <Faq items={faqItems.map((item) => ({ question: item.title ?? "", answer: item.body ?? "", key: item.title }))} />
+          <Faq items={faqItems.map((item) => ({ question: item.title ?? "", answer: paragraphs(item.body ?? ""), key: item.title }))} />
         </Section>
 
         {sections
           .filter((s) => s.id === "trust")
           .map((s) => (
             <Section key={s.id} id={s.id} title={s.title}>
-              <p className="ss-body">{s.body ? inline(s.body) : null}</p>
+              <p className="ss-body">{s.body ? inlineRich(s.body) : null}</p>
             </Section>
           ))}
       </main>

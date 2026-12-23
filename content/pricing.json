@@ -27,7 +27,7 @@
         },
         {
           "title": "Sync — $36 a year",
-          "body": "Equivalent to $3 a month · save 25%. The same Sync features and limits as the monthly plan."
+          "body": "$3 a month, billed $36 yearly. That is 25% off the regular $4 monthly plan paid for 12 months ($48). The same Sync features and limits as the monthly plan."
         }
       ]
     },
@@ -89,7 +89,7 @@
         },
         {
           "title": "How do I cancel?",
-          "body": "Cancel any time before the next renewal from your account through the Stripe customer portal. The free builder needs no account and has nothing to cancel."
+          "body": "Sign in, then open **Manage subscription** in the account menu at the top right of any page. It opens the [billing portal](/api/pay/portal), where you can cancel any time before the next renewal. The free builder needs no account and has nothing to cancel."
         },
         {
           "title": "How do refunds work?",

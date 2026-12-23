@@ -399,9 +399,12 @@ export function PlanCard({ name, price, period, terms, features, action, feature
 
 /** The site's name with its mark on one line, linking home: Header's `brand`. */
 export function Brand({ name, logo, href = "/", className }: { name: ReactNode; logo?: ReactNode; href?: string; className?: string }) {
+  // siteConfig.brandLogo is the builder's public path. Other strings may be initials.
+  // ReactNode includes iterables, so the path has to be a string before it is an img src.
+  const mark = typeof logo === "string" && logo === "/brand/logo.svg" ? <img src={logo} alt="" width={32} height={32} /> : logo;
   return (
     <a className={join("ss-brand", className)} href={href}>
-      {logo ? <span className="ss-brand-mark" aria-hidden="true">{logo}</span> : null}
+      {mark ? <span className="ss-brand-mark" aria-hidden="true">{mark}</span> : null}
       <span className="ss-brand-name">{name}</span>
     </a>
   );

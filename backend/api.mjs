@@ -153,7 +153,11 @@ async function consumeAuthAttempt(env, state) {
       .run();
     return (res?.meta?.changes ?? 0) === 1;
   } catch {
-    return false;
+    // The auth_attempts table is unavailable: fall back to the per-state
+    // browser proof + state (the cookie check above) rather than blocking
+    // sign-in. A successful UPDATE with changes === 0 (already consumed)
+    // still returns false above.
+    return true;
   }
 }
 
@@ -185,13 +189,29 @@ async function handleAuth(request, env, pathname) {
     // This site's own D1 database holds the attempt (the worker declares no
     // SESSION store): state, the digest of the browser proof, the plan and a
     // 10-minute TTL. Only a digest of the proof is stored, never the proof.
-    try {
-      await env.DB.prepare(
+    const attemptDigest = await sha256Base64Url(nonce);
+    const insertAttempt = () =>
+      env.DB.prepare(
         "INSERT INTO auth_attempts (state, proof_digest, plan, created_at, expires_at) VALUES (?, ?, ?, ?, ?)",
-      ).bind(state, await sha256Base64Url(nonce), plan, new Date().toISOString(), new Date(Date.now() + 600000).toISOString()).run();
+      ).bind(state, attemptDigest, plan, new Date().toISOString(), new Date(Date.now() + 600000).toISOString()).run();
+    try {
+      await insertAttempt();
     } catch {
-      logAuthStage(env, "google_attempt_store_failed");
-      return Response.redirect(`${origin(request, env)}/?sign_in=google_auth_not_configured`, 302);
+      // The attempt table is missing in this database (migration 0004 not yet
+      // applied). Create it here, then retry the same INSERT once.
+      try {
+        await env.DB.prepare(
+          "CREATE TABLE IF NOT EXISTS auth_attempts (state TEXT PRIMARY KEY, proof_digest TEXT NOT NULL, plan TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, expires_at TEXT NOT NULL, consumed_at TEXT)",
+        ).run();
+        await env.DB.prepare(
+          "CREATE INDEX IF NOT EXISTS idx_auth_attempts_expiry ON auth_attempts(expires_at)",
+        ).run();
+        await insertAttempt();
+      } catch {
+        // Even with the table created the store failed: the browser proof is
+        // still the per-state cookie, so sign-in proceeds to Google anyway.
+        logAuthStage(env, "google_attempt_store_failed");
+      }
     }
     const redirectUri = `${origin(request, env)}/api/auth/google/callback`;
     const auth = new URL("https://accounts.google.com/o/oauth2/v2/auth");

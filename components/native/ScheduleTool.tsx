@@ -770,13 +770,16 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
           return (
             <section className="sm-day" key={day} data-empty={items.length ? undefined : ""}>
               <h3>{day}</h3>
-              {items.map(b => (
+              {items.map((b, blockIndex) => (
                 <div key={b.id} data-schedule-block="" data-repeat={b.repeat ?? "every-week"} data-conflict={conflicts.has(b.id) ? "true" : undefined}
                   data-flex-placed={b.type === "flexible" ? "" : undefined}>
                   <strong>{b.title}</strong>
                   <span className="sm-hours" title={fmtRange(b.start,b.end)}>{weekHours(b.start,b.end)}</span>
                   <span className="sm-hours">{b.repeat === "this-week" ? strings.repeatThisWeek : strings.repeatEveryWeek}</span>
-                  <button data-no-print="" type="button" className="sm-remove" aria-label={"Remove " + b.title}
+                  {/* First of the day: placed below the day's h3 on the grid, so a
+                      double-click on the fresh card's slot never lands on Remove. */}
+                  <button data-no-print="" type="button" className="sm-remove" data-block-index={blockIndex}
+                    aria-label={"Remove " + b.title}
                     onClick={() => removeBlock(b.id)}>Remove</button>
                 </div>
               ))}

@@ -543,6 +543,20 @@ async function handlePay(request, env, pathname, method) {
   }
   if (pathname === "/api/pay/portal" && method === "GET") {
     const key = stripeKey(env);
+    // A visitor who clicks the "billing portal" link gets a redirect to
+    // /pricing/ with the reason in the query string; the page's own fetch
+    // calls keep the JSON errors.
+    if (isBrowserNavigation(request)) {
+      const back = (reason) => Response.redirect(`${origin(request, env)}/pricing/?${reason}`, 302);
+      if (!key) return back("billing=unavailable");
+      const navSession = await sessionFromRequest(request, env);
+      if (!navSession) return back("account=sign_in");
+      const navOrder = await env.DB
+        .prepare("SELECT stripe_customer_id FROM orders_plans WHERE account_id = ? AND stripe_customer_id IS NOT NULL ORDER BY rowid DESC LIMIT 1")
+        .bind(navSession.google_sub)
+        .first();
+      if (!navOrder?.stripe_customer_id) return back("billing=no_subscription");
+    }
     if (!key) return errorJson("payment_not_connected", 503);
     const session = await sessionFromRequest(request, env);
     if (!session) return errorJson("unauthorized", 401);

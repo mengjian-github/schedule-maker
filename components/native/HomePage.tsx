@@ -55,6 +55,10 @@ export default function HomePage() {
           <Faq items={faq.map((item) => ({ question: item.question, answer: item.answer, key: item.question }))} />
         </Section>
 
+        <p className="ss-small ss-home-updated">
+          Last updated <time dateTime={home.lastUpdated}>{home.lastUpdated}</time>
+        </p>
+
         <Closing
           id="start-now"
           title="Lay out this week in minutes"

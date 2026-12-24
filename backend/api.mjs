@@ -8,7 +8,7 @@
 // the tool itself is all browser-side.
 
 import { handleRelay } from "./pay-relay.mjs";
-import { APPROVED_PLAN_PERIODS, recordPendingOrder, handleWebhookEvent, constantTimeEqual } from "./pay-core.mjs";
+import { APPROVED_PLAN_PERIODS, recordPendingOrder, fulfillStripeEvent, constantTimeEqual } from "./pay-core.mjs";
 
 const SESSION_COOKIE = "shipsite_session";
 const SESSION_DAYS = 30;
@@ -111,6 +111,13 @@ function clientIp(request) {
 }
 
 // --- sessions ---------------------------------------------------------------
+// SHA-256 hex of a session cookie token: the digest lib/shipsite-auth.mjs
+// stores in shipsite_sessions.token_hash.
+async function sha256Hex(text) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 async function sessionFromRequest(request, env) {
   const cookie = request.headers.get("Cookie") ?? "";
   const match = cookie.match(new RegExp(`(?:^|;\\s*)${SESSION_COOKIE}=([a-f0-9]{16,200})`));
@@ -221,6 +228,35 @@ function checkoutReturnPath(plan) {
 }
 
 async function handleAuth(request, env, pathname) {
+  // Session probe: the auth module (lib/shipsite-auth.mjs) owns sign-in itself;
+  // this route only reads the session row it wrote.
+  if (pathname === "/api/auth/me") {
+    const session = await sessionFromRequest(request, env);
+    if (!session) return json({ signedIn: false }, 401);
+    return json({
+      signedIn: true,
+      user: { email: session.email, name: session.name, picture: session.picture },
+      plan: session.subscription && session.plan ? session.plan : "free",
+      subscription: Boolean(session.subscription),
+    });
+  }
+  if (pathname === "/api/auth/logout") {
+    const session = await sessionFromRequest(request, env);
+    if (session) {
+      await env.DB.prepare("DELETE FROM shipsite_sessions WHERE id = ?").bind(session.id).run();
+    }
+    const headers = new Headers({ "Cache-Control": "no-store" });
+    headers.append("Set-Cookie", `${SESSION_COOKIE}=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0`);
+    headers.append("Set-Cookie", "shipsite_session_hint=; Path=/; Secure; SameSite=Lax; Max-Age=0");
+    const wantsJson = (request.headers.get("Sec-Fetch-Mode") ?? "") === "cors"
+      || (request.headers.get("Accept") ?? "").includes("application/json");
+    if (wantsJson) {
+      headers.set("Content-Type", "application/json; charset=utf-8");
+      return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
+    }
+    headers.set("Location", `${origin(request, env)}/?signed_out=1`);
+    return new Response(null, { status: 303, headers });
+  }
   if (pathname === "/api/auth/config") {
     return json({ sign_in_ready: Boolean(env.GOOGLE_CLIENT_ID) });
   }
@@ -716,8 +752,16 @@ async function handlePay(request, env, pathname, method) {
     if (!constantTimeEqual(base64url(mac), expected)) return errorJson("invalid_signature", 400);
     let event;
     try { event = JSON.parse(raw); } catch { return errorJson("invalid_signature", 400); }
-    const applied = await handleWebhookEvent(event, env, raw);
-    return json({ received: true, applied: applied.fulfilled });
+    // The shared fulfilment gate takes the ALREADY VERIFIED event; the same
+    // gate serves the platform relay mount, deduped by order and Stripe event
+    // id. It answers { received: true } only after its DB writes commit, and
+    // throws on failure.
+    try {
+      const applied = await fulfillStripeEvent(event, env);
+      return json(applied);
+    } catch (err) {
+      return json({ received: false, applied: false, code: String(err?.message || "fulfillment_failed") }, 500);
+    }
   }
   return null;
 }

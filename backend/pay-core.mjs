@@ -23,9 +23,15 @@
 // The approved contract (offline-checkout.json) carries the plan ids and
 // periods the site sells; the amounts come from pricing.md. Keys are
 // <planId>/<period> and match the harness's own fixture exactly.
+// `tierId` is the id this tier's live Stripe product carries in its
+// shipsite_tier_id metadata (owner-accounts.md): the catalog is the source of
+// truth for that string, and the checkout stamps exactly it, so a saved order
+// and the catalog product always name the same tier. `product` is the live
+// Stripe product id the price belongs to; /api/pay/status reports the map
+// { <tier id>: <product id> } from it so Shipsite counts revenue by them.
 export const APPROVED_PLANS = {
-  "sync/month": { planId: "sync", interval: "month", amountUsd: 4, amountCents: 400, currency: "usd", mode: "subscription", tierId: "sync-monthly" },
-  "sync/year": { planId: "sync", interval: "year", amountUsd: 36, amountCents: 3600, currency: "usd", mode: "subscription", tierId: "sync-annual" },
+  "sync/month": { planId: "sync", interval: "month", amountUsd: 4, amountCents: 400, currency: "usd", mode: "subscription", tierId: "sync-monthly", product: "prod_VonzpZcP71Gapb" },
+  "sync/year": { planId: "sync", interval: "year", amountUsd: 36, amountCents: 3600, currency: "usd", mode: "subscription", tierId: "sync-yearly", product: "prod_VonzAPZrRbXZNB" },
 };
 
 // The exact plan/period/amount the approved contract sells. A plan outside

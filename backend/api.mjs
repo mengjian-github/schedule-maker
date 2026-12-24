@@ -543,12 +543,16 @@ async function handlePay(request, env, pathname, method) {
       keysBound: /^((sk|rk)_(live|test)_)/.test(key),
       mode: key.startsWith("sk_live_") || key.startsWith("rk_live_") ? "live" : "test",
       project: env.SHIPSITE_PROJECT_ID ?? "",
-      // Shipsite counts this site's revenue by the product ids checkout
-      // charges with (owner-accounts.md): the live Stripe products this
-      // project's prices belong to, never tier ids. Derived from the
-      // approved contract's tiers, so the answer can never name a tier the
-      // catalog does not carry.
-      products: [...new Set(Object.values(APPROVED_PLAN_PERIODS).map((plan) => plan.product).filter(Boolean))],
+      // owner-accounts.md: products is the map { "<tier id>": "<product id>" }
+      // of the live Stripe products this project's prices belong to, keyed by
+      // the shipsite_tier_id the catalog carries — never tier ids alone, never
+      // another site's product. Derived from the approved contract so the
+      // answer can only ever name a product the catalog holds.
+      products: Object.fromEntries(
+        Object.values(APPROVED_PLAN_PERIODS)
+          .filter((plan) => plan.product)
+          .map((plan) => [plan.tierId, plan.product]),
+      ),
     });
   }
   if ((pathname === "/api/pay/checkout" || pathname === "/api/pay/checkout/") && method === "GET") {

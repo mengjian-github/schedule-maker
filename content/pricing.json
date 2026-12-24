@@ -100,7 +100,7 @@
     {
       "id": "trust",
       "title": "How Sync billing works",
-      "body": "Sync is a subscription at $4 a month or $36 a year, paid through Stripe. It renews at the interval you chose until you cancel, and you can cancel any time before the next renewal from your account. [Cancellation and refund terms](/refund/)."
+      "body": "Sync is a subscription, paid through Stripe. It renews at the interval you chose until you cancel, and you can cancel any time before the next renewal from your account. [Cancellation and refund terms](/refund/)."
     }
   ],
   "schema": {

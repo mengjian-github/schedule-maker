@@ -113,15 +113,35 @@ function clientIp(request) {
 // --- sessions ---------------------------------------------------------------
 async function sessionFromRequest(request, env) {
   const cookie = request.headers.get("Cookie") ?? "";
-  const match = cookie.match(new RegExp(`(?:^|;\\s*)${SESSION_COOKIE}=([a-f0-9]{16,128})`));
+  const match = cookie.match(new RegExp(`(?:^|;\\s*)${SESSION_COOKIE}=([a-f0-9]{16,200})`));
   if (!match) return null;
-  const row = await env.DB.prepare("SELECT token, google_sub, email, expires_at FROM sessions WHERE token = ?").bind(match[1]).first();
+  const tokenHash = await sha256Hex(match[1]);
+  const row = await env.DB
+    .prepare(
+      "SELECT id, token_hash, user_sub, user_email, user_name, user_picture, plan, subscription, expires_at FROM shipsite_sessions WHERE token_hash = ?",
+    )
+    .bind(tokenHash)
+    .first();
   if (!row) return null;
-  if (new Date(row.expires_at).getTime() < Date.now()) {
-    await env.DB.prepare("DELETE FROM sessions WHERE token = ?").bind(match[1]).run();
+  if (Date.parse(row.expires_at) < Date.now()) {
+    // An expired row is never a session: drop it, like the legacy table did.
+    await env.DB.prepare("DELETE FROM shipsite_sessions WHERE id = ?").bind(row.id).run();
     return null;
   }
-  return row;
+  // The row the auth module (lib/shipsite-auth.mjs) wrote. Only its token
+  // digest matched, so the cookie token itself is never read back.
+  return {
+    id: row.id,
+    token: "",
+    token_hash: row.token_hash,
+    google_sub: row.user_sub,
+    email: row.user_email,
+    name: row.user_name,
+    picture: row.user_picture,
+    plan: row.plan ?? "",
+    subscription: row.subscription,
+    expires_at: row.expires_at,
+  };
 }
 
 async function syncActive(env, accountId) {

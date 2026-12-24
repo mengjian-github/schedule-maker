@@ -268,15 +268,38 @@ async function applyEvent(event, env) {
   return { ok: true, applied: true, fulfilled };
 }
 
-// The single entry every paid event goes through: live mode, project binding,
-// then the shared fulfilment. Used by both the direct webhook and the relay.
-async function handleWebhookEvent(event, env) {
-  if (!isLiveEvent(event)) return { ok: false, code: "test_mode_event", status: 403 };
+// Shared fulfilment for an ALREADY VERIFIED Stripe event, used by both the
+// direct /api/pay/webhook (which verifies Stripe-Signature itself) and the
+// platform relay mount (handleShipsiteRelay, which verifies OWNER_RELAY_SECRET
+// itself). No signature or relay-secret check lives here. Returns
+// { received: true, applied } once the writes for the event have committed;
+// a failure throws so no caller can answer "received" for unfulfilled work.
+async function fulfillStripeEvent(event, env) {
+  if (!isLiveEvent(event)) return { received: true, applied: false, code: "test_mode_event" };
   const meta = { ...(event?.data?.object?.metadata ?? {}) };
   const project = String(meta.shipsite_project_id ?? "");
   const expected = String(env.SHIPSITE_PROJECT_ID ?? "");
   // A live event bound to no project at all cannot be this project's order:
   // fulfilment must never proceed on an unbound object.
+  if (!expected || project !== expected) {
+    throw new Error("project_mismatch");
+  }
+  const outcome = await applyEvent(event, env);
+  if (!outcome.ok) throw new Error(outcome.code || "fulfillment_failed");
+  // Dedupe across both paths: applyEvent writes orders_plans.event_id for
+  // each business effect (order grant, refund, cancellation) and records the
+  // Stripe event id on the order, so the same event delivered twice — by the
+  // webhook and by the relay, or as a retry — grants exactly once.
+  return { received: true, applied: Boolean(outcome.fulfilled) };
+}
+
+// Kept for callers that want the gate's own verdict instead of the thrown
+// failure: the direct webhook answers its error codes as JSON.
+async function handleWebhookEvent(event, env) {
+  if (!isLiveEvent(event)) return { ok: false, code: "test_mode_event", status: 403 };
+  const meta = { ...(event?.data?.object?.metadata ?? {}) };
+  const project = String(meta.shipsite_project_id ?? "");
+  const expected = String(env.SHIPSITE_PROJECT_ID ?? "");
   if (!expected || project !== expected) {
     return { ok: false, code: "project_mismatch", status: 409 };
   }
@@ -326,6 +349,7 @@ export function checkoutPriceId(planId, pricesFor) {
 export {
   applyEvent,
   constantTimeEqual,
+  fulfillStripeEvent,
   handleWebhookEvent,
   hostOf,
   isLiveEvent,

@@ -108,7 +108,7 @@ function SyncCard({
       {product ? (
         <a
           className="ss-plan-cta ss-plan-cta-primary"
-          href={`/api/pay/checkout?plan=${tierId}`}
+          href={`/api/pay/checkout?plan=${tierId}&billing=${product === "sync-annual" ? "yearly" : "monthly"}`}
           data-shipsite-checkout=""
           data-product={tierId}
         >
@@ -158,7 +158,7 @@ export default function PricingPage() {
           </div>
         </div>
 
-        <Section id="plans" title="Free or Sync" lead="Free saves schedules on this device. Sync will add automatic cloud backup and access across devices.">
+        <Section id="plans" title="Free or Sync" lead="Free saves schedules on this device. Sync adds automatic cloud backup and access across devices.">
           <div className="ss-billing-toggle" role="group" aria-label="Billing period">
             <button
               type="button"

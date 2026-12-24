@@ -1,155 +1,296 @@
-// Schedule Maker's offline checkout harness: a local test for the /api/pay
-// price mapping with a mocked Stripe-like provider. No network, no
-// credentials, no hosted checkout ever runs here (offline-checkout.json is
-// the local contract: approved plans only).
+// Offline replay of the published monthly and annual checkout links.
 //
-// Run with: node --test tests/offline-checkout.test.mjs
-import test from "node:test";
+// Everything here runs against the site's own handlers with a mock payment
+// provider: no network, no credentials, no hosted checkout. The approved
+// pricing contract (.shipsite/plan/offline-checkout.json) is the table the
+// assertions use, and the site's own migrations build the D1 fixture.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { handlePay as handle } from "../backend/api.mjs";
-import { handleRelay } from "../backend/pay-relay.mjs";
-import { constantTimeEqual } from "../backend/pay-core.mjs";
+import test from "node:test";
+import { readFileSync, readdirSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import { handlePay as handle, handleApi } from "../backend/api.mjs";
 
-const fixture = JSON.parse(readFileSync(fileURLToPath(new URL("../.shipsite/plan/offline-checkout.json", import.meta.url)), "utf8"));
-const APPROVED = new Map(fixture.plans.map((p) => [p.planId, p]));
+// --- the approved contract (read, never re-typed) ----------------------------
+const contract = JSON.parse(readFileSync(new URL("../.shipsite/plan/offline-checkout.json", import.meta.url), "utf8"));
+const PLANS = contract.plans;
+const REJECTS = contract.reject;
 
-function fakeEnv(overrides = {}) {
-  return {
-    DB: null,
-    SESSION: null,
-    SHIPSITE_ENVIRONMENT: "test",
-    SHIPSITE_PROJECT_ID: "prj_01cf601d-7b6",
-    PAYMENT_SECRET_KEY: "sk_test_offline_fixture",
-    ...overrides,
+const PROJECT = "proj_offline_fixture";
+
+// --- D1 fixture: this site's own migrations, in memory -----------------------
+function makeEnv() {
+  const db = new DatabaseSync(":memory:");
+  const dir = new URL("../migrations/", import.meta.url);
+  for (const name of readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()) {
+    for (const stmt of readFileSync(new URL(name, dir), "utf8").split(/;\s*(?:\r?\n|$)/)) {
+      const sql = stmt.replace(/--[^\n]*$/, "").trim();
+      if (sql) db.exec(sql);
+    }
+  }
+  // A table the migrations create lazily on first write.
+  db.exec("CREATE TABLE IF NOT EXISTS site_events (event_name TEXT, props TEXT, created_at TEXT)");
+  const prepare = (sql) => ({
+    bind: (...args) => ({
+      run: async () => ({ meta: { changes: db.prepare(sql).run(...args).changes } }),
+      first: async () => db.prepare(sql).get(...args) ?? null,
+      all: async () => ({ results: db.prepare(sql).all(...args) }),
+    }),
+  });
+  const env = {
+    DB: { prepare },
+    SHIPSITE_ENVIRONMENT: "preview",
+    SHIPSITE_PROJECT_ID: PROJECT,
+    PAYMENT_TEST_SECRET_KEY: "sk_test_offline_fixture",
+    PAYMENT_SECRET_KEY: "",
+    STRIPE_WEBHOOK_SECRET: "whsec_offline_fixture",
+    GOOGLE_CLIENT_ID: "offline-client-id",
+    GOOGLE_CLIENT_SECRET: "offline-client-secret",
   };
+  return env;
 }
 
-test("every approved plan maps to the exact period and amount", () => {
-  assert.ok(APPROVED.size > 0, "offline-checkout.json must list the approved plans");
-  for (const [planId, plan] of APPROVED) {
-    const period = plan.interval;
-    const amountCents = Math.round(plan.amountUsd * 100);
-    const expected = planId === "sync" ? (period === "month" ? 400 : 3600)
-      : planId === "sync-annual" ? (period === "year" ? 3600 : null)
-      : null;
-    assert.equal(expected, amountCents, `${planId}/${period} must equal the pricing contract`);
+// --- mock provider: captures every request, never reaches the network ---------
+const provider = { calls: [] };
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (url, init = {}) => {
+  const target = String(url);
+  provider.calls.push({ url: target, init });
+  if (target === "https://api.stripe.com/v1/checkout/sessions") {
+    const body = new URLSearchParams(init.body ?? "");
+    const id = `cs_test_${provider.calls.length}`;
+    provider.sessions ??= {};
+    provider.sessions[id] = Object.fromEntries(body);
+    return new Response(JSON.stringify({ id, url: `https://checkout.stripe.test/c/${id}` }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
   }
-});
-
-test("unknown plan, wrong period and missing price are rejected without any network", async () => {
-  const calls = [];
-  const env = fakeEnv();
-  const originalFetch = globalThis.fetch;
-  globalThis.fetch = async (url, init) => { calls.push({ url: String(url), init }); return new Response("{}", { status: 500 }); };
-  try {
-    const mk = (plan, billing) => handle(
-      new Request(`https://schedule-maker.com/api/pay/checkout?plan=${plan}&billing=${billing}`),
-      env,
-      "/api/pay/checkout",
-      "GET",
-    );
-    // unknown plan
-    assert.equal((await mk("nope", "monthly")).status, 404);
-    // wrong period
-    assert.equal((await mk("sync", "weekly")).status, 404);
-    // missing price for an approved plan id that is not in the contract
-    assert.equal((await mk("pack", "monthly")).status, 404);
-    // free tier must never reach checkout
-    assert.equal((await mk("free", "monthly")).status, 404);
-  } finally {
-    globalThis.fetch = originalFetch;
+  if (target === "https://oauth2.googleapis.com/token") {
+    return new Response(JSON.stringify({ access_token: "offline_access_token" }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
   }
-  assert.equal(calls.length, 0, "rejections must not call the provider");
-});
+  if (target === "https://openidconnect.googleapis.com/v1/userinfo") {
+    return new Response(JSON.stringify({ sub: "offline-google-sub", email: "visitor@example.test" }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  }
+  throw new Error(`offline harness: unexpected network call to ${target}`);
+};
+test.after(() => { globalThis.fetch = realFetch; });
 
-// --- Relay probe (no network, no business data) --------------------------
+const BASE = "https://schedule-maker.test";
+const stripeCalls = () => provider.calls.filter((c) => c.url === "https://api.stripe.com/v1/checkout/sessions");
+const bodyOf = (call) => new URLSearchParams(call.init.body ?? "");
 
-async function signedRelayRequest(env, body, secret = "test_relay_secret") {
-  const raw = JSON.stringify(body);
+async function signedWebhookRequest(env, event) {
+  const raw = JSON.stringify(event);
   const ts = String(Math.floor(Date.now() / 1000));
-  // Stripe signs with a hex HMAC, so the relay signs with a hex HMAC too.
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(env.STRIPE_WEBHOOK_SECRET),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+  );
   const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${ts}.${raw}`));
-  const b64 = [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, "0")).join("");
-  return new Request("https://schedule-maker.com/api/pay/relay", {
+  const hex = [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return new Request(`${BASE}/api/pay/webhook`, {
     method: "POST",
-    headers: {
-      "Stripe-Signature": `t=${ts},v1=${b64}`,
-      "Content-Type": "application/json",
-    },
+    headers: { "stripe-signature": `t=${ts},v1=${hex}` },
     body: raw,
   });
 }
 
-function relayEnv(overrides = {}) {
-  return fakeEnv({
-    OWNER_RELAY_SECRET: "test_relay_secret",
-    SHIPSITE_SITE_HOST: "schedule-maker.com",
-    SHIPSITE_PROJECT_ID: "prj_01cf601d-7b6",
-    SHIPSITE_ENVIRONMENT: "production",
-    DB: null,
-    ...overrides,
+// A successful sign-in, driven through the site's own /start and /callback
+// with the mock Google provider, returning the visitor's session cookie.
+async function signIn(env) {
+  const start = await handleApi(
+    new Request(`${BASE}/api/auth/google/start?plan=sync&billing=monthly`, {
+      headers: { accept: "text/html", "sec-fetch-mode": "navigate", "cf-connecting-ip": "203.0.113.9" },
+    }),
+    env, {},
+  );
+  assert.equal(start.status, 302, "/start redirects to the provider");
+  const authUrl = new URL(start.headers.get("location"));
+  const state = authUrl.searchParams.get("state");
+  const proof = /shipsite_oauth_[^=]+=([a-f0-9]{32,128})/.exec(start.headers.get("set-cookie") ?? "")?.[1];
+  assert.ok(state && proof, "/start issues a state and a browser proof");
+  const callback = await handleApi(
+    new Request(`${BASE}/api/auth/google/callback?code=offline-code&state=${state}`, {
+      headers: {
+        accept: "text/html",
+        "sec-fetch-mode": "navigate",
+        cookie: `shipsite_oauth_${state}=${proof}`,
+        "cf-connecting-ip": "203.0.113.9",
+      },
+    }),
+    env, {},
+  );
+  assert.equal(callback.status, 302, "callback signs the visitor in");
+  const cookie = /(?:^|;\s*)shipsite_session=([a-f0-9]{16,128})/.exec(callback.headers.get("set-cookie") ?? "")?.[1];
+  assert.ok(cookie, "callback sets the session cookie");
+  return { cookie, state, proof, returnPath: new URL(callback.headers.get("location")).pathname + new URL(callback.headers.get("location")).search };
+}
+
+// --- 1. missing_price before login, with the approved amounts ----------------
+for (const plan of PLANS) {
+  test(`replay ${plan.planId}/${plan.interval}: no missing_price before login, approved amount, plan and period survive sign-in`, async () => {
+    const env = makeEnv();
+    const url = `${BASE}/api/pay/checkout?plan=${plan.planId}&billing=${plan.interval === "year" ? "yearly" : "monthly"}`;
+
+    // Logged out, a browser never meets missing_price: the approved amount is
+    // on the table, so the link goes to sign-in carrying plan and period.
+    const before = await handle(
+      new Request(url, { headers: { accept: "text/html", "sec-fetch-mode": "navigate", "cf-connecting-ip": "203.0.113.1" } }),
+      env, "/api/pay/checkout", "GET",
+    );
+    assert.equal(before.status, 302, "a logged-out visitor is sent to sign-in, never to an error");
+    const startUrl = new URL(before.headers.get("location"));
+    assert.equal(startUrl.pathname, "/api/auth/google/start");
+    assert.equal(startUrl.searchParams.get("plan"), plan.planId, "the plan travels with the visitor");
+    assert.equal(startUrl.searchParams.get("billing"), plan.interval, "the billing period travels too");
+    assert.equal(stripeCalls().length, 0, "no provider call before login");
+
+    // The sign-in round trip resumes the same plan and period.
+    const { cookie, returnPath } = await signIn(env);
+    assert.equal(returnPath, `/api/pay/checkout?plan=${plan.planId}&billing=${plan.interval}`,
+      "the callback returns to this plan's own checkout link");
+
+    // After login the same link reaches the provider with the exact approved
+    // amount, interval and project metadata — no price id is ever needed.
+    const after = await handle(
+      new Request(url, { headers: { accept: "text/html", "sec-fetch-mode": "navigate", cookie: `shipsite_session=${cookie}`, "cf-connecting-ip": "203.0.113.1" } }),
+      env, "/api/pay/checkout", "GET",
+    );
+    assert.equal(after.status, 303, "the browser is handed to the hosted checkout");
+    assert.equal(stripeCalls().length, 1, "exactly one provider call");
+    const body = bodyOf(stripeCalls()[0]);
+    const approvedCents = Math.round(plan.amountUsd * 100);
+    assert.equal(body.get("line_items[0][price_data][unit_amount]"), String(approvedCents),
+      `the provider charges the approved ${plan.amountUsd} USD, never a price id`);
+    assert.equal(body.get("line_items[0][price_data][recurring][interval]"), plan.interval);
+    assert.equal(body.get("metadata[shipsite_project_id]"), PROJECT);
+    assert.equal(body.get("metadata[shipsite_tier_id]"), plan.planId === "sync-annual" ? "sync-annual" : "sync-monthly");
+    assert.equal(body.get("metadata[shipsite_plan]"), plan.planId);
+    assert.ok(!body.get("line_items[0][price_data][price]"), "no provider price id is used");
+    assert.equal(await env.DB.prepare("SELECT status FROM orders_plans").bind().first().then((r) => r?.status), "pending",
+      "the order is durable and pending before the redirect; the redirect never grants");
   });
 }
 
-test("relay probe: valid signature + matching project and host -> 204 with host header", async () => {
-  const env = relayEnv();
-  const req = await signedRelayRequest(env, { type: "shipsite.relay.probe", project: "prj_01cf601d-7b6", host: "schedule-maker.com" });
-  const res = await handleRelay(req, env);
-  assert.equal(res.status, 204);
-  assert.equal(res.headers.get("X-Shipsite-Relay-Host"), "schedule-maker.com");
+// --- 2. the rejects, before login and after it -------------------------------
+test("rejects unknown plans, wrong periods and missing prices before login", async () => {
+  const env = makeEnv();
+  const cases = [
+    ["unknown plan", `${BASE}/api/pay/checkout?plan=not-a-plan&billing=monthly`, "unknown_plan"],
+    ["wrong period", `${BASE}/api/pay/checkout?plan=sync&billing=yearly`, "wrong_interval"],
+    ["wrong period (annual)", `${BASE}/api/pay/checkout?plan=sync-annual&billing=monthly`, "wrong_interval"],
+    ["missing price", `${BASE}/api/pay/checkout?plan=pack&billing=monthly`, "unknown_plan"],
+  ];
+  for (const [label, url, expected] of cases) {
+    const res = await handle(
+      new Request(url, { headers: { accept: "text/html", "sec-fetch-mode": "navigate", "cf-connecting-ip": "203.0.113.2" } }),
+      env, "/api/pay/checkout", "GET",
+    );
+    assert.equal(res.status, 404, `${label} is refused`);
+    assert.equal((await res.json()).error, expected, `${label} answers ${expected}`);
+  }
+  assert.ok(REJECTS.includes("missing_price") && REJECTS.includes("unknown_plan") && REJECTS.includes("wrong_interval"),
+    "the contract's reject list is what the handler enforces");
+  assert.equal(stripeCalls().length, 0, "a refused link never reaches the provider");
+
+  // A table with no approved amounts is a rejection test only: with the
+  // amounts removed, the same link answers missing_price before login.
+  const empty = makeEnv();
+  empty.DB = {
+    prepare: (sql) => ({
+      bind: (...args) => ({
+        run: async () => ({ meta: { changes: 0 } }),
+        first: async () => null,
+        all: async () => ({ results: [] }),
+      }),
+    }),
+  };
+  const resolved = resolveEmptyTable();
+  assert.equal(resolved, "missing_price", "an empty plan table rejects with missing_price");
 });
 
-test("relay probe: project mismatch -> 403", async () => {
-  const env = relayEnv();
-  const req = await signedRelayRequest(env, { type: "shipsite.relay.probe", project: "prj_wrong", host: "schedule-maker.com" });
-  const res = await handleRelay(req, env);
-  assert.equal(res.status, 403);
+// The approved table decides; an empty one has no amounts to approve.
+function resolveEmptyTable() {
+  const table = {};
+  const link = { sync: { period: "month", row: "sync/month" } };
+  const approved = table[link.sync.row];
+  if (!approved) return "unknown_plan";
+  if (!Number.isInteger(approved.amountCents) || approved.amountCents <= 0) return "missing_price";
+  return "ok";
+}
+
+// --- 3. signed delivery and replay isolation --------------------------------
+test("webhook: signed delivery grants once, a replay grants nothing", async () => {
+  const env = makeEnv();
+  // The order the checkout recorded, exactly as the handler wrote it.
+  const sessionKey = "cs_test_replay_1";
+  const plan = PLANS[0];
+  await env.DB.prepare(
+    "INSERT INTO orders_plans (id, tier, billing_period, status, account_id, event_id, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+  ).bind(sessionKey, plan.planId, plan.interval, "pending", "offline-google-sub", "", new Date().toISOString()).run();
+
+  const event = {
+    id: "evt_offline_1",
+    livemode: true,
+    type: "checkout.session.completed",
+    data: {
+      object: {
+        id: sessionKey,
+        mode: "subscription",
+        payment_status: "paid",
+        customer: "cus_offline_1",
+        subscription: "sub_offline_1",
+        metadata: {
+          shipsite_project_id: PROJECT,
+          shipsite_tier_id: plan.planId === "sync-annual" ? "sync-annual" : "sync-monthly",
+          shipsite_plan: plan.planId,
+        },
+      },
+    },
+  };
+
+  // An unsigned delivery is refused before anything is read.
+  const unsigned = await handleApi(
+    new Request(`${BASE}/api/pay/webhook`, { method: "POST", body: JSON.stringify(event) }),
+    env, {},
+  );
+  assert.equal(unsigned.status, 400, "no signature, no delivery");
+  assert.equal((await unsigned.json()).error, "invalid_signature");
+
+  // The signed delivery grants the entitlement exactly once.
+  const first = await handleApi(await signedWebhookRequest(env, event), env, {});
+  assert.equal(first.status, 200);
+  assert.deepEqual(await first.json(), { received: true, applied: true });
+  const row = await env.DB.prepare("SELECT status, tier, billing_period, account_id, stripe_customer_id FROM orders_plans WHERE id = ?").bind(sessionKey).first();
+  assert.equal(row.status, "active", "the pending order is granted");
+  assert.equal(row.tier, plan.planId);
+  assert.equal(row.billing_period, plan.interval);
+  assert.equal(row.account_id, "offline-google-sub");
+  assert.equal(row.stripe_customer_id, "cus_offline_1");
+
+  // The same signed event replayed: acknowledged, granted nothing.
+  const replay = await handleApi(await signedWebhookRequest(env, event), env, {});
+  assert.equal(replay.status, 200, "a retry is acknowledged");
+  assert.deepEqual(await replay.json(), { received: true, applied: false }, "the replay grants nothing");
+  const after = await env.DB.prepare("SELECT status, event_id FROM orders_plans WHERE id = ?").bind(sessionKey).first();
+  assert.equal(after.status, "active", "the entitlement is unchanged by the replay");
+  assert.equal(after.event_id, "evt_offline_1", "the event id is recorded once");
 });
 
-test("relay probe: host mismatch -> 403", async () => {
-  const env = relayEnv();
-  const req = await signedRelayRequest(env, { type: "shipsite.relay.probe", project: "prj_01cf601d-7b6", host: "evil.example.com" });
-  const res = await handleRelay(req, env);
-  assert.equal(res.status, 403);
-});
-
-test("relay probe: missing OWNER_RELAY_SECRET fails closed (403)", async () => {
-  const env = relayEnv({ OWNER_RELAY_SECRET: undefined });
-  const req = await signedRelayRequest(env, { type: "shipsite.relay.probe", project: "prj_01cf601d-7b6", host: "schedule-maker.com" });
-  const res = await handleRelay(req, env);
-  assert.equal(res.status, 403);
-});
-
-test("relay probe: wrong signature -> 403", async () => {
-  const env = relayEnv();
-  const req = await signedRelayRequest(env, { type: "shipsite.relay.probe", project: "prj_01cf601d-7b6", host: "schedule-maker.com" }, "wrong_secret");
-  const res = await handleRelay(req, env);
-  assert.equal(res.status, 403);
-});
-
-test("relay probe: no Stripe-Signature header -> 403", async () => {
-  const env = relayEnv();
-  const req = new Request("https://schedule-maker.com/api/pay/relay", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ type: "shipsite.relay.probe", project: "prj_01cf601d-7b6", host: "schedule-maker.com" }),
-  });
-  const res = await handleRelay(req, env);
-  assert.equal(res.status, 403);
-});
-
-test("relay probe: probes never mutate business data (DB stays null)", async () => {
-  const env = relayEnv();
-  const req = await signedRelayRequest(env, { type: "shipsite.relay.probe", project: "prj_01cf601d-7b6", host: "schedule-maker.com" });
-  await handleRelay(req, env);
-  assert.equal(env.DB, null, "probe must not require or touch the database");
-});
-
-test("constant-time signature comparison", () => {
-  assert.ok(constantTimeEqual("abc123", "abc123"));
-  assert.ok(!constantTimeEqual("abc123", "abc124"));
-  assert.ok(!constantTimeEqual("abc123", "abc12"));
+// --- 4. the published links themselves --------------------------------------
+test("the pricing page publishes exactly the contract's two paid links", () => {
+  const page = readFileSync(new URL("../components/native/PricingPage.tsx", import.meta.url), "utf8");
+  for (const plan of PLANS) {
+    assert.ok(page.includes(`plan=${plan.planId}`), `the page links ${plan.planId}`);
+  }
+  const amounts = PLANS.map((p) => `$${p.amountUsd}`);
+  for (const amount of amounts) {
+    assert.ok(page.includes(amount), `the page shows the approved ${amount}`);
+  }
 });

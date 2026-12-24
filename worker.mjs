@@ -1,4 +1,16 @@
 import { handleApi } from "./backend/api.mjs";
+// The platform's two read-only bridge modules. They are rewritten by the
+// build (never edited here), mount before this site's own handlers, and never
+// handle a route this site's Worker owns: handleShipsiteAuth answers the
+// /api/auth/* surface it mounts (google/signin, google/start, google/callback)
+// and then falls through, so this Worker's own /api/auth/me, /api/auth/logout
+// and the rest of handleApi still answer. handleShipsiteRelay answers only the
+// signed POST /api/pay/relay body itself (a relay whose channel is not this
+// site's returns null and the site's own relay answers it), and hands this
+// site a verified, deduplicated Stripe event to fulfil — the same shared
+// fulfilment the direct webhook runs, see fulfilStripeEvent in backend/api.mjs.
+import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 //   unset / anything else -> no script-src of either kind (the default). The
 //                            enforced header still carries base-uri,

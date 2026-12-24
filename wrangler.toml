@@ -68,7 +68,7 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.production.vars]
-NEXT_PUBLIC_SITE_URL = "https://prj-01cf601d-7b6-schedule-maker.shipsite-preview.dev"
+NEXT_PUBLIC_SITE_URL = "https://schedule-maker.com"
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_01cf601d-7b6"
 SHIPSITE_SITE_HOST = "schedule-maker.com"

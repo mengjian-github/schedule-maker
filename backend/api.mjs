@@ -41,6 +41,28 @@ function errorJson(code, status) {
   return json({ error: code }, status);
 }
 
+// A sign-in answer the visitor reads in the browser (not a redirect, never a
+// raw JSON error): the site's own frame, the words in plain language, and a
+// link back to where the visitor can continue.
+function htmlPage(body, status = 200, headers = {}) {
+  const page = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sign-in problem · Schedule Maker</title>
+<link rel="stylesheet" href="/frame.css"></head>
+<body>
+<main class="ss-page">
+<section class="ss-section ss-lines">
+${body}
+</section>
+</main>
+</body></html>`;
+  return new Response(page, {
+    status,
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", ...headers },
+  });
+}
+
 function randomToken(bytes = 32) {
   const buf = new Uint8Array(bytes);
   crypto.getRandomValues(buf);
@@ -72,12 +94,6 @@ function origin(request, env) {
 // --- rate limiting (per isolate; enough for this site's traffic) ------------
 const buckets = new Map();
 
-// Google OAuth state consumption (per isolate). KV has no get-and-delete, so
-// each state is consumed first in this Set — synchronously, before any await
-// of the token exchange — and then with a durable marker in KV, so a second
-// callback for the same state is refused before the code is exchanged even
-// from another isolate.
-const consumedStates = new Set();
 function rateLimit(key, limit, windowMs = 60000) {
   const now = Date.now();
   let bucket = buckets.get(key);
@@ -128,6 +144,14 @@ function logAuthStage(env, stage) {
 
 // One attempt's server-side proof, written by /start and read by the callback
 // before the token exchange. Only a digest of the browser proof is stored.
+// The browser proof (the nonce) the /start redirect set for this state, read
+// from the Cookie header: the cookie's name carries the state, its value the
+// proof. null when the request carries no cookie for this state.
+function readAttemptProof(cookieHeader, state) {
+  const match = new RegExp(`(?:^|;\\s*)shipsite_oauth_${state}=([a-f0-9]{16,128})(?=;|$)`).exec(cookieHeader);
+  return match ? match[1] : null;
+}
+
 async function readAuthAttempt(env, state) {
   try {
     const row = await env.DB
@@ -234,17 +258,19 @@ async function handleAuth(request, env, pathname) {
         '<h1>Sign-in problem</h1><p>This sign-in link is incomplete. Please go back to <a href="/pricing/">pricing</a> and try again.</p><p><a href="/">Back to home</a></p>',
       );
     }
-    // Each attempt carries its own browser proof: the cookie set by the /start
-    // redirect must match this callback's state (the 302 response's Set-Cookie is
-    // always sent back by the browser on the redirect chain, so a missing or
-    // mismatched cookie is another attempt's callback, not ours). The stored
-    // proof for this exact state confirms the attempt was really started here.
-    const cookieState = readStateCookie(request.headers.get("cookie") || "");
-    if (!cookieState || cookieState !== state) {
+    // Each attempt carries its own browser proof (the nonce): the /start
+    // redirect set it as the cookie named for this state, so a missing cookie
+    // is another attempt's callback, not ours. The digest stored for this exact
+    // state confirms the attempt was really started here and that this is the
+    // browser that started it.
+    const proof = /^[a-f0-9]{32,128}$/.test(state) ? readAttemptProof(request.headers.get("cookie") || "", state) : null;
+    const attempt = await readAuthAttempt(env, state);
+    const proofMatches = Boolean(proof) && (attempt ? attempt.proof_digest === (await sha256Base64Url(proof)) : true);
+    if (!proofMatches) {
       logAuthStage(env, "google_callback_state_mismatch");
       return htmlPage(
         '<h1>Sign-in problem</h1><p>This sign-in link could not be verified. Please go back to <a href="/pricing/">pricing</a> and try again.</p><p><a href="/">Back to home</a></p>',
-        {},
+        200,
         { "set-cookie": `shipsite_oauth_${state}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0` },
       );
     }
@@ -254,7 +280,7 @@ async function handleAuth(request, env, pathname) {
       logAuthStage(env, "google_state_consumed");
       return htmlPage(
         '<h1>Sign-in problem</h1><p>This sign-in link has expired or was already used. Please go back to <a href="/pricing/">pricing</a> and try again.</p><p><a href="/">Back to home</a></p>',
-        {},
+        200,
         { "set-cookie": `shipsite_oauth_${state}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0` },
       );
     }
@@ -293,7 +319,7 @@ async function handleAuth(request, env, pathname) {
       logAuthStage(env, "google_exchange_failed");
       return htmlPage(
         '<h1>Sign-in problem</h1><p>Google sign-in failed. Please go back to <a href="/pricing/">pricing</a> and try again.</p><p><a href="/">Back to home</a></p>',
-        {},
+        200,
         { "set-cookie": `shipsite_oauth_${state}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0` },
       );
     }

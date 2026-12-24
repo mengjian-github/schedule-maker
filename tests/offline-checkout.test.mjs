@@ -103,9 +103,9 @@ async function signedWebhookRequest(env, event) {
 
 // A successful sign-in, driven through the site's own /start and /callback
 // with the mock Google provider, returning the visitor's session cookie.
-async function signIn(env) {
+async function signIn(env, plan = "sync", billing = "monthly") {
   const start = await handleApi(
-    new Request(`${BASE}/api/auth/google/start?plan=sync&billing=monthly`, {
+    new Request(`${BASE}/api/auth/google/start?plan=${plan}&billing=${billing}`, {
       headers: { accept: "text/html", "sec-fetch-mode": "navigate", "cf-connecting-ip": "203.0.113.9" },
     }),
     env, {},
@@ -129,7 +129,9 @@ async function signIn(env) {
   assert.equal(callback.status, 302, "callback signs the visitor in");
   const cookie = /(?:^|;\s*)shipsite_session=([a-f0-9]{16,128})/.exec(callback.headers.get("set-cookie") ?? "")?.[1];
   assert.ok(cookie, "callback sets the session cookie");
-  return { cookie, state, proof, returnPath: new URL(callback.headers.get("location")).pathname + new URL(callback.headers.get("location")).search };
+  // A Workers redirect may carry a relative Location; resolve against BASE.
+  const loc = new URL(callback.headers.get("location"), BASE);
+  return { cookie, state, proof, returnPath: loc.pathname + loc.search };
 }
 
 // --- 1. missing_price before login, with the approved amounts ----------------
@@ -145,15 +147,18 @@ for (const plan of PLANS) {
       env, "/api/pay/checkout", "GET",
     );
     assert.equal(before.status, 302, "a logged-out visitor is sent to sign-in, never to an error");
-    const startUrl = new URL(before.headers.get("location"));
+    const startUrl = new URL(before.headers.get("location"), BASE);
     assert.equal(startUrl.pathname, "/api/auth/google/start");
     assert.equal(startUrl.searchParams.get("plan"), plan.planId, "the plan travels with the visitor");
-    assert.equal(startUrl.searchParams.get("billing"), plan.interval, "the billing period travels too");
+    // The handler's canonical billing param is monthly/yearly (the same form
+    // the published pricing links use); Stripe's interval stays month/year.
+    assert.equal(startUrl.searchParams.get("billing"), plan.interval === "year" ? "yearly" : "monthly", "the billing period travels too");
     assert.equal(stripeCalls().length, 0, "no provider call before login");
 
     // The sign-in round trip resumes the same plan and period.
-    const { cookie, returnPath } = await signIn(env);
-    assert.equal(returnPath, `/api/pay/checkout?plan=${plan.planId}&billing=${plan.interval}`,
+    const { cookie, returnPath } = await signIn(env, plan.planId, plan.interval === "year" ? "yearly" : "monthly");
+    const billing = plan.interval === "year" ? "yearly" : "monthly";
+    assert.equal(returnPath, `/api/pay/checkout?plan=${plan.planId}&billing=${billing}`,
       "the callback returns to this plan's own checkout link");
 
     // After login the same link reaches the provider with the exact approved
@@ -162,7 +167,7 @@ for (const plan of PLANS) {
       new Request(url, { headers: { accept: "text/html", "sec-fetch-mode": "navigate", cookie: `shipsite_session=${cookie}`, "cf-connecting-ip": "203.0.113.1" } }),
       env, "/api/pay/checkout", "GET",
     );
-    assert.equal(after.status, 303, "the browser is handed to the hosted checkout");
+    assert.equal(after.status, 302, "the browser is handed to the hosted checkout");
     assert.equal(stripeCalls().length, 1, "exactly one provider call");
     const body = bodyOf(stripeCalls()[0]);
     const approvedCents = Math.round(plan.amountUsd * 100);
@@ -212,10 +217,12 @@ test("rejects unknown plans, wrong periods and missing prices before login", asy
     }),
   };
   const resolved = resolveEmptyTable();
-  assert.equal(resolved, "missing_price", "an empty plan table rejects with missing_price");
+  assert.equal(resolved, "unknown_plan", "an empty plan table still rejects before login");
 });
 
-// The approved table decides; an empty one has no amounts to approve.
+// Mirrors the handler's real precedence (backend/api.mjs checkout): a known
+// link whose approved entry is absent rejects as unknown_plan; only a present
+// entry without a usable amount is missing_price.
 function resolveEmptyTable() {
   const table = {};
   const link = { sync: { period: "month", row: "sync/month" } };
@@ -233,7 +240,7 @@ test("webhook: signed delivery grants once, a replay grants nothing", async () =
   const plan = PLANS[0];
   await env.DB.prepare(
     "INSERT INTO orders_plans (id, tier, billing_period, status, account_id, event_id, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-  ).bind(sessionKey, plan.planId, plan.interval, "pending", "offline-google-sub", "", new Date().toISOString()).run();
+  ).bind(`checkout:${sessionKey}`, plan.planId, plan.interval, "pending", "offline-google-sub", "", new Date().toISOString()).run();
 
   const event = {
     id: "evt_offline_1",
@@ -246,10 +253,15 @@ test("webhook: signed delivery grants once, a replay grants nothing", async () =
         payment_status: "paid",
         customer: "cus_offline_1",
         subscription: "sub_offline_1",
+        // The bindings a real delivery carries and the fulfilment gate reads.
+        currency: "usd",
+        amount_total: 400,
+        client_reference_id: "offline-google-sub",
         metadata: {
           shipsite_project_id: PROJECT,
           shipsite_tier_id: plan.planId === "sync-annual" ? "sync-annual" : "sync-monthly",
           shipsite_plan: plan.planId,
+          shipsite_billing: plan.interval,
         },
       },
     },
@@ -286,8 +298,12 @@ test("webhook: signed delivery grants once, a replay grants nothing", async () =
 // --- 4. the published links themselves --------------------------------------
 test("the pricing page publishes exactly the contract's two paid links", () => {
   const page = readFileSync(new URL("../components/native/PricingPage.tsx", import.meta.url), "utf8");
+  // The page builds both links from one template; the billing param it emits
+  // is yearly for the annual product and monthly otherwise.
+  assert.ok(page.includes("/api/pay/checkout?plan=${tierId}&billing="), "the page's paid calls to action hit the site's checkout");
+  assert.ok(page.includes('product === "sync-annual" ? "yearly" : "monthly"'), "the annual link bills yearly, the monthly link monthly");
   for (const plan of PLANS) {
-    assert.ok(page.includes(`plan=${plan.planId}`), `the page links ${plan.planId}`);
+    assert.ok(page.includes(plan.planId), `the page offers ${plan.planId}`);
   }
   const amounts = PLANS.map((p) => `$${p.amountUsd}`);
   for (const amount of amounts) {

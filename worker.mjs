@@ -1,4 +1,5 @@
 import { handleApi } from "./backend/api.mjs";
+import { fulfillStripeEvent } from "./backend/pay-core.mjs";
 // The platform's two read-only bridge modules. They are rewritten by the
 // build (never edited here), mount before this site's own handlers, and never
 // handle a route this site's Worker owns: handleShipsiteAuth answers the
@@ -220,6 +221,15 @@ export default {
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const canonical = publicHostRedirect(request, env);
     if (canonical) return Response.redirect(canonical, 308);
+    // Platform bridge mounts, before any site handler: Google sign-in
+    // (lib/shipsite-auth.mjs) and the owner-relay for Stripe events
+    // (lib/shipsite-relay.mjs). Neither claims a route this Worker owns:
+    // /api/auth/me, /api/auth/logout and /api/pay/webhook fall through to
+    // handleApi below, while /api/pay/relay is verified and fulfilled here.
+    const authResponse = await handleShipsiteAuth(request, env, { projectId: env.SHIPSITE_PROJECT_ID });
+    if (authResponse) return authResponse;
+    const relayResponse = await handleShipsiteRelay(request, env, { projectId: env.SHIPSITE_PROJECT_ID, fulfill: (event, e) => fulfillStripeEvent(event, e) });
+    if (relayResponse) return relayResponse;
     const api = await handleApi(request, env, ctx);
     if (api) {
       const apiHeaders = new Headers(api.headers);

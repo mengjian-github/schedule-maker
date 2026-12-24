@@ -229,6 +229,12 @@ async function applyEvent(event, env) {
       .bind(`checkout:${providerOrderId}`).first();
     if (!row) row = await env.DB.prepare("SELECT id, status, account_id FROM orders_plans WHERE event_id = ?")
       .bind(providerOrderId).first();
+    // After the grant the row's event_id names the Stripe event (see below),
+    // so a replayed session event is still found through its customer.
+    if (!row && bindings.customerId) {
+      row = await env.DB.prepare("SELECT id, status, account_id FROM orders_plans WHERE stripe_customer_id = ? AND status IN ('active','pending','refunded','canceled') ORDER BY updated_at DESC")
+        .bind(bindings.customerId).first();
+    }
   } else {
     const customerId = bindings.customerId;
     if (customerId) {
@@ -248,14 +254,14 @@ async function applyEvent(event, env) {
   const now = new Date().toISOString();
   if (type === "charge.refunded") {
     if (row.status === "refunded") return { ok: true, applied: true, fulfilled: false };
-    await env.DB.prepare("UPDATE orders_plans SET status = 'refunded', updated_at = ? WHERE id = ? AND status != 'refunded'")
-      .bind(now, row.id).run();
+    await env.DB.prepare("UPDATE orders_plans SET status = 'refunded', event_id = ?, updated_at = ? WHERE id = ? AND status != 'refunded'")
+      .bind(String(event.id ?? ""), now, row.id).run();
     return { ok: true, applied: true, fulfilled: true };
   }
   if (type === "customer.subscription.deleted") {
     if (row.status === "canceled") return { ok: true, applied: true, fulfilled: false };
-    await env.DB.prepare("UPDATE orders_plans SET status = 'canceled', updated_at = ? WHERE id = ? AND status != 'canceled'")
-      .bind(now, row.id).run();
+    await env.DB.prepare("UPDATE orders_plans SET status = 'canceled', event_id = ?, updated_at = ? WHERE id = ? AND status != 'canceled'")
+      .bind(String(event.id ?? ""), now, row.id).run();
     return { ok: true, applied: true, fulfilled: true };
   }
 
@@ -267,8 +273,8 @@ async function applyEvent(event, env) {
   }
   if (row.status !== "pending") return { ok: true, applied: true, fulfilled: false };
   const updated = await env.DB
-    .prepare("UPDATE orders_plans SET status = 'active', stripe_customer_id = COALESCE(stripe_customer_id, ?), updated_at = ? WHERE id = ? AND status = 'pending'")
-    .bind(bindings.customerId || null, now, row.id)
+    .prepare("UPDATE orders_plans SET status = 'active', stripe_customer_id = COALESCE(stripe_customer_id, ?), event_id = ?, updated_at = ? WHERE id = ? AND status = 'pending'")
+    .bind(bindings.customerId || null, String(event.id ?? ""), now, row.id)
     .run();
   const fulfilled = Number(updated?.meta?.changes ?? 0) > 0;
   return { ok: true, applied: true, fulfilled };
@@ -289,6 +295,14 @@ async function fulfillStripeEvent(event, env) {
   // fulfilment must never proceed on an unbound object.
   if (!expected || project !== expected) {
     throw new Error("project_mismatch");
+  }
+  // Dedupe by Stripe event id across the direct webhook and the relay: an
+  // event whose id is already recorded on an order has granted its effect
+  // once already, and a retry is acknowledged without granting again.
+  if (event?.id) {
+    const seen = await env.DB.prepare("SELECT id FROM orders_plans WHERE event_id = ?")
+      .bind(String(event.id)).first();
+    if (seen?.id) return { received: true, applied: false };
   }
   const outcome = await applyEvent(event, env);
   if (!outcome.ok) throw new Error(outcome.code || "fulfillment_failed");

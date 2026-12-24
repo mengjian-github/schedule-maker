@@ -99,8 +99,8 @@
     },
     {
       "id": "trust",
-      "title": "Sync is coming soon",
-      "body": "No purchase, renewal or cancellation is active yet. The prices and benefits on this page are the planned offer. [Future cancellation and refund terms](/refund/)."
+      "title": "How Sync billing works",
+      "body": "Sync is a subscription at $4 a month or $36 a year, paid through Stripe. It renews at the interval you chose until you cancel, and you can cancel any time before the next renewal from your account. [Cancellation and refund terms](/refund/)."
     }
   ],
   "schema": {
@@ -131,7 +131,7 @@
             "name": "How does renewal work?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "There are no Sync renewals yet. At launch, a monthly or yearly plan will renew at its chosen interval until cancelled, and checkout will show the price and any tax before payment."
+              "text": "A monthly or yearly plan renews at its chosen interval until cancelled. Checkout shows the price and any tax before you pay."
             }
           },
           {
@@ -139,7 +139,7 @@
             "name": "Which payment methods can I use?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "None yet: Sync is coming soon and no checkout is open. The available payment methods will be shown before any future purchase."
+              "text": "Checkout is handled by Stripe, so you can pay with the card or wallet methods it offers. Every payment method available to you is shown on the checkout page before you pay."
             }
           },
           {
@@ -147,7 +147,7 @@
             "name": "How do I cancel?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "There is no Sync subscription to cancel yet. After launch, cancellation is planned from your account through the Stripe customer portal, at any time before the next renewal. The free builder has no account and nothing to cancel."
+              "text": "Cancel any time before the next renewal from your account through the Stripe customer portal. The free builder needs no account and has nothing to cancel."
             }
           },
           {
@@ -155,7 +155,7 @@
             "name": "How do refunds work?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No Sync charge can be made yet. The refund policy explains the terms that will apply to future charges and how to request a review through the contact page."
+              "text": "The refund policy explains the terms that apply to a Sync charge and how to request a review through the contact page."
             }
           }
         ]

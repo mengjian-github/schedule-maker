@@ -8,7 +8,7 @@
 // the tool itself is all browser-side.
 
 import { handleRelay } from "./pay-relay.mjs";
-import { APPROVED_PLAN_PERIODS, recordPendingOrder, handleWebhookEvent } from "./pay-core.mjs";
+import { APPROVED_PLAN_PERIODS, recordPendingOrder, handleWebhookEvent, constantTimeEqual } from "./pay-core.mjs";
 
 const SESSION_COOKIE = "shipsite_session";
 const SESSION_DAYS = 30;
@@ -191,6 +191,15 @@ function safeReturnPath(plan) {
   return plan === "sync" || plan === "sync-annual" ? `/pricing/?plan=${plan}` : "/";
 }
 
+// Where sign-in returns for a plan the visitor was buying: that plan's own
+// published checkout link, carrying the billing period the contract approves
+// for it, so the order is placed for the same plan and period. The home page
+// for anything this site does not sell.
+function checkoutReturnPath(plan) {
+  const link = CHECKOUT_LINKS[plan];
+  return link ? `/api/pay/checkout?plan=${plan}&billing=${link.period === "year" ? "yearly" : "monthly"}` : "/";
+}
+
 async function handleAuth(request, env, pathname) {
   if (pathname === "/api/auth/config") {
     return json({ sign_in_ready: Boolean(env.GOOGLE_CLIENT_ID) });
@@ -203,7 +212,11 @@ async function handleAuth(request, env, pathname) {
     // A plan carried through sign-in: only this project's own tiers are accepted.
     const requestUrl = new URL(request.url);
     const planParam = requestUrl.searchParams.get("plan") ?? "";
-    const plan = PLANS.some((p) => p.id === planParam) ? planParam : "";
+    const billingParam = requestUrl.searchParams.get("billing") ?? "";
+    // The plan and billing period the visitor chose travel through sign-in,
+    // but only when the approved pricing contract approves that exact pair.
+    // Anything else is dropped and sign-in returns to the home page.
+    const plan = resolveCheckoutPlan(APPROVED_PLAN_PERIODS, planParam, billingParam).error ? "" : planParam;
     const state = randomToken(32);
     // The browser proof is its own secret, independent of the state token: the
     // /start redirect sets it as a cookie and stores it with this attempt's
@@ -328,10 +341,11 @@ async function handleAuth(request, env, pathname) {
     const expiresAt = new Date(Date.now() + SESSION_DAYS * 86400000).toISOString();
     await env.DB.prepare("DELETE FROM sessions WHERE google_sub = ? AND expires_at < ?").bind(sub, new Date().toISOString()).run();
     await env.DB.prepare("INSERT INTO sessions (token, google_sub, email, expires_at) VALUES (?, ?, ?, ?)").bind(token, sub, email, expiresAt).run();
-    // Resume the original plan after sign-in: safeReturnPath maps the plan to
-    // a safe path (/pricing/?plan=... or /).
+    // Resume what the visitor was doing: a plan carried through sign-in
+    // returns to that plan's own checkout link with its approved billing
+    // period; anything else returns to the home page.
     const plan = attempt?.plan || "";
-    const returnPath = safeReturnPath(plan);
+    const returnPath = checkoutReturnPath(plan);
     const headers = new Headers({ Location: `${origin(request, env)}${returnPath}`, "Cache-Control": "no-store" });
     headers.append("Set-Cookie", `${SESSION_COOKIE}=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${SESSION_DAYS * 86400}`);
     headers.append("Set-Cookie", `shipsite_oauth_${state}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`);
@@ -446,11 +460,46 @@ function navResponse(env, request, { title, message, backPath }) {
 }
 
 // One place decides whether a sale can complete: keys bound under the
-// environment's own name and a price id for the plan the contract sells.
+// environment's own name and an approved amount for every plan the contract
+// sells.
 function checkoutReady(env) {
   const key = stripeKey(env);
   if (!key || !/^((sk|rk)_(live|test)_)/.test(key)) return false;
-  return APPROVED_PLAN_PERIODS["sync/month"].priceId != null && APPROVED_PLAN_PERIODS["sync/year"].priceId != null;
+  return Object.values(CHECKOUT_LINKS).every((link) => {
+    const approved = APPROVED_PLAN_PERIODS[link.row];
+    return Number.isInteger(approved?.amountCents) && approved.amountCents > 0;
+  });
+}
+
+// The published plan links (components/native/PricingPage.tsx) name each
+// billing period by its own plan id, exactly as the pricing contract does
+// (offline-checkout.json): "sync" is the monthly plan and "sync-annual" the
+// yearly one. A link may also state its period; a period the contract does
+// not approve for that plan is refused.
+const CHECKOUT_LINKS = {
+  "sync": { period: "month", row: "sync/month" },
+  "sync-annual": { period: "year", row: "sync/year" },
+};
+
+function requestedPeriod(billing) {
+  if (billing == null || billing === "") return undefined;
+  if (billing === "month" || billing === "monthly") return "month";
+  if (billing === "year" || billing === "yearly" || billing === "annual") return "year";
+  return null;
+}
+
+// The approved pricing contract decides first, before sign-in and before any
+// provider call: an unknown plan, a wrong period or a plan with no approved
+// amount is refused, so a bad link can never start a checkout.
+export function resolveCheckoutPlan(table, plan, billing) {
+  const link = CHECKOUT_LINKS[plan];
+  if (!link) return { error: "unknown_plan" };
+  const asked = requestedPeriod(billing);
+  if (asked === null || (asked !== undefined && asked !== link.period)) return { error: "wrong_interval" };
+  const approved = table[link.row];
+  if (!approved || approved.interval !== link.period) return { error: "unknown_plan" };
+  if (!Number.isInteger(approved.amountCents) || approved.amountCents <= 0) return { error: "missing_price" };
+  return { plan: approved };
 }
 
 // Sign-in readiness: the start route answers before any provider call, so it
@@ -485,14 +534,32 @@ async function handlePay(request, env, pathname, method) {
     // any provider call, so a bad plan id can never start checkout.
     const url = new URL(request.url);
     const plan = url.searchParams.get("plan") ?? "sync";
-    const billing = url.searchParams.get("billing") === "yearly" ? "yearly" : "monthly";
-    const period = billing === "yearly" ? "year" : "month";
-    const approved = APPROVED_PLAN_PERIODS[`${plan}/${period}`];
-    if (!approved) return errorJson("unknown_plan", 404);
-    if (approved.priceId == null) return errorJson("missing_price", 404);
-    if (approved.interval !== period) return errorJson("wrong_interval", 404);
+    const billingParam = url.searchParams.get("billing") ?? "";
+    const resolved = resolveCheckoutPlan(APPROVED_PLAN_PERIODS, plan, billingParam);
+    if (resolved.error) return errorJson(resolved.error, 404);
+    const approved = resolved.plan;
+    const period = approved.interval;
+    const billing = period === "year" ? "yearly" : "monthly";
     const session = await sessionFromRequest(request, env);
-    if (!session) return errorJson("unauthorized", 401);
+    if (!session) {
+      // A visitor following the link signs in first, and the plan and billing
+      // period they chose go with them: the callback returns to this same
+      // link, so the order is placed for that plan and period.
+      if (!isBrowserNavigation(request)) return errorJson("unauthorized", 401);
+      if (!signInReady(env)) {
+        return htmlPage(
+          '<h1>Sign-in is not available</h1><p>Checkout needs an account and sign-in is not available right now. Please try again later.</p><p><a href="/pricing/">Back to pricing</a></p>',
+          503,
+        );
+      }
+      const start = new URL("/api/auth/google/start", url.origin);
+      start.searchParams.set("plan", plan);
+      start.searchParams.set("billing", billing);
+      return new Response(null, {
+        status: 302,
+        headers: { Location: `${start.pathname}${start.search}`, "Cache-Control": "private, no-store" },
+      });
+    }
     // Approved pricing contract (offline-checkout.json): only the plans it
     // lists may ever reach the provider; anything else (an unknown plan, a
     // wrong period, a plan without a price) is rejected before any network
@@ -516,7 +583,7 @@ async function handlePay(request, env, pathname, method) {
       cancel_url: `${origin(request, env)}/pricing/?checkout=cancelled`,
       "metadata[shipsite_project_id]": env.SHIPSITE_PROJECT_ID ?? "",
       "metadata[shipsite_tier_id]": approved.tierId,
-      "metadata[shipsite_plan]": plan,
+      "metadata[shipsite_plan]": approved.planId,
       "metadata[shipsite_billing]": billing,
       "metadata[shipsite_moment]": clean(url.searchParams.get("moment")),
       "metadata[shipsite_offer]": clean(url.searchParams.get("offer")),
@@ -526,7 +593,7 @@ async function handlePay(request, env, pathname, method) {
       body.set("line_items[0][price_data][recurring][interval]", approved.interval);
       body.set("subscription_data[metadata][shipsite_project_id]", env.SHIPSITE_PROJECT_ID ?? "");
       body.set("subscription_data[metadata][shipsite_tier_id]", approved.tierId);
-      body.set("subscription_data[metadata][shipsite_plan]", plan);
+      body.set("subscription_data[metadata][shipsite_plan]", approved.planId);
     }
     const ref = url.searchParams.get("sfr");
     if (/^[a-f0-9]{16}$/.test(ref ?? "")) body.set("metadata[shipsite_ref]", ref);
@@ -548,13 +615,18 @@ async function handlePay(request, env, pathname, method) {
       if (providerId) {
         await recordPendingOrder(env, {
           sessionKey: providerId,
-          planId: plan,
-          period: billing === "yearly" ? "year" : "month",
+          planId: approved.planId,
+          period,
           accountId: session.google_sub || "",
         }).catch(() => null);
       }
     } catch {
       return errorJson("checkout_failed", 502);
+    }
+    // A browser following the link goes straight to the hosted checkout; a
+    // programmatic caller still gets the JSON answer.
+    if (isBrowserNavigation(request) && checkoutUrl) {
+      return new Response(null, { status: 303, headers: { Location: checkoutUrl, "Cache-Control": "private, no-store" } });
     }
     return json({
       url: checkoutUrl,
@@ -609,7 +681,10 @@ async function handlePay(request, env, pathname, method) {
     if (!secret || !timestamp || !expected) return errorJson("invalid_signature", 400);
     const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
     const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${timestamp}.${raw}`));
-    if (base64url(mac) !== expected.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")) return errorJson("invalid_signature", 400);
+    // Stripe spells v1 as a hex HMAC; constantTimeEqual normalises hex and
+    // base64url spellings of the same digest, so a real signed delivery is
+    // accepted and anything else is rejected.
+    if (!constantTimeEqual(base64url(mac), expected)) return errorJson("invalid_signature", 400);
     let event;
     try { event = JSON.parse(raw); } catch { return errorJson("invalid_signature", 400); }
     const applied = await handleWebhookEvent(event, env, raw);

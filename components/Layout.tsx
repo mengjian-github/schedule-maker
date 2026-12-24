@@ -37,7 +37,7 @@
 
 import "../app/frame.css";
 import { Children, Fragment, isValidElement } from "react";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import { PageIndex } from "./PageIndex";
 import { ShipsitePlanAction } from "./ShipsitePlanAction";
 import { SiteEvents } from "./SiteEvents";
@@ -59,7 +59,7 @@ export function Container({ children, className }: { children: ReactNode; classN
 export type HeroToolProps = {
   /** Optional ToolResults below the full-size tool, never an extra hero above it. */
   examples?: ReactNode;
-  /** The page's H1: one compact line that reads as the tool's title (it is all that sits above the tool). */
+  /** Inline content for the page's H1. The kit renders the heading element. */
   title: ReactNode;
   /** The tool (a ToolFrame), placed on the feature line right under the H1. */
   children: ReactNode;
@@ -94,6 +94,22 @@ const paragraph = (node: ReactNode) => (typeof node === "string" || typeof node 
   ? <>{String(node).split(/\n{2,}/).filter((text) => text.trim()).map((text, index) => <p key={index}>{inline(text)}</p>)}</>
   : node);
 
+// A nested heading closes its parent in the HTML parser, leaving an empty
+// labelled heading and breaking hydration. Keep the kit's level and anchor.
+// Older sites may supply a heading with inline formatting or its own link target.
+function headingContent(node: ReactNode, sectionId?: string): ReactNode {
+  if (Array.isArray(node)) return Children.map(node, child => headingContent(child, sectionId));
+  if (!isValidElement<HTMLAttributes<HTMLSpanElement>>(node)) return node;
+  if (node.type === Fragment) return headingContent(node.props.children, sectionId);
+  if (typeof node.type !== "string" || !/^h[1-6]$/.test(node.type)) return node;
+  const { id, children, ...attributes } = node.props;
+  const anchor = sectionId && (id === sectionId || id === sectionId + "-title") ? undefined : id;
+  const content = headingContent(children, sectionId);
+  return anchor || Object.keys(attributes).length
+    ? <span id={anchor} {...attributes}>{content}</span>
+    : content;
+}
+
 /** The first screen, first under the header: the H1 and the tool, nothing else above it; the short answer under the tool. */
 export function HeroTool({ title, intro, lead, children, id, className, examples }: HeroToolProps) {
   const titleId = id ? `${id}-title` : undefined;
@@ -101,7 +117,7 @@ export function HeroTool({ title, intro, lead, children, id, className, examples
   return (
     <section id={id} aria-labelledby={titleId} className={join("ss-hero ss-lines", className)}>
       <div className="ss-hero-head">
-        <h1 id={titleId}>{title}</h1>
+        <h1 id={titleId}>{headingContent(title, id)}</h1>
       </div>
       <div className="ss-hero-tool">{children}</div>
       {examples ? <div className="ss-tool-examples">{examples}</div> : null}
@@ -253,7 +269,7 @@ export function Section({ id, title, lead, aside, band, level = 2, className, ch
       <div className="ss-container">
         {title || lead ? (
           <div className="ss-head">
-            {title ? <Heading id={titleId}>{title}</Heading> : null}
+            {title ? <Heading id={titleId}>{headingContent(title, id)}</Heading> : null}
             {lead ? <p className="ss-lead lead">{inline(lead)}</p> : null}
           </div>
         ) : null}
@@ -390,7 +406,7 @@ export function PlanCard({ name, price, period, terms, features, action, feature
 }) {
   return (
     <article className={join("ss-plan", className)} data-featured={featured ? "" : undefined} data-billing={billing}>
-      <h3 className="ss-plan-name">{name}</h3>
+      <h3 className="ss-plan-name">{headingContent(name)}</h3>
       <p className="ss-plan-price"><span className="ss-plan-amount">{price}</span>{period ? <span className="ss-plan-period">{period}</span> : null}</p>
       {terms ? <p className="ss-plan-terms">{inline(terms)}</p> : null}
       {features?.length ? <ul className="ss-plan-features">{features.map((feature, index) => <li key={index}>{inline(feature)}</li>)}</ul> : null}

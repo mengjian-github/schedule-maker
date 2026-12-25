@@ -118,23 +118,55 @@ async function sha256Hex(text) {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+// The session row lib/shipsite-auth.mjs writes into shipsite_sessions:
+// id, token_hash (SHA-256 hex of the shipsite_session cookie token),
+// user_sub, user_email, expires_at (ISO). Identity detail and the
+// entitlement come from their own tables (the auth module never writes
+// them onto the session row), so name, picture, plan and subscription
+// are read here by user_sub / session id.
 async function sessionFromRequest(request, env) {
   const cookie = request.headers.get("Cookie") ?? "";
   const match = cookie.match(new RegExp(`(?:^|;\\s*)${SESSION_COOKIE}=([a-f0-9]{16,200})`));
   if (!match) return null;
   const tokenHash = await sha256Hex(match[1]);
   const row = await env.DB
-    .prepare(
-      "SELECT id, token_hash, user_sub, user_email, user_name, user_picture, plan, subscription, expires_at FROM shipsite_sessions WHERE token_hash = ?",
-    )
+    .prepare("SELECT id, token_hash, user_sub, user_email, expires_at FROM shipsite_sessions WHERE token_hash = ?")
     .bind(tokenHash)
     .first();
   if (!row) return null;
-  if (Date.parse(row.expires_at) < Date.now()) {
+  // expires_at is ISO; a numeric value is still accepted (legacy rows).
+  const rawExp = row.expires_at;
+  let expMs = typeof rawExp === "number" ? rawExp : Date.parse(String(rawExp || ""));
+  if (typeof rawExp === "number" && expMs < 1e12) expMs *= 1000;
+  if (!Number.isFinite(expMs) || expMs <= Date.now()) {
     // An expired row is never a session: drop it, like the legacy table did.
     await env.DB.prepare("DELETE FROM shipsite_sessions WHERE id = ?").bind(row.id).run();
     return null;
   }
+  let name = null;
+  let picture = null;
+  try {
+    const identity = await env.DB
+      .prepare("SELECT name, picture FROM shipsite_auth_identities WHERE user_sub = ? LIMIT 1")
+      .bind(row.user_sub)
+      .first();
+    if (identity) {
+      name = identity.name ?? null;
+      picture = identity.picture ?? null;
+    }
+  } catch { /* identity table optional */ }
+  let plan = "free";
+  let subscription = false;
+  try {
+    const ent = await env.DB
+      .prepare("SELECT tier FROM shipsite_plans WHERE client_ref = ? AND status = 'active' ORDER BY current_period_end DESC LIMIT 1")
+      .bind(row.id)
+      .first();
+    if (ent && ent.tier) {
+      plan = String(ent.tier);
+      subscription = true;
+    }
+  } catch { /* plan table optional */ }
   // The row the auth module (lib/shipsite-auth.mjs) wrote. Only its token
   // digest matched, so the cookie token itself is never read back.
   return {
@@ -143,10 +175,10 @@ async function sessionFromRequest(request, env) {
     token_hash: row.token_hash,
     google_sub: row.user_sub,
     email: row.user_email,
-    name: row.user_name,
-    picture: row.user_picture,
-    plan: row.plan ?? "",
-    subscription: row.subscription,
+    name,
+    picture,
+    plan,
+    subscription,
     expires_at: row.expires_at,
   };
 }
@@ -248,13 +280,15 @@ async function handleAuth(request, env, pathname) {
     const headers = new Headers({ "Cache-Control": "no-store" });
     headers.append("Set-Cookie", `${SESSION_COOKIE}=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0`);
     headers.append("Set-Cookie", "shipsite_session_hint=; Path=/; Secure; SameSite=Lax; Max-Age=0");
+    // Browser navigation signs out and lands back on the site's home page;
+    // a fetch (the client's own sign-out) gets JSON.
     const wantsJson = (request.headers.get("Sec-Fetch-Mode") ?? "") === "cors"
       || (request.headers.get("Accept") ?? "").includes("application/json");
     if (wantsJson) {
       headers.set("Content-Type", "application/json; charset=utf-8");
-      return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
+      return new Response(JSON.stringify({ ok: true, signedOut: true }), { status: 200, headers });
     }
-    headers.set("Location", `${origin(request, env)}/?signed_out=1`);
+    headers.set("Location", `${origin(request, env)}/`);
     return new Response(null, { status: 303, headers });
   }
   if (pathname === "/api/auth/config") {

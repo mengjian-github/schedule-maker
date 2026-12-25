@@ -15,7 +15,7 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 _(none yet)_
 
 ## Product decisions
-_(none yet)_
+- 2026-12-24 · Live payments are on for schedule-maker.com: Stripe live keys bound (keysBound=true, mode=live), catalog reused (prod_VonzpZcP71Gapb $4/mo, prod_VonzAPZrRbXZNB $36/yr), relay at owner-payments-f85d35b0.xjtumj.workers.dev — why: 2026-12-24 repair turned on live sales; /api/pay/status verified live and check_site_setup payments ready. (from run_6966e643-b81)
 
 ## Open issues
 - 2026-12-20 · 本站云浏览器被站长选择「不加购」而不可用（本月含额已用/云检查关闭），候选浏览器和回退检查均无法实测 /pricing 的 JS 统计与 page_view 网络请求；只能靠静态抓取和代码审读。 — why: 避免每次复查都重复重试浏览器再失败，改为静态+代码验证并如实告知站长局限。 (from dijiang:turn_627832a2e2244832a548)

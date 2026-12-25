@@ -86,9 +86,16 @@ async function handleRelay(request, env) {
   // Real events: refuse test-mode (and unknown) events outright.
   // Everything past the probe is a real Stripe event: require live mode, the
   // project's own binding, and only then the shared fulfill-once path.
-  const applied = await handleWebhookEvent(event, env);
-  if (!applied.ok) return json({ error: applied.code }, applied.status);
-  return json({ received: true, applied: applied.fulfilled });
+  // The relay mount has already verified the signature; fulfillStripeEvent
+  // takes the ALREADY VERIFIED event and never checks a secret itself, so
+  // direct-webhook and relayed events share one fulfillment (and one dedupe
+  // by order and Stripe event id).
+  try {
+    const applied = await fulfillStripeEvent(event, env);
+    return json(applied);
+  } catch (err) {
+    return json({ received: false, applied: false, code: String(err?.message || "fulfillment_failed") }, 500);
+  }
 }
 
 export { handleRelay, parseSignatureHeader, RELAY_TOLERANCE_SECONDS };

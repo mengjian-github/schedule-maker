@@ -605,7 +605,13 @@ function stripeKey(env) {
 
 async function handlePay(request, env, pathname, method) {
   if (pathname === "/api/pay/plan" && method === "GET") {
-    return json({ project: env.SHIPSITE_PROJECT_ID ?? "", plans: PLANS });
+    // A cookie-free visitor gets only the free plan and its public limits.
+    // The paid plans (and anything buyer-specific) are answered only after
+    // the session cookie verifies, so an anonymous probe can never read the
+    // catalogue of purchasable grants.
+    const session = await sessionFromRequest(request, env);
+    const plans = session ? PLANS : PLANS.filter((plan) => plan.id === "free");
+    return json({ project: env.SHIPSITE_PROJECT_ID ?? "", authenticated: Boolean(session), plans });
   }
   if (pathname === "/api/pay/status" && method === "GET") {
     const key = stripeKey(env) ?? "";

@@ -47,6 +47,7 @@ export type ScheduleToolStrings = {
   errEndBeforeStart: string;
   errNoFit: string;
   errEmptyName: string;
+  loadingHint: string;
   timePlaceholder: string;
 };
 
@@ -96,6 +97,7 @@ const en: ScheduleToolStrings = {
   errEndBeforeStart: "End time must be after start time.",
   errNoFit: "{message}",
   errEmptyName: "Give the block a name first.",
+  loadingHint: "Still loading your saved schedule — try again in a moment.",
   timePlaceholder: "09:00",
 };
 

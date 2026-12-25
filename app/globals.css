@@ -392,6 +392,10 @@ body .ss-footer a { text-decoration:underline; text-decoration-color:#98bcb3; te
 #tool .sm-main-actions .ss-primary { flex:0 1 380px }
 #tool .sm-main-actions .ss-quiet { color:#075a4a; background:transparent; width:auto; min-width:0; padding-inline:12px; border:none; text-decoration:underline; text-underline-offset:4px }
 #tool .sm-main-actions .ss-quiet:hover { color:#043a30; background:#e8f4ee }
+#tool .sm-sample-row { grid-column:1/-1; display:flex; align-items:center; justify-content:center; gap:8px; margin-top:2px; font-size:.9rem; color:#495c54 }
+#tool .sm-sample-row .ss-quiet { color:#075a4a; background:transparent; border:none; padding:8px 12px; min-height:40px; cursor:pointer; text-decoration:underline; text-underline-offset:4px; font:inherit; border-radius:8px }
+#tool .sm-sample-row .ss-quiet:hover { color:#043a30; background:#e8f4ee }
+#tool .sm-sample-row .sm-sample-label { font-variant:small-caps; letter-spacing:.06em; font-weight:650; color:#495c54 }
 #tool .sm-export button { color:#064e40; background:var(--accent-soft) }
 #tool .sm-export button:hover { background:var(--accent-soft-hover) }
 #tool .sm-side-actions { width:100%; display:flex; justify-content:center; flex-wrap:wrap; gap:12px; align-items:center; text-align:center; font-size:.92rem; color:#495c54; line-height:1.4 }

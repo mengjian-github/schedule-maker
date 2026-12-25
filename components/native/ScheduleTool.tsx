@@ -706,7 +706,7 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
         >
           {strings.addBlock}
         </PrimaryAction>
-        <button type="button" className="ss-quiet" data-action="load-sample" disabled={!loaded} onClick={loadSample}>
+        <button type="button" className="ss-quiet" data-action="load-sample" data-shipsite-sample disabled={!loaded} onClick={loadSample}>
           {example ? "Exit sample week" : "Try a sample"}
         </button>
       </div>

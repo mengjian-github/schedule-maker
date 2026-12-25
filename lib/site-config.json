@@ -210,6 +210,17 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-15"
+    },
+    {
+      "path": "/guides/free-schedule-builder/",
+      "contentKey": "guides-free-schedule-builder",
+      "role": "guide",
+      "title": "Free Schedule Builder – Make a Weekly Schedule, No Sign-Up",
+      "description": "A step-by-step guide to building a weekly schedule in your browser with a free schedule builder: no account, works offline, exports print, PNG and ICS.",
+      "index": true,
+      "navLabel": "Free schedule builder",
+      "lastModified": "2026-12-25",
+      "canonical": "/guides/free-schedule-builder/"
     }
   ],
   "nav": [
@@ -1309,7 +1320,11 @@
           "href": "/pricing/"
         },
         {
-          "label": "Contact",
+      "label": "Free schedule builder",
+      "href": "/guides/free-schedule-builder/"
+    },
+    {
+      "label": "Contact",
           "href": "/contact/"
         }
       ]

@@ -504,7 +504,13 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
   };
 
   const handleAdd = useCallback(() => {
-    if (!loaded) return;
+    if (!loaded) {
+      // Autosave is still loading. Never swallow the click: say so.
+      setToolState("error");
+      setErrorCode("loading");
+      setStatus({ text: strings.loadingHint, state: "error" });
+      return;
+    }
     if (!ready) {
       setToolState("error");
       setErrorCode("missing-name");
@@ -698,12 +704,7 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
         </Fields>
       </details>
       <div className="sm-main-actions">
-        <PrimaryAction
-          data-action="add-block"
-          aria-disabled={!ready || !loaded}
-          aria-describedby={!ready ? "sm-name-help" : undefined}
-          onClick={handleAdd}
-        >
+        <PrimaryAction data-action="add-block" onClick={handleAdd}>
           {strings.addBlock}
         </PrimaryAction>
         <button type="button" className="ss-quiet" data-action="load-sample" data-shipsite-sample disabled={!loaded} onClick={loadSample}>

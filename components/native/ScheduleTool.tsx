@@ -703,13 +703,16 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
           </Field>
         </Fields>
       </details>
+      <div className="sm-sample-row">
+        <span className="sm-sample-label">Example</span>
+        <button type="button" className="ss-quiet" data-action="load-sample" data-shipsite-sample onClick={loadSample}>
+          {example ? "Exit sample week" : "Try a sample"}
+        </button>
+      </div>
       <div className="sm-main-actions">
         <PrimaryAction data-action="add-block" onClick={handleAdd}>
           {strings.addBlock}
         </PrimaryAction>
-        <button type="button" className="ss-quiet" data-action="load-sample" data-shipsite-sample disabled={!loaded} onClick={loadSample}>
-          {example ? "Exit sample week" : "Try a sample"}
-        </button>
       </div>
     </Fields>
   );

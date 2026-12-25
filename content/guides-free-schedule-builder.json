@@ -1,0 +1,164 @@
+{
+  "title": "Free Schedule Builder – Make a Weekly Schedule, No Sign-Up",
+  "description": "A step-by-step guide to building a weekly schedule in your browser with a free schedule builder: no account, works offline, exports print, PNG and ICS.",
+  "h1": "How to build a weekly schedule online without signing up",
+  "heroText": "You can build a weekly schedule directly in your browser with this free schedule builder. There is no account to create, it is free to use, it works offline after its first load, and you can export your finished grid as a print layout, a PNG image or an ICS calendar file. Your schedules auto-save on your own device while you work.",
+  "ctas": [
+    {
+      "label": "Open the free schedule builder",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "build-step-by-step",
+      "title": "Build your first week, block by block",
+      "body": "The working editor is on the [Schedule Maker homepage](/), not inside this guide. Open it in a browser tab, keep this page open beside it if that helps, and build one repeating block at a time. Start with the commitments whose days and times cannot move; they give everything else a frame to fit around.",
+      "items": [
+        {
+          "title": "1. Name the block",
+          "body": "Enter a name that will still make sense when you see it inside a small grid cell or on a calendar later. “BIOL 101 lecture” is clearer than “class,” and “Closing shift” is clearer than “work.” The name you give a block is the title it carries into the finished schedule and its calendar export."
+        },
+        {
+          "title": "2. Choose its day and start and end times",
+          "body": "Pick the day of the week and enter the time the block starts and the time it ends. Use the times on your course listing or posted shift notice rather than rounding them to something tidier: a lecture that runs 9:30–10:45 is not the same shape on the grid as one that runs 9:30–11:00. If the same activity happens on several days, add it for each day so the week reflects what you actually attend."
+        },
+        {
+          "title": "3. Choose Fixed time or Flexible time, then its repeat",
+          "body": "Fixed time is for an appointment that must sit at the time you entered, such as a lecture or a shift. Flexible time is for work that has a duration but can fit into an available opening, such as a study session. Choose the repeat frequency to match how often the block recurs, then add it to the schedule grid. For a weekly class or a recurring weekly routine, make sure the repeat choice matches that weekly pattern."
+        },
+        {
+          "title": "4. Add it to the grid, then repeat",
+          "body": "Once you add the block, it appears on the grid. Repeat the naming, day and time, type and repeat-frequency steps for every class, shift or routine until the week is filled. Build in passes rather than trying to enter everything perfectly on the first visit: fixed commitments first, flexible work next, and personal routines after that."
+        }
+      ]
+    },
+    {
+      "id": "resolve-overlaps",
+      "title": "Read and clear the red overlap warning",
+      "body": "When two fixed blocks occupy the same time on the same day, the tool shows a red overlap warning. It identifies which two blocks clash and gives the exact time range they fight over. That range is only the shared portion, not necessarily either block’s full length.\n\nSuppose Seminar A runs Tuesday 10:00–11:30 and Lab B runs Tuesday 11:00–12:30. The warning names Seminar A and Lab B, and the contested range is 11:00–11:30. The thirty-minute overlap is the part to remove.\n\nResolve it by changing one block’s day or its start or end time until the clash clears. In the example, you might move Lab B to another day if its meeting pattern allows that. Alternatively, enter its actual start time correctly if the clash came from a typing mistake. Do not simply shorten a block to a time you cannot attend just to make the warning disappear. A clean grid is useful only when it still represents the real week.",
+      "items": [
+        {
+          "title": "Check the day before the clock",
+          "body": "Two blocks can have perfectly reasonable times and still clash because one was assigned to Tuesday and the other to Wednesday by mistake. Compare the named blocks and the day attached to each first."
+        },
+        {
+          "title": "Use flexible placement for movable work",
+          "body": "If a task does not have to happen at an exact hour, entering it as Flexible time rather than Fixed time avoids forcing it into a commitment you have already placed. The conflict warning remains most valuable for the fixed parts of the week."
+        },
+        {
+          "title": "Recheck after every edit",
+          "body": "Moving one block can clear a clash with its original neighbor and create a new one elsewhere. Treat the warning as a check on the current grid, not as a permanent property of the blocks you edited."
+        }
+      ]
+    },
+    {
+      "id": "student-example",
+      "title": "Worked student example: lectures, a lab and flexible study",
+      "body": "Here is one realistic student week entered through the same steps. Follow the input rows and then check the output after each stage. The times are deliberately specific so you can verify the day and duration of each block rather than matching a vague description.",
+      "items": [
+        {
+          "title": "Pass one: fixed lectures",
+          "body": "Add “ECON 201 lecture,” Monday, Wednesday and Friday, 9:00–9:50, Fixed time, weekly repeat. Add “HIST 204 lecture,” Tuesday and Thursday, 11:00–12:15, Fixed time, weekly repeat. On the grid, you should now see three ECON blocks and two HIST blocks, with open space between them and empty afternoons apart from HIST’s Thursday span."
+        },
+        {
+          "title": "Pass two: the lab",
+          "body": "Add “CHEM 110 lab,” Wednesday, 13:00–15:50, Fixed time, weekly repeat. The Wednesday lab sits several hours after ECON 201, so Wednesday now has a morning lecture, a long gap and an afternoon commitment. That gap is a useful place for movable work because it does not require giving up another fixed activity."
+        },
+        {
+          "title": "Pass three: a study block",
+          "body": "Add “Problem-set study,” Monday, 16:00–17:30, Flexible time, weekly repeat. Its label and Flexible setting distinguish it from the classes that must remain at their listed hours. When you review the grid, look for whether it lands in an available space and still leaves Monday’s 9:00–9:50 lecture untouched."
+        },
+        {
+          "title": "Deliberate clash and its fix",
+          "body": "To see the warning yourself, add “Review session” on Wednesday, 14:30–16:00, Fixed time, weekly repeat. It overlaps CHEM 110 lab from 14:30 to 15:50, and the red warning names those two blocks and that shared range. Suppose the review session’s real listing says Thursday, 15:00–16:30. Change its day from Wednesday to Thursday and enter 15:00–16:30. HIST 204 lecture ends at 12:15 on Thursday, so the warning should clear and the two Thursday commitments should sit in separate parts of the day."
+        },
+        {
+          "title": "What the checked result proves",
+          "body": "Before exporting, verify the pattern against your source listing: five lecture instances, one Wednesday lab, one Thursday review session and the flexible study block. A clean grid proves there are no remaining overlaps among fixed blocks. It does not prove that every time was typed correctly, so this quick input-to-grid comparison is still worth doing."
+        }
+      ]
+    },
+    {
+      "id": "shift-worker-example",
+      "title": "Worked example: a shift worker’s personal week",
+      "body": "This is a shift worker’s personal week, built for one person rather than for assigning or approving staff coverage. Use the exact days and hours from your posted rota, then add personal routines around the resulting grid.",
+      "items": [
+        {
+          "title": "Enter the week’s shifts",
+          "body": "Add “Morning shift” on Monday and Tuesday, 06:30–15:00, Fixed time, weekly repeat. Add “Mid shift” on Thursday, 10:00–18:30, Fixed time, weekly repeat. Add “Evening shift” on Friday and Saturday, 15:00–23:30, Fixed time, weekly repeat. After adding them, check the distribution by sight: two early starts, a separate Thursday day shift and two late finishes. If your next posted week differs, edit or enter the applicable blocks for that week rather than assuming this repeating pattern still applies."
+        },
+        {
+          "title": "Add a personal routine",
+          "body": "Add “Groceries and meal prep,” Sunday, 10:00–12:00, Fixed time, weekly repeat, because you want that routine tied to Sunday morning. Then add “Quiet admin and laundry,” Wednesday, 14:00–15:30, Flexible time, weekly repeat, as movable personal work. Wednesday contains no entered shift, so the grid gives you an immediate visual check of that open day."
+        },
+        {
+          "title": "Make one realistic conflict and repair it",
+          "body": "Add a placeholder “Dentist appointment” on Friday, 16:00–17:00, Fixed time, weekly repeat. It conflicts with Evening shift, and the red message identifies the shared 16:00–17:00 range. A dentist appointment is the kind of commitment whose time may not be movable. Keep its listed appointment time, and change only the entry that was actually wrong. If the rota says the shift starts at 17:00, correct the shift start; if the rota really says 15:00, keep both facts honest and take the real scheduling conflict to whoever sets the rota instead of disguising it in a personal grid."
+        },
+        {
+          "title": "Verify the personal week",
+          "body": "Compare each shift with its posted day and start and end times, then check that the Sunday routine remains on Sunday and the Wednesday flexible task remains separate from fixed commitments. This guide is for viewing and exporting your own week. It does not send shift requests, notify coworkers or obtain manager approval."
+        }
+      ]
+    },
+    {
+      "id": "export-and-finish",
+      "title": "Finish, check and export the schedule",
+      "body": "Do a final pass with the red warnings cleared and your source times in front of you. Look at the edge hours as well as the middle of the day: early starts, late finishes and long breaks are the entries most easily misread when you only scan the grid. Schedules auto-save on your own device, so you can leave and return without rebuilding the week. Local schedules are also available without requiring an account.",
+      "items": [
+        {
+          "title": "PNG for an image",
+          "body": "Choose PNG when you want an image of the finished grid to view or share. If you intend to print it, choose A4 or Letter paper size first so the export is set up for the paper you will use. Open the resulting image and check that the block titles and times are legible before you rely on it."
+        },
+        {
+          "title": "ICS for a calendar",
+          "body": "Choose ICS when you want the fixed parts of your week in Google Calendar, Apple Calendar or Outlook. Each fixed block lands in the calendar with its title, time and repeat setting. After importing, open one repeating occurrence in the calendar app and check its title, start and end time and repeat rule against your grid. That check is also the moment to notice whether you expected flexible items to behave like fixed calendar appointments."
+        },
+        {
+          "title": "Print for a clean page",
+          "body": "Use the print option for the clean print layout without the editor controls. It is the better choice when you want the grid itself on paper rather than a screenshot of your workspace. Confirm the page looks complete in the browser’s print preview before printing it."
+        }
+      ]
+    },
+    {
+      "id": "limitations-and-troubleshooting",
+      "title": "Limits, checks and common snags",
+      "body": "A browser-based weekly builder is strongest when you want a clear personal grid, local autosaving and portable exports. It is not a team assignment system, an automated negotiator with an employer or a substitute for checking an official course or shift listing.",
+      "items": [
+        {
+          "title": "Offline access fails on a fresh browser",
+          "body": "Offline use applies after the first load. If the page has not loaded successfully in that browser yet, reconnect once, open the builder and let it finish loading. After that, use the tool without expecting any network-based feature to be necessary for local editing."
+        },
+        {
+          "title": "A calendar import looks wrong",
+          "body": "Return to the grid and check the named block, its day, its start and end time and its repeat frequency. The ICS file carries those values for each fixed block; changing an export format cannot repair a wrong source entry. Re-export after correcting the block, then inspect the imported event again."
+        },
+        {
+          "title": "The PNG is awkward on paper",
+          "body": "Go back and choose the intended A4 or Letter paper size before making the PNG for printing. If you only need a paper copy, use the clean print layout instead and review its print preview."
+        },
+        {
+          "title": "You expected the grid to decide what to do",
+          "body": "The overlap warning tells you where fixed blocks clash; it does not know whether a class can move, whether a shift is negotiable or whether you personally prefer studying before lunch. Use the warning to locate the factual collision and your real commitments to choose the edit."
+        }
+      ]
+    },
+    {
+      "id": "what-free-means",
+      "title": "What “free” means here",
+      "body": "The builder itself is free with no sign-up, and print, PNG and ICS exports are included. You can build and export a personal weekly schedule without creating an account, and the free tier supports any number of local schedules with no watermark on exports. Its editor works offline after the first load and keeps your schedule data in your browser on your device.\n\nAn optional paid Sync plan exists for cross-device sync. It is separate from using the free builder, so you do not need it to build, save locally or export the schedules described on this page. For current plan details, see [pricing](/pricing/)."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can I build more than one schedule on the same device?",
+      "answer": "Yes. The free tier supports any number of local schedules, so you can keep a class grid and a separate personal work grid rather than overwriting one with the other."
+    },
+    {
+      "question": "Where is my schedule data stored?",
+      "answer": "Your schedules auto-save locally on your own device, and the free editor’s data stays in your browser rather than being uploaded for storage. This is also why local use does not require an account."
+    }
+  ]
+}

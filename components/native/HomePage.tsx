@@ -71,6 +71,9 @@ export default function HomePage() {
               <a className="ss-quiet" href="/pricing/">
                 {home.ctas.find((c) => !c.primary)?.label ?? "See what Sync adds"}
               </a>
+              <a className="ss-quiet" href="/guides/free-schedule-builder/">
+                How to build a weekly schedule free, step by step
+              </a>
             </>
           }
         />

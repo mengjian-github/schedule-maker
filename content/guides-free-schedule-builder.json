@@ -14,7 +14,7 @@
     {
       "id": "build-step-by-step",
       "title": "Build your first week, block by block",
-      "body": "The working editor is on the [Schedule Maker homepage](/), not inside this guide. Open it in a browser tab, keep this page open beside it if that helps, and build one repeating block at a time. Start with the commitments whose days and times cannot move; they give everything else a frame to fit around.",
+      "body": "The working editor is on the [Schedule Maker homepage](/), not inside this guide — the same page doubles as the site's [timetable creator](/). Open it in a browser tab, keep this page open beside it if that helps, and build one repeating block at a time. Start with the commitments whose days and times cannot move; they give everything else a frame to fit around.",
       "items": [
         {
           "title": "1. Name the block",

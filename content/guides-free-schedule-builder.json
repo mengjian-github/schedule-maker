@@ -87,7 +87,7 @@
       "items": [
         {
           "title": "Enter the week’s shifts",
-          "body": "Add “Morning shift” on Monday and Tuesday, 06:30–15:00, Fixed time, weekly repeat. Add “Mid shift” on Thursday, 10:00–18:30, Fixed time, weekly repeat. Add “Evening shift” on Friday and Saturday, 15:00–23:30, Fixed time, weekly repeat. After adding them, check the distribution by sight: two early starts, a separate Thursday day shift and two late finishes. If your next posted week differs, edit or enter the applicable blocks for that week rather than assuming this repeating pattern still applies."
+          "body": "Add “Morning shift” on Monday and Tuesday, 06:30–15:00, Fixed time, weekly repeat. Add “Mid shift” on Thursday, 10:00–18:30, entered the same way you set the lectures above. Add “Evening shift” on Friday and Saturday, 15:00–23:30, Fixed time, weekly repeat. After adding them, check the distribution by sight: two early starts, a separate Thursday day shift and two late finishes. If your next posted week differs, edit or enter the applicable blocks for that week rather than assuming this repeating pattern still applies."
         },
         {
           "title": "Add a personal routine",
@@ -95,7 +95,7 @@
         },
         {
           "title": "Make one realistic conflict and repair it",
-          "body": "Add a placeholder “Dentist appointment” on Friday, 16:00–17:00, Fixed time, weekly repeat. It conflicts with Evening shift, and the red message identifies the shared 16:00–17:00 range. A dentist appointment is the kind of commitment whose time may not be movable. Keep its listed appointment time, and change only the entry that was actually wrong. If the rota says the shift starts at 17:00, correct the shift start; if the rota really says 15:00, keep both facts honest and take the real scheduling conflict to whoever sets the rota instead of disguising it in a personal grid."
+          "body": "**What to enter:** Add a placeholder “Dentist appointment” on Friday, 16:00–17:00, Fixed time, weekly repeat.\n\n**What you see:** It conflicts with Evening shift, and the red message identifies the shared 16:00–17:00 range.\n\n**Why it stays fixed:** A dentist appointment is the kind of commitment whose time may not be movable.\n\n**How to repair it:** Keep its listed appointment time, and change only the entry that was actually wrong. If the rota says the shift starts at 17:00, correct the shift start; if the rota really says 15:00, keep both facts honest and take the real scheduling conflict to whoever sets the rota instead of disguising it in a personal grid."
         },
         {
           "title": "Verify the personal week",

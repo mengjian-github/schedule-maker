@@ -545,7 +545,10 @@ export default function ScheduleTool({
     if (!ready) {
       setToolState("error");
       setErrorCode("missing-name");
-      setStatus(null);
+      // The status line carries the message too: on mobile the helper under
+      // the title field is the only cue otherwise, and a state change with no
+      // words reads as a broken tap.
+      setStatus({ text: strings.errEmptyName, state: "error" });
       titleRef.current?.focus();
       return;
     }

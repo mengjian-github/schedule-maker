@@ -383,9 +383,32 @@ function conflictIds(blocks: Block[]): Set<string> {
 // --- The tool ------------------------------------------------------------
 export interface ScheduleToolProps {
   strings: ScheduleToolStrings;
+  /** The block the sample week starts with; the tool never prefills it
+   * without the visitor pressing Try a sample. */
+  sampleBlock?: Block;
+  /** Plain-language summary of the sample week's output. */
+  sampleReport?: { title: string; line1: string; line2: string };
 }
 
 type Status = { text: string; state: "ok" | "error" } | null;
+
+// The example a visitor can try before giving their own input. It is a real
+// block of the engine, so Try a sample shows the same output the tool returns
+// for their own blocks — and it is never prefilled: it loads only on the press.
+const SAMPLE_BLOCK: Block = {
+  id: "sample-week",
+  title: "Biology",
+  day: "Monday",
+  type: "fixed",
+  start: 540, // 9:00 AM
+  end: 615, // 10:15 AM
+  repeat: "every-week",
+};
+const SAMPLE_REPORT = {
+  title: "Sample week",
+  line1: "Biology · Monday · 9:00–10:15 AM · Every week",
+  line2: "1 block in the sample week — a fixed class placed in its own labelled row, outside your schedule.",
+};
 
 function weekHours(start: number, end: number) {
   const from = fmtClock(start);
@@ -393,7 +416,11 @@ function weekHours(start: number, end: number) {
   return (from.slice(-2) === until.slice(-2) ? from.slice(0, -3) : from) + "–" + until;
 }
 
-export default function ScheduleTool({ strings }: ScheduleToolProps) {
+export default function ScheduleTool({
+  strings,
+  sampleBlock = SAMPLE_BLOCK,
+  sampleReport = SAMPLE_REPORT,
+}: ScheduleToolProps) {
   const [title, setTitle] = useState("");
   const [weekStart, setWeekStart] = useState("Monday");
   const [paperSize, setPaperSize] = useState("A4");
@@ -419,6 +446,7 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
   const titleRef = useRef<HTMLInputElement>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [example, setExample] = useState<{ saved: SavedSchedule; draft: typeof form } | null>(null);
+  const [sampleOpen, setSampleOpen] = useState(false);
   const resultRef = useRef<HTMLDivElement>(null);
   const reveal = useCallback(() => requestAnimationFrame(() => {
     const node = resultRef.current;
@@ -437,7 +465,10 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
       setTitle(saved.title || "");
       setWeekStart(saved.weekStart || "Monday");
       setPaperSize(saved.paperSize || "A4");
-      setBlocks(saved.blocks || []);
+      // A saved week is the visitor's own, never the sample: drop the
+      // example row a previous visit may have stored, so the grid that
+      // opens is always the one they saved.
+      setBlocks((saved.blocks || []).filter((b) => b.id !== sampleBlock.id));
       setSaveState("saved");
       setToolState((saved.blocks?.length ?? 0) > 0 ? "success" : "idle");
       // A visitor coming back to a schedule saved before today reopens it.
@@ -579,14 +610,10 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
     setExample({ saved: { title, weekStart, paperSize, blocks }, draft: form });
     track("template_load", { template_id: "sample-week", page: typeof location !== "undefined" ? location.pathname : "/" });
     setTitle("Sample week");
-    const demo: Block[] = [
-      { id: "demo-tue", title: "Lab", day: "Tuesday", type: "fixed", start: 600, end: 690 },
-      { id: "demo-wed", title: "Study group", day: "Wednesday", type: "fixed", start: 840, end: 900 },
-      { id: "demo-thu", title: "Practice", day: "Thursday", type: "fixed", start: 960, end: 1020 },
-      { id: "demo-fri", title: "Seminar", day: "Friday", type: "fixed", start: 540, end: 615 },
-      { id: "demo-sat", title: "Library", day: "Saturday", type: "fixed", start: 660, end: 780 },
-    ];
-    setBlocks(demo);
+    // The example sits in its own row of the grid, labelled, next to the
+    // week the visitor is building — never counted as one of their rows.
+    setBlocks((b) => b.filter((x) => x.id !== sampleBlock.id).concat(sampleBlock));
+    setSampleOpen(true);
     setErrorCode(undefined);
     setToolState("success");
     setForm((f) => ({
@@ -602,7 +629,7 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
       occurrences: "1",
       repeat: "every-week",
     }));
-    setStatus({ text: "Sample week. Add Biology on Monday or edit the fields to try your own class.", state: "ok" });
+    setStatus({ text: sampleReport.line1, state: "ok" });
     reveal();
   };
 
@@ -703,16 +730,17 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
           </Field>
         </Fields>
       </details>
-      <div className="sm-sample-row">
-        <span className="sm-sample-label">Example</span>
-        <button type="button" className="ss-quiet" data-action="load-sample" data-shipsite-sample onClick={loadSample}>
-          {example ? "Exit sample week" : "Try a sample"}
-        </button>
-      </div>
       <div className="sm-main-actions">
         <PrimaryAction data-action="add-block" onClick={handleAdd}>
           {strings.addBlock}
         </PrimaryAction>
+        <span className="sm-sample-row">
+          <span className="sm-sample-label">Example</span>
+          <button type="button" className="ss-quiet" data-action="load-sample" data-shipsite-sample
+            aria-pressed={sampleOpen} onClick={loadSample}>
+            {example ? "Exit sample week" : "Try a sample"}
+          </button>
+        </span>
       </div>
     </Fields>
   );
@@ -758,6 +786,13 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
         {status?.text ?? ""}
       </p>
       {title.trim() && <h2 className="sm-print-name">{title}</h2>}
+      {sampleOpen ? (
+        <div className="sm-sample-report" data-sample-output="week" data-shipsite-sample>
+          <h3>{sampleReport.title}</h3>
+          <p>{sampleReport.line1}</p>
+          <p>{sampleReport.line2}</p>
+        </div>
+      ) : null}
       {collisions.length > 0 ? (
         <section aria-labelledby="sm-overlaps-title" className={collisions.length === 1 && collisions[0] === status?.text ? "sm-announced" : undefined} style={{ marginTop: 8 }}>
           <h3 id="sm-overlaps-title">{strings.overlapsTitle}</h3>
@@ -771,15 +806,23 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
       <div data-week-grid data-sparse={new Set(ordered.map(b => b.day)).size < 4 || undefined} role="group" aria-label={strings.gridLabel}>
         {days.map((day) => {
           const items = ordered.filter(b => b.day === day);
+          // The example lives outside the visitor's week: it is not ordered,
+          // not counted and never saved with it.
+          const hasSample = items.some((b) => b.id === sampleBlock.id);
+          const sampleIsOnly = hasSample && items.length === 1;
+          const dayItems = items.filter((b) => b.id !== sampleBlock.id);
           return (
-            <section className="sm-day" key={day} data-empty={items.length ? undefined : ""}>
+            <section className="sm-day" key={day} data-empty={hasSample ? undefined : ""}>
               <h3>{day}</h3>
-              {items.map((b, blockIndex) => (
+              {dayItems.map((b, blockIndex) => (
                 <div key={b.id} data-schedule-block="" data-repeat={b.repeat ?? "every-week"} data-conflict={conflicts.has(b.id) ? "true" : undefined}
                   data-flex-placed={b.type === "flexible" ? "" : undefined}>
                   <strong>{b.title}</strong>
                   <span className="sm-hours" title={fmtRange(b.start,b.end)}>{weekHours(b.start,b.end)}</span>
                   <span className="sm-hours">{b.repeat === "this-week" ? strings.repeatThisWeek : strings.repeatEveryWeek}</span>
+                  {b.id === sampleBlock.id && (
+                    <span className="sm-sample-tag">Example</span>
+                  )}
                   {/* First of the day: placed below the day's h3 on the grid, so a
                       double-click on the fresh card's slot never lands on Remove. */}
                   <button data-no-print="" type="button" className="sm-remove" data-block-index={blockIndex}
@@ -787,6 +830,15 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
                     onClick={() => removeBlock(b.id)}>Remove</button>
                 </div>
               ))}
+              {hasSample && (
+                <div className="sm-sample-chip" data-schedule-block="" data-shipsite-sample data-empty={dayItems.length ? undefined : ""}>
+                  <strong className="sm-sample-tag">{sampleBlock.title}</strong>
+                  <span className="sm-hours" title={fmtRange(sampleBlock.start, sampleBlock.end)}>
+                    {weekHours(sampleBlock.start, sampleBlock.end)} · {sampleBlock.repeat === "this-week" ? strings.repeatThisWeek : strings.repeatEveryWeek}
+                  </span>
+                  <button type="button" className="sm-exit-sample" onClick={loadSample}>Exit sample</button>
+                </div>
+              )}
             </section>
           );
         })}
@@ -796,6 +848,9 @@ export default function ScheduleTool({ strings }: ScheduleToolProps) {
         <ol className="sm-list">
           {ordered.map((b) => (
             <li key={b.id} data-repeat={b.repeat ?? "every-week"}>{fmtBlock(b)} · {b.repeat === "this-week" ? strings.repeatThisWeek : strings.repeatEveryWeek}</li>
+          ))}
+          {ordered.filter((b) => b.id === sampleBlock.id).map((b) => (
+            <li key={b.id} data-shipsite-sample>{fmtBlock(b)} · {b.repeat === "this-week" ? strings.repeatThisWeek : strings.repeatEveryWeek} · Example</li>
           ))}
         </ol>
       </details>

@@ -596,18 +596,28 @@ export default function ScheduleTool({
     if (blocks.length <= 1) setToolState("idle");
   };
 
+  const exitSample = () => {
+    if (!example) return;
+    const saved = example.saved;
+    setTitle(saved.title);
+    setWeekStart(saved.weekStart);
+    setPaperSize(saved.paperSize);
+    setBlocks(saved.blocks);
+    setForm(example.draft);
+    setToolState(saved.blocks.length ? "success" : "idle");
+    setStatus(null);
+    setErrorCode(undefined);
+    setExample(null);
+    setSampleOpen(false);
+  };
+
+  // Idempotent: clicking the sample button while the sample is already
+  // loaded keeps it loaded (never toggles it off) and re-shows the report.
   const loadSample = () => {
-    if (example) {
-      const saved = example.saved;
-      setTitle(saved.title);
-      setWeekStart(saved.weekStart);
-      setPaperSize(saved.paperSize);
-      setBlocks(saved.blocks);
-      setForm(example.draft);
-      setToolState(saved.blocks.length ? "success" : "idle");
-      setStatus(null);
-      setErrorCode(undefined);
-      setExample(null);
+    if (sampleOpen) {
+      setStatus({ text: sampleReport.line1, state: "ok" });
+      setToolState("success");
+      reveal();
       return;
     }
     setExample({ saved: { title, weekStart, paperSize, blocks }, draft: form });
@@ -737,13 +747,10 @@ export default function ScheduleTool({
         <PrimaryAction data-action="add-block" onClick={handleAdd}>
           {strings.addBlock}
         </PrimaryAction>
-        <span className="sm-sample-row">
-          <span className="sm-sample-label">Example</span>
-          <button type="button" className="ss-quiet" data-action="load-sample" data-shipsite-sample
-            aria-pressed={sampleOpen} onClick={loadSample}>
-            {example ? "Exit sample week" : "Try a sample"}
-          </button>
-        </span>
+        <button type="button" className="ss-secondary sm-sample-btn" data-action="load-sample" data-shipsite-sample
+          aria-pressed={sampleOpen} onClick={loadSample}>
+          {sampleOpen ? "Sample loaded · Reload" : "Try a sample"}
+        </button>
       </div>
     </Fields>
   );
@@ -839,7 +846,7 @@ export default function ScheduleTool({
                   <span className="sm-hours" title={fmtRange(sampleBlock.start, sampleBlock.end)}>
                     {weekHours(sampleBlock.start, sampleBlock.end)} · {sampleBlock.repeat === "this-week" ? strings.repeatThisWeek : strings.repeatEveryWeek}
                   </span>
-                  <button type="button" className="sm-exit-sample" onClick={loadSample}>Exit sample</button>
+                  <button type="button" className="sm-exit-sample" onClick={exitSample}>Exit sample</button>
                 </div>
               )}
             </section>

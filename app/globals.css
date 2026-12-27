@@ -392,11 +392,10 @@ body .ss-footer a { text-decoration:underline; text-decoration-color:#98bcb3; te
 #tool .sm-main-actions .ss-primary { flex:0 1 380px }
 #tool .sm-main-actions .ss-quiet { color:#075a4a; background:transparent; width:auto; min-width:0; padding-inline:12px; border:none; text-decoration:underline; text-underline-offset:4px }
 #tool .sm-main-actions .ss-quiet:hover { color:#043a30; background:#e8f4ee }
-#tool .sm-sample-row { display:inline-flex; align-items:center; gap:8px; font-size:.9rem; color:#495c54 }
-#tool .sm-sample-row .ss-quiet { width:auto; min-width:0; margin:0; color:#075a4a; background:transparent; border:none; padding:8px 12px; min-height:40px; cursor:pointer; text-decoration:underline; text-underline-offset:4px; font:inherit; border-radius:8px }
-#tool .sm-sample-row .ss-quiet:hover { color:#043a30; background:#e8f4ee }
-#tool .sm-sample-row .ss-quiet[aria-pressed=true] { color:#043a30; background:#e8f4ee; text-decoration:none }
-#tool .sm-sample-row .sm-sample-label { font-variant:small-caps; letter-spacing:.06em; font-weight:650; color:#495c54 }
+#tool .sm-sample-btn { flex:0 1 auto; width:auto; min-width:0; min-height:48px; padding:12px 18px; color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, var(--surface-alt, #fff)); border:1px solid color-mix(in srgb, var(--accent) 45%, transparent); cursor:pointer }
+#tool .sm-sample-btn:hover,#tool .sm-sample-btn:focus-visible { color:var(--accent-hover); background:color-mix(in srgb, var(--accent) 18%, var(--surface-alt, #fff)); border-color:var(--accent) }
+#tool .sm-sample-btn[aria-pressed=true] { color:var(--on-accent); background:var(--accent); border-color:var(--accent) }
+#tool .sm-sample-btn[aria-pressed=true]:hover { background:var(--accent-hover); border-color:var(--accent-hover) }
 #tool .sm-sample-report { margin:8px 0 0; padding:14px 16px; border-radius:12px; background:#eef8f3; border:1px solid #cfe6db; color:#154c3d }
 #tool .sm-sample-report h3 { margin:0 0 6px; font-size:1.05rem; font-weight:700; color:#0c4539 }
 #tool .sm-sample-report p { margin:0 0 6px; font-size:.98rem; line-height:1.6 }

@@ -220,7 +220,7 @@ export default function PricingPage() {
 
         {comparison && comparison.table ? (
           <Section id="comparison" title={comparison.title} lead={comparison.body}>
-            <div className="ss-scroll">
+            <div id="compare" className="ss-scroll">
               <table className="ss-table">
                 <caption>{comparison.table.caption}</caption>
                 <thead>

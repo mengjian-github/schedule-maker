@@ -274,7 +274,7 @@ body .ss-contact-form .ss-contact-actions { margin:0; display:flex; flex-wrap:wr
 .ss-plan-soon { font-weight: 600; border: 1px dashed var(--line, #d8d2c4); border-radius: var(--radius, 8px); padding: 12px; text-align: center; }
 
 /* The work area, navigation and supporting copy share a centered reading line. */
-body .ss-header .ss-header-row { min-height:72px; width:100%; align-items:center; padding-block:10px }
+body .ss-header .ss-header-row { min-height:72px; width:100%; max-width:1020px; margin-inline:auto; align-items:center; padding-block:10px }
 body .ss-header .ss-brand { display:inline-flex; align-items:center; gap:10px; max-width:100%; font-weight:760; line-height:1.14; letter-spacing:-.035em; text-decoration:none }
 body .ss-header .ss-brand-name { display:block; font-size:clamp(1.03rem,2vw,1.32rem); text-wrap:balance }
 body .ss-header .ss-brand img,body .ss-header .ss-brand-mark { display:block; flex:none; width:36px; height:36px; object-fit:contain }
@@ -335,6 +335,7 @@ body .ss-section.ss-lines>.ss-container,body .ss-index>.ss-container { max-width
    characters, while narrower screens still fit the window. */
 body .ss-section.ss-lines .ss-head>p { max-width:min(var(--ss-lead),70ch); font-size:var(--step-0); line-height:1.55 }
 body .ss-footer.ss-lines { --text-muted:#cbe3db; background:#103e36; color:#edf9f6 }
+body .ss-footer > .ss-container { width:100%; max-width:1020px; margin-inline:auto }
 body .ss-footer .ss-footer-small { padding-top:20px; color:var(--text-muted); font-size:.94rem; line-height:1.55 }
 body .ss-footer .ss-footer-title { font-size:1.08rem; font-weight:720; line-height:1.35; color:#fff }
 body .ss-footer .ss-footer-link:hover { color:#A9D9C4 }
@@ -485,7 +486,7 @@ body .ss-updated { grid-column:feature; max-inline-size:1020px; margin-inline:0;
 }
 
 /* Guide page composition: figure, table, ordered steps, worked-week figure. */
-.ss-tool-section { padding: 0 0 var(--space-6, 48px) }
+.ss-tool-section { padding: 0 var(--ss-gutter) var(--space-6, 48px) }
 .ss-tool-section .ss-container > :first-child { margin-top: 0 }
 .ss-figure { margin: 22px 0 0; padding: 18px; background: var(--surface); border-radius: var(--radius-sm) }
 .ss-figure figcaption { margin-top: 12px; font-size: .9rem; color: var(--text-muted); line-height: 1.5 }

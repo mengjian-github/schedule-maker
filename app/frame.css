@@ -702,12 +702,20 @@
   .ss-header-group > summary::after { content: ""; inline-size: 6px; block-size: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
   .ss-header-group[open] > summary::after { transform: translateY(1px) rotate(225deg); }
   .ss-header-group:has([aria-current="page"]) > summary { color: var(--accent, inherit); }
-  .ss-header-drop, .ss-header-drawer { position: absolute; top: calc(100% + 8px); display: flex; flex-direction: column; gap: var(--ss-related); padding: var(--space-s); background: var(--surface, Canvas); border: 1px solid var(--line, color-mix(in srgb, currentColor 15%, transparent)); border-radius: var(--radius, 8px); box-shadow: 0 12px 32px rgb(0 0 0 / 0.12); }
+  .ss-header-drop, .ss-header-drawer { position: absolute; top: calc(100% + 8px); display: flex; flex-direction: column; gap: var(--ss-related); padding: var(--space-s); background: var(--background, var(--surface, Canvas)); color: var(--text, CanvasText); border: 1px solid var(--line, color-mix(in srgb, currentColor 15%, transparent)); border-radius: var(--radius, 8px); box-shadow: 0 12px 32px rgb(0 0 0 / 0.12); }
   .ss-header-drop, .ss-header-drawer { box-sizing: border-box; white-space: normal; overflow-wrap: anywhere; max-block-size: calc(100svh - 6rem); overflow-y: auto; }
   .ss-header-drop { inset-inline-end: 0; inline-size: max-content; min-inline-size: 12rem; max-inline-size: 22rem; }
   .ss-header-menu { display: none; flex: none; }
   .ss-header-drawer { inset-inline-end: 0; inline-size: min(20rem, 100cqi); }
-  .ss-header-drawer > * { min-block-size: 32px; display: flex; align-items: center; }
+  .ss-header-drawer > :where(a, button, summary),
+  :is(.ss-header-drop, .ss-header-drawer) > :where(div, section, nav) > a {
+    min-block-size: 32px; display: flex; align-items: center;
+  }
+  /* Grouped destinations share a column. Scroll the drawer before letting
+     flex shrink a group's box across the links of the next group. */
+  :is(.ss-header-drop, .ss-header-drawer) > :where(div, section, nav):has(> a ~ a) {
+    display: grid; flex: none; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs);
+  }
   @container ss-nav (width < 68rem) {
     .ss-header-row > .ss-header-nav:has(> :nth-child(5)) { display: none; }
     .ss-header-nav:has(> :nth-child(5)) + .ss-header-actions { margin-inline-start: auto; }
@@ -720,6 +728,11 @@
     .ss-header-row > .ss-header-nav { display: none; }
     .ss-header-row > :first-child:not(.ss-header-nav, .ss-header-actions) { flex-shrink: 1; min-inline-size: 0; max-inline-size: 100%; }
     .ss-header-row > a:first-child > span:not(.ss-brand-mark) { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ss-header-row > .ss-brand:first-child > .ss-brand-name,
+    .ss-header-row > a:first-child > img:first-child + span:last-child {
+      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+      white-space: normal; overflow-wrap: anywhere; text-wrap: balance;
+    }
     .ss-header-actions { margin-inline-start: auto; max-inline-size: 65%; white-space: normal; overflow-wrap: anywhere; gap: var(--space-2xs); }
     .ss-header-menu { display: block; }
   }
@@ -732,6 +745,15 @@
   @container ss-nav (width < 26rem) {
     .ss-header-row:has(> .ss-header-actions > [data-shipsite-account]) > .ss-brand { gap: 4px; font-size: 0.875rem; }
     .ss-header-actions:has(> [data-shipsite-account]) { gap: 6px; }
+    /* A second action beside the account can squeeze both the brand and the
+       action down to single letters. Keep the drawer beside the pair. */
+    .ss-header-actions:has(> [data-shipsite-account]):has(> :is(a, button)):has(> .ss-header-menu) {
+      display: grid; grid-template-columns: minmax(0, auto) max-content; gap: 2px 6px;
+      justify-items: center; max-inline-size: 58%; padding-block: 4px;
+    }
+    .ss-header-actions:has(> [data-shipsite-account]):has(> :is(a, button)) > .ss-header-menu {
+      grid-column: 2; grid-row: 1 / span 2;
+    }
     .ss-header-actions:has(> [data-shipsite-account]) .ss-header-menu > summary { min-inline-size: 40px; justify-content: center; }
     .ss-header-actions > [data-shipsite-account] > :is([data-shipsite-google-login], [data-shipsite-retry-config]) {
       box-sizing: border-box; max-inline-size: 6.25rem; justify-content: center; text-align: center;
@@ -789,6 +811,21 @@
    navy header, unreadable). Two element names: above a bare `a {}` rule, below any class rule of the site's. The menus
    that open on their own surface keep the site's link colour. */
 header:where(.ss-header) a:where(:not(.ss-primary, .ss-secondary, .ss-header-drop a, .ss-header-drawer a)) { color: inherit; text-decoration: none; }
+/* A site's dark header often gives all its links light ink. The two floating
+   menus use the page palette for plain links. Keep each styled action's own ink. */
+.ss-header :is(.ss-header-drop, .ss-header-drawer) :where(a:not([class]), summary) {
+  color: inherit;
+}
+/* Older unlayered nav rules can expose the full row alongside the same links
+   in the phone drawer. Scope this to the kit's matching pair. */
+@container ss-nav (width < 60rem) {
+  [data-chrome="site"] > .ss-header-row > .ss-header-nav:has(+ .ss-header-actions > .ss-header-menu:not([hidden])) {
+    display: none;
+  }
+  [data-chrome="site"] > .ss-header-row > .ss-header-nav + .ss-header-actions > .ss-header-menu:not([hidden]) {
+    display: block;
+  }
+}
 /* Some older headers pair a logo with bare text. The text has no span to
    shrink, and a site's unlayered .brand rule can push it into the account. */
 @container ss-nav (width < 26rem) {

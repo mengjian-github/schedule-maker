@@ -1380,10 +1380,9 @@
       "Visitor edits a weekly day/time grid: adds recurring class, shift and routine blocks; overlaps are flagged red with the reason; flexible items auto-fill free slots by local rules; saves locally; exports print, PNG and ICS offline."
     ],
     "requiresAuth": true,
-    "requiresBilling": false
+    "requiresBilling": true
   },
-  "publicSalesAllowed": false,
-  "freeFirstLaunch": null,
+  "publicSalesAllowed": true,
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false

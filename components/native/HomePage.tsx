@@ -7,8 +7,74 @@ import ScheduleTool from "./ScheduleTool";
 import type { ReactNode } from "react";
 
 type Step = { title?: string; body?: string };
-type HomeSection = { id: string; title: string; body?: string; steps?: Step[]; items?: Step[] };
+type TableCellRow = { cells?: string[] };
+type Table = { caption?: string; columns?: string[]; rows?: TableCellRow[] };
+type FigBlock = { day: string; label: string; time: string; kind: string; top: number; height: number };
+type Figure = { ariaLabel: string; caption?: string; blocks: FigBlock[] };
+type HomeSection = { id: string; title: string; body?: string; steps?: Step[]; items?: Step[]; table?: Table; midfigure?: Figure; midtable?: Table };
 type FaqItem = { question: string; answer: string };
+
+const FIG_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+const FIG_HOURS = ["7:00", "10:00", "13:00", "16:00", "19:00", "22:00"];
+
+// Same kit table the guide and pricing pages use, so the measure and the
+// rules come from the shared stylesheet.
+function sectionTable(table?: Table): ReactNode {
+  if (!table?.columns?.length) return null;
+  return (
+    <figure className="ss-figure">
+      <div className="ss-scroll">
+        <table className="ss-table">
+          <thead>
+            <tr>{table.columns.map((col) => <th key={col} scope="col">{col}</th>)}</tr>
+          </thead>
+          <tbody>
+            {(table.rows ?? []).map((row, i) => (
+              <tr key={i}>{(row.cells ?? []).map((cell, j) => <td key={j}>{cell}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {table.caption ? <figcaption>{table.caption}</figcaption> : null}
+    </figure>
+  );
+}
+
+// A week drawn in code, the way the tool draws its grid: fixed blocks first,
+// a flagged overlap in the warning colour. Data comes from the section JSON.
+function sectionFigure(figure?: Figure): ReactNode {
+  if (!figure?.blocks?.length) return null;
+  const dayIndex: Record<string, number> = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4 };
+  return (
+    <figure className="ss-figure">
+      <div className="ss-weekfig" role="img" aria-label={figure.ariaLabel}>
+        <div className="ss-weekfig-axis" aria-hidden="true">
+          {FIG_HOURS.map((h) => <span key={h}>{h}</span>)}
+        </div>
+        <div className="ss-weekfig-grid" aria-hidden="true">
+          {FIG_DAYS.map((d) => (
+            <div key={d} className="ss-weekfig-day" data-day={d}>
+              <span className="ss-weekfig-dayname">{d}</span>
+              {figure.blocks.filter((b) => b.day === d).map((b, i) => (
+                <div
+                  key={b.label}
+                  className={`ss-weekfig-block ss-weekfig-${b.kind}`}
+                  style={{ top: `${b.top}%`, height: `${b.height}%` }}
+                >
+                  <>
+                    <span className="ss-weekfig-label">{b.label}</span>
+                    <span className="ss-weekfig-time">{b.time}</span>
+                  </>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      {figure.caption ? <figcaption>{figure.caption}</figcaption> : null}
+    </figure>
+  );
+}
 
 const sections = home.sections as HomeSection[];
 const sample = sections.find((section) => section.id === "start");
@@ -16,12 +82,22 @@ const faq = home.faq as FaqItem[];
 
 function sectionChildren(section: HomeSection): ReactNode {
   const list = section.steps ?? section.items;
-  if (!list) return null;
-  return (
+  if (!list) return sectionFigure(section.midfigure) ?? sectionTable(section.table);
+  const mid = Math.min(2, list.length - 1);
+  const points = (items: Step[]) => (
     <Points
-      items={list.map((step) => ({ title: step.title, text: step.body, key: step.title }))}
+      items={items.map((step) => ({ title: step.title, text: step.body, key: step.title }))}
       ordered={Boolean(section.steps)}
     />
+  );
+  return (
+    <>
+      {sectionTable(section.table)}
+      {points(list.slice(0, mid))}
+      {sectionFigure(section.midfigure)}
+      {sectionTable(section.midtable)}
+      {points(list.slice(mid))}
+    </>
   );
 }
 

@@ -152,7 +152,7 @@
         },
         {
           "title": "Keep the limits of local storage clear",
-          "body": "Because your schedule lives on one device, opening the site on a phone will not show edits made on a laptop. Private browsing windows that discard site data on close also forget saved blocks, and browser cleanup tools can do the same. You can read the full data handling policy on the [Schedule Maker privacy policy](/privacy/) page, including how optional sync differs if you ever enable it."
+          "body": "The planner saves your schedule in the browser on the device you build it on. It runs in any modern browser, including on a phone, so you can build and edit your week on the phone itself; a copy started on a laptop stays on that laptop, and each device keeps its own saved week. Private browsing windows that discard site data on close also forget saved blocks, and browser cleanup tools can do the same. You can read the full data handling policy on the [Schedule Maker privacy policy](/privacy/) page, including how optional sync differs if you ever enable it."
         }
       ]
     },

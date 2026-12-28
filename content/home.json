@@ -5,7 +5,7 @@
   "heroText": "Schedule Maker turns a blank weekly schedule grid into a clear plan for your classes, shifts and routines. Enter the commitments that happen at fixed hours, list the flexible items you want to fit around them, and build a week without double-booked hours. The tool is free to use, needs no account, and puts the planner straight in front of you so you can start with your own times rather than someone else's sample.",
   "ctas": [
     {
-      "label": "Build my week",
+      "label": "Build my weekly schedule",
       "href": "/",
       "primary": true
     },
@@ -20,6 +20,15 @@
       "id": "weekly-grid-basics",
       "title": "Fixed times and flexible items",
       "body": "A workable week starts by separating what cannot move from what can. Fixed commitments anchor each day, and flexible work fills the open space between them.",
+      "midtable": {
+        "caption": "The three kinds of blocks a workable week separates.",
+        "columns": ["Kind", "Typical examples", "Can it move?"],
+        "rows": [
+          { "cells": ["Fixed", "9:00–10:15 lecture Mon/Wed/Fri; 6:00–10:00 pm Thursday shift", "No — the times are set for you"] },
+          { "cells": ["Routine", "45-minute commute, standing family dinner", "Repeats every week; keep its length realistic"] },
+          { "cells": ["Flexible", "Reading, gym session, meal prep, revision", "Yes — placed into open slots between the blocks above"] }
+        ]
+      },
       "steps": [
         {
           "title": "Place fixed commitments first",
@@ -39,6 +48,15 @@
       "id": "overlap-and-editing",
       "title": "Spot clashes and test changes",
       "body": "Two commitments at the same hour are the most common way a weekly plan breaks. The grid flags overlaps in red and tells you which blocks collide, so a clash is hard to miss.",
+      "midtable": {
+        "caption": "What each overlap finding turns out to be, and the fix that fits it.",
+        "columns": ["Situation", "What the grid shows", "What to do"],
+        "rows": [
+          { "cells": ["Mistyped end time", "Lab and shift flagged red with the named blocks", "Fix the time — takes seconds"] },
+          { "cells": ["Real conflict", "Two things you agreed to attend at the same hour", "Change only the movable side, then re-check the day"] },
+          { "cells": ["An experiment gone wrong", "Routines scattered across odd hours", "Undo back to the version that worked"] }
+        ]
+      },
       "steps": [
         {
           "title": "Read the red overlap warning",
@@ -58,6 +76,21 @@
       "id": "workflow-examples",
       "title": "Four weeks you can build today",
       "body": "Different people open a planner for different reasons, so the starting mix of fixed and flexible blocks changes with the job. These four worked examples use realistic hours you can adapt to your own commitments. If you want a fuller walkthrough alongside the examples, the [free schedule builder guide](/guides/free-schedule-builder/) goes deeper into planning methods.",
+      "midfigure": {
+        "ariaLabel": "One worked week on the grid: lectures, a lab, a discussion section and flexible blocks placed around them.",
+        "caption": "The first-year student example from step 1, as the grid draws it: fixed classes and the Tuesday lab first, flexible reading and problem-set blocks placed in the gaps that remain.",
+        "blocks": [
+          { "day": "Mon", "label": "Lecture", "time": "9:00–10:15", "kind": "class", "top": 13, "height": 8 },
+          { "day": "Mon", "label": "Lecture", "time": "11:00–12:00", "kind": "class", "top": 27, "height": 7 },
+          { "day": "Tue", "label": "Chemistry lab", "time": "2:00–5:00", "kind": "class", "top": 47, "height": 20 },
+          { "day": "Wed", "label": "Lecture", "time": "9:00–10:15", "kind": "class", "top": 13, "height": 8 },
+          { "day": "Wed", "label": "Lecture", "time": "11:00–12:00", "kind": "class", "top": 27, "height": 7 },
+          { "day": "Wed", "label": "Reading block", "time": "after lunch", "kind": "flexible", "top": 47, "height": 10 },
+          { "day": "Thu", "label": "Discussion", "time": "1:00–2:00", "kind": "class", "top": 40, "height": 7 },
+          { "day": "Thu", "label": "Problem set", "time": "2:00–3:30", "kind": "flexible", "top": 47, "height": 10 },
+          { "day": "Fri", "label": "Reading block", "time": "3:00–4:30", "kind": "flexible", "top": 53, "height": 10 }
+        ]
+      },
       "steps": [
         {
           "title": "A first-year college class timetable",
@@ -81,6 +114,15 @@
       "id": "export-and-print",
       "title": "Print, save an image, or open in a calendar",
       "body": "A schedule helps most when it is visible where you actually look during the day: on paper by the door, in your phone's photos, or inside the calendar app you already check.",
+      "table": {
+        "caption": "The three export routes, and when each one fits.",
+        "columns": ["Export", "What you get", "Best for"],
+        "rows": [
+          { "cells": ["PNG", "A picture of the finished week", "Phone gallery, lock screen, sending to family or a study group"] },
+          { "cells": ["Print", "A4 or US Letter paper copy", "A wall planner, desk copy or folder insert"] },
+          { "cells": ["ICS", "A calendar file the app imports", "Fixed classes and shifts you check in your calendar"] }
+        ]
+      },
       "steps": [
         {
           "title": "Use PNG export for a quick snapshot",
@@ -100,6 +142,16 @@
       "id": "offline-privacy-limits",
       "title": "Offline access, privacy and honest limits",
       "body": "The planner runs in your browser, and your schedule stays on your own device. That keeps your plans private and available without a connection, but it also sets clear boundaries you should know about.",
+      "table": {
+        "caption": "What the free, local planner does and does not do.",
+        "columns": ["", "The free local planner", "What it cannot do"],
+        "rows": [
+          { "cells": ["Build, edit and check overlaps", "Works fully offline after the first load", "—"] },
+          { "cells": ["Keep your week between visits", "Local autosave in that browser", "—"] },
+          { "cells": ["Show the same week on a second device", "Export a file and carry it over by hand", "No automatic cross-device sync"] },
+          { "cells": ["Survive a browser reset", "Export a PNG or printout first", "Clearing site data erases the local copy"] }
+        ]
+      },
       "steps": [
         {
           "title": "Offline access after the first load",
@@ -119,6 +171,15 @@
       "id": "troubleshooting-full-week",
       "title": "When a week feels too tight",
       "body": "Sometimes the grid is technically free of clashes yet still looks exhausting. A few practical adjustments usually fix an overcrowded plan without abandoning the whole layout.",
+      "table": {
+        "caption": "Three signs of an overloaded week, and the adjustment that fits each.",
+        "columns": ["Sign", "What to check", "The fix"],
+        "rows": [
+          { "cells": ["One day holds six blocks, another one", "Total committed hours per day", "Move one flexible item into an open morning later in the week"] },
+          { "cells": ["A flexible block ten minutes after a class across campus", "Whether the gap belongs to travel or food", "Leave slack instead of planning study there"] },
+          { "cells": ["An item cannot find a comfortable slot", "Whether its duration is realistic", "Split it into two shorter sessions, or give it a weekend slot"] }
+        ]
+      },
       "steps": [
         {
           "title": "Look for packed days and empty days",

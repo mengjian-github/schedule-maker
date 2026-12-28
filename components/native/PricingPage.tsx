@@ -141,6 +141,10 @@ export default function PricingPage() {
               <h3 className="ss-plan-name">Free</h3>
               <p className="ss-plan-price">$0</p>
               <p className="ss-plan-note">For planning on one device</p>
+        <p className="ss-plan-terms">
+          Already paying for Sync?{" "}
+          <a href="/api/pay/portal" data-shipsite-billing-portal="true">Manage or cancel your subscription</a> in the billing portal.
+        </p>
               <ul className="ss-plan-list">
                 <li>Full offline editor, no account</li>
                 <li>Any number of local schedules</li>

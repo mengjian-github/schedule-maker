@@ -98,7 +98,7 @@
   "faq": [
     {
       "question": "How do I cancel a Sync subscription?",
-      "answer": "Cancel before your next renewal from your account through the Stripe customer portal. Cancellation stops future renewals; you do not need to cancel anything to keep using the free local planner. You can also read the [refund and cancellation terms](/refund/) before cancelling."
+      "answer": "Open the billing portal from the link on this page, “Manage or cancel your subscription”, or use the same “Manage or cancel your subscription” link while signed in. Cancelling stops future renewals; you do not need to cancel anything to keep using the free local planner. You can also read the [refund and cancellation terms](/refund/) before cancelling."
     },
     {
       "question": "What happens to access after I cancel?",
@@ -155,7 +155,7 @@
             "name": "How do I cancel a Sync subscription?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Cancel before your next renewal from your account through the Stripe customer portal. Cancellation stops future renewals; you do not need to cancel anything to keep using the free local planner."
+              "text": "Open the billing portal from the link on the pricing page, Manage or cancel your subscription, or use the same link while signed in. Cancelling stops future renewals; you do not need to cancel anything to keep using the free local planner."
             }
           },
           {

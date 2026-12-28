@@ -52,7 +52,7 @@
       "items": [
         {
           "title": "Renewal and cancellation",
-          "body": "A subscription renews at its chosen interval until cancelled. Cancelling before renewal stops future charges and normally leaves Sync available through the current paid period."
+          "body": "A subscription renews at its chosen interval until cancelled. You cancel through the billing portal: on the [pricing page](/pricing/), choose “Manage or cancel your subscription”, or open the billing portal link directly while signed in. Cancelling before renewal stops future charges and normally leaves Sync available through the current paid period."
         },
         {
           "title": "Refunds and changes",

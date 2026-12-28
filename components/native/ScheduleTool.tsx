@@ -865,7 +865,7 @@ export default function ScheduleTool({
           </button>
         ) : null}
         {!sampleOpen ? (
-          <button type="button" className="ss-secondary ss-linkish" data-shipsite-sample="" onClick={loadSample}>
+          <button type="button" className="ss-secondary ss-linkish" data-shipsite-sample="" data-shipsite-example="" onClick={loadSample}>
             {strings.sample}
           </button>
         ) : null}

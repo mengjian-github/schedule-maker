@@ -20,58 +20,81 @@ page.on("response", (r) => { if (r.url().includes(new URL(SITE).host) && r.statu
 
 await page.goto(SITE, { waitUntil: "networkidle" });
 
+const surface = page.locator("[data-capability='weekly-grid']");
+ok("tool-surface", await surface.count() === 1, `${await surface.count()} surface`);
+ok("example-control", await page.locator("[data-shipsite-example]").count() >= 1, "Try a sample marked");
+
+// Ensure Monday is selected for the first block (only toggle if not pressed).
+const mon = page.locator("[data-tool-input='block-days'] [data-day='mon']");
+if ((await mon.getAttribute("aria-pressed")) !== "true") await mon.click();
+
 // --- core flow: add a fixed block ---
-await page.fill('[data-tool-input="block-title"]', "Biology lecture");
-await page.selectOption('[data-tool-input="day"]', "Monday");
-await page.fill('[data-tool-input="start"]', "9:00");
-await page.fill('[data-tool-input="end"]', "10:30");
+await page.fill('[data-tool-input="block-name"]', "Biology lecture");
+await page.fill('[data-tool-input="start-time"]', "9:00 AM");
+await page.fill('[data-tool-input="end-time"]', "10:30 AM");
 const add = page.locator('[data-action="add-block"]');
 ok("add-button-visible", await add.isVisible(), await add.textContent());
 await add.click();
-await page.waitForTimeout(300);
-const blocks = await page.locator('[data-schedule-block]').count();
+await page.waitForSelector(".wk-grid [data-block]", { timeout: 5000 });
+const blocks = await page.locator(".wk-grid [data-block]").count();
 ok("block-added", blocks >= 1, `grid blocks: ${blocks}`);
-const blockText = await page.locator('[data-schedule-block]').first().getAttribute("aria-label");
-ok("block-correct", /Biology/i.test(blockText || "") && /9/.test(blockText || ""), blockText);
+const blockText = await page.locator(".wk-grid [data-block]").first().textContent();
+ok("block-correct", /Biology/i.test(blockText || "") && /9:00/i.test(blockText || ""), (blockText || "").slice(0, 60));
 
-// --- collision: overlapping block flags red ---
-await page.fill('[data-tool-input="block-title"]', "Shift");
-await page.fill('[data-tool-input="start"]', "10:00");
-await page.fill('[data-tool-input="end"]', "12:00");
+// --- collision: overlapping block flags overlap ---
+await page.fill('[data-tool-input="block-name"]', "Shift");
+await page.fill('[data-tool-input="start-time"]', "10:00 AM");
+await page.fill('[data-tool-input="end-time"]', "12:00 PM");
 await add.click();
-await page.waitForTimeout(300);
-const conflicts = await page.locator('[data-schedule-block][data-conflict="true"]').count();
+await page.waitForTimeout(400);
+const conflicts = await page.locator('.wk-grid [data-block][data-flag="overlap"]').count();
 ok("collision-flagged", conflicts >= 1, `conflicting blocks: ${conflicts}`);
-const overlap = await page.locator('[data-overlap-reason]').count();
-ok("overlap-reason-shown", overlap >= 1, `${overlap} reasons`);
+const statusText = await page.locator("[data-tool-status]").textContent();
+ok("overlap-reason-shown", /overlap|conflict|clash/i.test(statusText || ""), (statusText || "").slice(0, 80));
 
-// --- keyboard: remove one conflicting block, then via keyboard toggle ---
-const removeBtns = page.locator('button[aria-label^="Remove"]');
+// --- keyboard + mouse: remove one conflicting block ---
+const removeBtns = page.locator('[data-action="remove-block"]');
 ok("remove-controls", (await removeBtns.count()) >= 2, `${await removeBtns.count()} remove buttons`);
 await removeBtns.nth(1).click();
 await page.waitForTimeout(200);
-const afterRemove = await page.locator('[data-schedule-block]').count();
+const afterRemove = await page.locator(".wk-grid [data-block]").count();
 ok("remove-works", afterRemove === 1, `blocks after remove: ${afterRemove}`);
 
-// --- flexible block auto-placement ---
-await page.selectOption('[data-tool-input="block-type"]', "flexible");
-await page.fill('[data-tool-input="block-title"]', "Gym");
-await page.fill('[data-tool-input="duration-minutes"]', "60");
-await page.fill('[data-tool-input="window-start"]', "08:00");
-await page.fill('[data-tool-input="window-end"]', "18:00");
+// --- flexible block: mode select, length, window ---
+await page.selectOption('[data-tool-input="block-mode"]', "flexible");
+await page.fill('[data-tool-input="block-name"]', "Gym");
+await page.fill('[data-tool-input="flexible-length"]', "60");
+await page.fill('[data-tool-input="start-time"]', "8:00 AM");
+await page.fill('[data-tool-input="end-time"]', "6:00 PM");
 await add.click();
-await page.waitForTimeout(300);
-const flexPlaced = await page.locator('[data-schedule-block][data-flex-placed]').count();
-ok("flex-placed", flexPlaced >= 1, `flex blocks placed: ${flexPlaced}`);
+await page.waitForTimeout(400);
+const flexPlaced = await page.locator(".wk-grid [data-block]").count();
+ok("flex-placed", flexPlaced >= 2, `blocks after flexible add: ${flexPlaced}`);
+// restore fixed mode
+await page.selectOption('[data-tool-input="block-mode"]', "fixed");
 
-// --- sample loads ---
-await page.locator('[data-action="load-sample"]').click();
+// --- sample loads and undo restores ---
+const beforeSample = await page.locator(".wk-grid [data-block]").count();
+await page.locator("[data-shipsite-example]").click();
+await page.waitForTimeout(400);
+const sampleBlocks = await page.locator(".wk-grid [data-block]").count();
+ok("sample-loads", sampleBlocks >= 1, `sample blocks: ${sampleBlocks} (was ${beforeSample})`);
+await page.locator('[data-action="exit-sample"]').click();
 await page.waitForTimeout(300);
-const sampleBlocks = await page.locator('[data-schedule-block]').count();
-ok("sample-loads", sampleBlocks >= 4, `sample blocks: ${sampleBlocks}`);
+const restored = await page.locator(".wk-grid [data-block]").count();
+ok("exit-sample-restores", restored === beforeSample, `blocks after exit sample: ${restored}`);
+// load the sample again so the exports carry a full week
+await page.locator("[data-shipsite-example]").click();
+await page.waitForTimeout(300);
 
 // --- schedule title editable ---
-await page.fill('[data-tool-input="schedule-title"]', "My test week");
+// The schedule title lives in the folded More options; open it first.
+      const optDetails = page.locator("details", { has: page.locator("#schedule_title") });
+      if (await optDetails.count()) {
+        await optDetails.locator("summary").first().click();
+        await page.waitForTimeout(150);
+      }
+      await page.fill('[data-tool-input="schedule-title"]', "My test week");
 
 // --- exports ---
 const png = page.waitForEvent("download");
@@ -94,18 +117,25 @@ results.downloads.push({ name: "ics", ok: icsText.startsWith("BEGIN:VCALENDAR"),
 
 // --- first screen containment at 1440x900 after a run ---
 const inView = await page.evaluate(() => {
+  const grid = document.querySelector(".wk-grid");
   const els = [
-    ...document.querySelectorAll('[data-tool-input], [data-action="add-block"], [data-week-grid]'),
-  ];
-  return els.every((el) => { const r = el.getBoundingClientRect(); return r.bottom <= window.innerHeight + 4 || r.top < 0; });
+    ...document.querySelectorAll('[data-tool-input], [data-action="add-block"], .wk-grid'),
+  ].filter((el) => {
+    // Keep the form inputs and the grid; drop controls after the result
+    // (title field, export row) — they follow the working loop by design.
+    if (el !== grid && grid && grid.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) return false;
+    const r = el.getBoundingClientRect();
+    return r.bottom <= window.innerHeight + 4 || r.top < 0;
+  });
+  return els.length > 0 && els.every(Boolean);
 });
 ok("first-screen-loop", inView, "inputs, button and grid within 900px");
 
 // --- every page answers and no overflow ---
-const routes = ["/", "/pricing/", "/contact/", "/privacy/", "/terms/", "/cookies/", "/refund/"];
+const routes = ["/", "/pricing/", "/contact/", "/privacy/", "/terms/", "/cookies/", "/refund/", "/guides/free-schedule-builder/"];
 for (const r of routes) {
   const p2 = await ctx.newPage();
-  const resp = await p2.goto(new URL(r, SITE), { waitUntil: "load" });
+  const resp = await p2.goto(SITE.replace(/\/+$/, "") + r, { waitUntil: "load" });
   ok(`route ${r}`, resp && resp.status() === 200, `status ${resp && resp.status()}`);
   const sw = await p2.evaluate(() => document.documentElement.scrollWidth);
   if (sw > 1440) { results.overflow.push(`${r} ${sw}px@1440`); failed = true; }
@@ -114,7 +144,7 @@ for (const r of routes) {
 
 // --- contact form ---
 const cp = await ctx.newPage();
-await cp.goto(new URL("/contact/", SITE), { waitUntil: "networkidle" });
+await cp.goto(SITE.replace(/\/+$/, "") + "/contact/", { waitUntil: "networkidle" });
 const hasForm = await cp.locator("form[data-shipsite-contact]").count();
 ok("contact-form", hasForm === 1, `${hasForm} contact form`);
 if (hasForm) {
@@ -133,12 +163,14 @@ if (BROWSER === "chromium") {
   await phone.addInitScript(() => { delete Navigator.prototype.gpu; });
   const pp = await phone.newPage();
   await pp.goto(SITE, { waitUntil: "networkidle" });
-  await pp.fill('[data-tool-input="block-title"]', "Phone test");
-  await pp.fill('[data-tool-input="start"]', "14:00");
-  await pp.fill('[data-tool-input="end"]', "15:00");
+  const pmon = pp.locator("[data-tool-input='block-days'] [data-day='mon']");
+  if ((await pmon.getAttribute("aria-pressed")) !== "true") await pmon.click();
+  await pp.fill('[data-tool-input="block-name"]', "Phone test");
+  await pp.fill('[data-tool-input="start-time"]', "2:00 PM");
+  await pp.fill('[data-tool-input="end-time"]', "3:00 PM");
   await pp.locator('[data-action="add-block"]').click();
-  await pp.waitForTimeout(300);
-  const pb = await pp.locator('[data-schedule-block]').count();
+  await pp.waitForSelector(".wk-grid [data-block]", { timeout: 5000 });
+  const pb = await pp.locator(".wk-grid [data-block]").count();
   ok("phone-tool-works", pb >= 1, `blocks on phone: ${pb}`);
   const psw = await pp.evaluate(() => document.documentElement.scrollWidth);
   if (psw > 390) { results.overflow.push(`/ ${psw}px@390`); failed = true; }

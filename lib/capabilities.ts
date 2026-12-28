@@ -6,66 +6,102 @@ export const capabilityContracts: CapabilityContract[] = [
   {
     "id": "contact-message",
     "title": "Contact message",
-    "summary": "在浏览器修剪消息并验证必填项；真实送达由带 data-shipsite-contact 的平台联系表单完成，失败保留输入。",
+    "summary": "The contact form on /contact/: the visitor's name, reply address, topic and message are checked and tidied in the browser (outer whitespace trimmed, runs of spaces collapsed in the message) before the site's own contact endpoint sends them;",
     "operation": "text-transform",
     "params": {
       "pipeline": [
-        "trim"
+        "trim",
+        "collapse-whitespace"
       ],
       "sourceInput": "message"
     },
     "execution": "client",
     "privacy": "in-browser",
-    "privacyNote": "The contact form stores the message and any reply address on the site backend so the owner can respond. Schedule titles and times are not needed.",
+    "privacyNote": "Your message, name and reply address go to the site's own contact endpoint and nowhere else; nothing is saved in this browser.",
     "inputs": [
       {
         "id": "name",
         "kind": "text",
-        "label": "Name"
+        "label": "Your name",
+        "placeholder": "Alex Rivera",
+        "required": true
       },
       {
         "id": "reply-email",
         "kind": "text",
-        "label": "Reply address (optional)"
+        "label": "Reply email",
+        "placeholder": "you@example.com",
+        "required": true
+      },
+      {
+        "id": "topic",
+        "kind": "select",
+        "label": "What is this about",
+        "required": true,
+        "options": [
+          {
+            "value": "schedule-result",
+            "label": "A schedule result"
+          },
+          {
+            "value": "missing-feature",
+            "label": "A missing feature"
+          },
+          {
+            "value": "sync-billing",
+            "label": "Sync billing"
+          },
+          {
+            "value": "privacy-request",
+            "label": "A privacy request"
+          },
+          {
+            "value": "other",
+            "label": "Something else"
+          }
+        ]
       },
       {
         "id": "message",
         "kind": "text",
         "label": "Message",
-        "required": true
+        "placeholder": "What happened, and what did you expect?",
+        "required": true,
+        "multiline": true
       }
     ],
     "outputs": [
       {
         "kind": "text",
-        "label": "Delivery status"
+        "label": "Your message, as it will be sent"
       }
     ],
     "states": {
-      "idle": "Write your message.",
-      "working": "Sending your message…",
-      "success": "Your message has been sent.",
-      "error": "Your message could not be sent. Your text is still here; please try again.",
-      "empty": "Write a message before sending."
+      "idle": "The form waits with empty fields and a Send button that is not ready.",
+      "working": "Sending — the button reads 'Sending…' and cannot be pressed again.",
+      "success": "Sent — the status line says the message was sent and when to expect an answer.",
+      "error": "Not sent — the status line names the empty or invalid field and keeps what was typed.",
+      "empty": "No result yet"
     },
     "validation": [
       {
-        "id": "message-required",
-        "rule": "trim(message).length 0",
-        "message": "Write a message before sending."
+        "id": "email-shape",
+        "rule": "reply_email contains an @ and a dot after it",
+        "message": "Enter an email address we can reply to."
       },
       {
-        "id": "reply-email-valid",
-        "rule": "reply_email is empty or a valid email address",
-        "message": "Check the reply address or leave it blank."
+        "id": "message-length",
+        "rule": "message is at least 10 characters after trimming",
+        "message": "Tell us a little more — at least a sentence."
       }
     ],
     "limits": {
       "maxInputBytes": 20000,
-      "notes": "Messages are limited to 20,000 bytes; no attachments or schedule content are required."
+      "notes": "One message per submit; nothing is kept in the browser."
     },
     "telemetry": [
-      "contact-message-run"
+      "contact-sent",
+      "contact-failed"
     ]
   }
 ];

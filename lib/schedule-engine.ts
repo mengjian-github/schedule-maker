@@ -12,6 +12,7 @@ export interface Block {
   start: number; // minutes since midnight
   end: number;
   repeat?: RepeatRule; // older saved schedules default to every week
+  kind?: "class" | "shift" | "routine" | "flexible"; // what the block is, for colour and labels
 }
 
 export const DAYS_MON = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -88,7 +89,7 @@ export function firstFit(
   for (let s = windowStart; s + duration <= windowEnd; s += GRID) {
     let ok = true;
     for (const o of occupied) {
-      if (s < o.end + GRID && s + duration > o.start) {
+      if (s < o.end && s + duration > o.start) {
         ok = false;
         break;
       }

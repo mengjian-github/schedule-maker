@@ -6,9 +6,12 @@ import {
   addFlexibleBlock,
   daysOrder,
   findCollisions,
+  firstFit,
   fmtBlock,
   fmtClock,
   fmtRange,
+  parseTime,
+  uid,
   type Block,
   type BlockType,
   type FormValues,
@@ -410,11 +413,13 @@ const SAMPLE_REPORT = {
   line2: "1 block in the sample week — a fixed class placed in its own labelled row, outside your schedule.",
 };
 
-function weekHours(start: number, end: number) {
-  const from = fmtClock(start);
-  const until = fmtClock(end);
-  return (from.slice(-2) === until.slice(-2) ? from.slice(0, -3) : from) + "–" + until;
-}
+const HOUR_PX = 56;
+const DAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+type DayKey = (typeof DAY_KEYS)[number];
+const DAY_NAMES: Record<DayKey, string> = {
+  mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday",
+  fri: "Friday", sat: "Saturday", sun: "Sunday",
+};
 
 export default function ScheduleTool({
   strings,
@@ -422,85 +427,88 @@ export default function ScheduleTool({
   sampleReport = SAMPLE_REPORT,
 }: ScheduleToolProps) {
   const [title, setTitle] = useState("");
-  const [weekStart, setWeekStart] = useState("Monday");
-  const [paperSize, setPaperSize] = useState("A4");
+  const [paperSize, setPaperSize] = useState("Letter");
+  const [palette, setPalette] = useState("class");
+  const [weekend, setWeekend] = useState("shown");
+  const [dayStart, setDayStart] = useState("7");
+  const [dayEnd, setDayEnd] = useState("22");
   const [blocks, setBlocks] = useState<Block[]>([]);
   const [form, setForm] = useState({
-    blockTitle: "",
-    day: "Any day",
-    blockType: "fixed" as BlockType,
-    start: "",
-    end: "",
-    durationMinutes: "60",
-    windowStart: "09:00",
-    windowEnd: "18:00",
-    occurrences: "1",
-    repeat: "every-week",
+    name: "",
+    kindType: "class",
+    mode: "fixed",
+    start: "9:00 AM",
+    end: "10:30 AM",
+    length: "60",
   });
+  const [selectedDays, setSelectedDays] = useState<DayKey[]>([]);
+  const [history, setHistory] = useState<Block[][]>([]);
   const [status, setStatus] = useState<Status>(null);
   const [toolState, setToolState] = useState<"idle" | "working" | "success" | "error">("idle");
   const [errorCode, setErrorCode] = useState<string | undefined>(undefined);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "failed">("idle");
+  const [savedExists, setSavedExists] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  const readFailed = useRef(false);
-  const titleRef = useRef<HTMLInputElement>(null);
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [example, setExample] = useState<{ saved: SavedSchedule; draft: typeof form } | null>(null);
   const [sampleOpen, setSampleOpen] = useState(false);
+  const [example, setExample] = useState<{
+    saved: { title: string; paperSize: string; blocks: Block[] };
+    form: typeof form;
+    days: DayKey[];
+  } | null>(null);
+  const [narrow, setNarrow] = useState(false);
+  const readFailed = useRef(false);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const savedRef = useRef<SavedSchedule | null>(null);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const reveal = useCallback(() => requestAnimationFrame(() => {
     const node = resultRef.current;
     if (node && node.getBoundingClientRect().top > window.innerHeight * .55) node.scrollIntoView({ block: "start" });
   }), []);
 
-  // Load the autosaved schedule once.
+  // The grid compresses on a phone: hour labels fold, blocks shrink.
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 720px)");
+    const on = () => setNarrow(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+
+  // Load the autosaved week once. The sample never comes back from storage.
   useEffect(() => {
     let alive = true;
     loadSaved().then((saved) => {
       if (!alive) return;
-      if (!saved) {
-        setLoaded(true);
-        return;
-      }
+      if (!saved) { setLoaded(true); return; }
+      savedRef.current = saved;
       setTitle(saved.title || "");
-      setWeekStart(saved.weekStart || "Monday");
-      setPaperSize(saved.paperSize || "A4");
-      // A saved week is the visitor's own, never the sample: drop the
-      // example row a previous visit may have stored, so the grid that
-      // opens is always the one they saved.
-      setBlocks((saved.blocks || []).filter((b) => b.id !== sampleBlock.id));
-      setSaveState("saved");
-      setToolState((saved.blocks?.length ?? 0) > 0 ? "success" : "idle");
-      // A visitor coming back to a schedule saved before today reopens it.
-      if ((saved.blocks?.length ?? 0) > 0 && typeof saved.savedAt === "number") {
-        const midnight = new Date().setHours(0, 0, 0, 0);
-        if (saved.savedAt < midnight) {
-          const days = Math.floor((Date.now() - saved.savedAt) / 86400000);
-          track("schedule_reopen", { schedule_bucket: days < 2 ? "1" : days <= 5 ? "2-5" : "6+" });
-        }
-      }
+      setPaperSize(saved.paperSize || "Letter");
+      const own = (saved.blocks || []).filter((b) => b.id !== SAMPLE_BLOCK.id);
+      setSavedExists(own.length > 0);
+      setBlocks(own);
+      if (own.length > 0) setSaveState("saved");
+      setToolState(own.length > 0 ? "success" : "idle");
       setLoaded(true);
     }).catch(() => {
-      // An unreadable schedule is different from an empty one. Leave
-      // autosave off so a temporary read error cannot erase the saved week.
       if (!alive) return;
+      // A read error is not an empty schedule: autosave stays off so a
+      // temporary failure cannot erase the saved week.
       readFailed.current = true;
       setSaveState("failed");
       setLoaded(true);
     });
-    return () => {
-      alive = false;
-    };
+    return () => { alive = false; };
   }, []);
 
-  // Autosave (debounced).
+  // Autosave (debounced), paused while the sample is on the grid.
   useEffect(() => {
-    if (!loaded || example || readFailed.current) return;
+    if (!loaded || sampleOpen || readFailed.current) return;
     let active = true;
     setSaveState("saving");
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
-      saveSchedule({ title, weekStart, paperSize, blocks, savedAt: Date.now() })
+      saveSchedule({ title, weekStart: "Monday", paperSize, blocks, savedAt: Date.now() })
         .then(() => { if (active) setSaveState("saved"); })
         .catch(() => { if (active) setSaveState("failed"); });
     }, 400);
@@ -508,25 +516,29 @@ export default function ScheduleTool({
       active = false;
       if (saveTimer.current) clearTimeout(saveTimer.current);
     };
-  }, [title, weekStart, paperSize, blocks, loaded, example]);
+  }, [title, paperSize, blocks, loaded, sampleOpen]);
 
-  const days = useMemo(() => daysOrder(weekStart), [weekStart]);
   const conflicts = useMemo(() => conflictIds(blocks), [blocks]);
-  const collisions = useMemo(() => {
-    const out: string[] = [];
-    for (const day of days) for (const c of findCollisions(blocks, day)) out.push(c.reason);
-    return out;
-  }, [blocks, days]);
-  const ordered = useMemo(() => {
-    const rank = new Map(days.map((d, i) => [d, i]));
-    return [...blocks].sort((a, b) => (rank.get(a.day)! - rank.get(b.day)!) || a.start - b.start);
-  }, [blocks, days]);
+  const visibleDays = useMemo(
+    () => DAY_KEYS.filter((k) => weekend === "shown" || (k !== "sat" && k !== "sun")),
+    [weekend],
+  );
+  const startH = parseInt(dayStart, 10) || 7;
+  const endH = parseInt(dayEnd, 10) || 22;
+  const hours = Math.max(1, endH - startH);
+  const gridH = hours * HOUR_PX;
 
-  const ready = form.blockTitle.trim().length > 0;
+  const hasName = form.name.trim().length > 0;
+  const ready = hasName && selectedDays.length > 0;
+  const primaryLabel = !hasName
+    ? strings.notReadyName
+    : !selectedDays.length
+      ? strings.notReadyDays
+      : form.mode === "flexible" ? strings.addFlexible : strings.addFixed;
 
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const value = e.target.value;
-    setForm(f => ({ ...f, [key]: value }));
+    setForm((f) => ({ ...f, [key]: value }));
     if (toolState === "error") {
       setStatus(null);
       setToolState(blocks.length ? "success" : "idle");
@@ -534,85 +546,127 @@ export default function ScheduleTool({
     }
   };
 
-  const handleAdd = useCallback(() => {
-    if (!loaded) {
-      // Autosave is still loading. Never swallow the click: say so.
-      setToolState("error");
-      setErrorCode("loading");
-      setStatus({ text: strings.loadingHint, state: "error" });
-      return;
-    }
-    if (!ready) {
-      setToolState("error");
-      setErrorCode("missing-name");
-      // The status line carries the message too: on mobile the helper under
-      // the title field is the only cue otherwise, and a state change with no
-      // words reads as a broken tap.
-      setStatus({ text: strings.errEmptyName, state: "error" });
-      titleRef.current?.focus();
-      return;
-    }
-    // The measurement kit reads a run off the tool's data-state: it opens on
-    // "working" and closes on the state the run settles in, so this local
-    // calculation still reports the task it performed.
-    setToolState("working");
-    const values: FormValues = {
-      blockTitle: form.blockTitle,
-      day: form.day === "Any day" && form.blockType === "fixed" ? "Monday" : form.day,
-      blockType: form.blockType,
-      start: form.start,
-      end: form.end,
-      durationMinutes: Math.max(5, parseInt(form.durationMinutes, 10) || 60),
-      windowStart: form.windowStart,
-      windowEnd: form.windowEnd,
-      occurrences: Math.max(1, parseInt(form.occurrences, 10) || 1),
-      repeat: form.repeat as "every-week" | "this-week",
-    };
-    const result =
-      values.blockType === "flexible" ? addFlexibleBlock(blocks, values) : addFixedBlock(blocks, values, weekStart);
-    if (!result.ok) {
-      setStatus({ text: result.message ?? strings.errBadTime, state: "error" });
-      setErrorCode(result.errorCode ?? "bad-input");
-      window.setTimeout(() => setToolState("error"), 0);
-      return;
-    }
-    const next = [...blocks, result.block!];
+  // A day chip never deselects the last selected day: the form never wakes up
+  // with nowhere to put the block.
+  const toggleDay = (k: DayKey) =>
+    setSelectedDays((sel) =>
+      sel.includes(k) ? (sel.length > 1 ? sel.filter((x) => x !== k) : sel) : [...sel, k]);
+
+  const fail = (text: string, code: string) => {
+    setStatus({ text, state: "error" });
+    setErrorCode(code);
+    window.setTimeout(() => setToolState("error"), 0);
+  };
+
+  const commit = (next: Block[], batch: Block[], text: string, state: "ok" | "error") => {
     setBlocks(next);
+    setHistory((h) => [...h, batch]);
+    setStatus({ text, state });
     setErrorCode(undefined);
     window.setTimeout(() => setToolState("success"), 0);
     reveal();
-    const day = result.block!.day;
-    const dayCollisions = findCollisions(next, day).filter((c) => c.between.some((b) => b.id === result.block!.id));
-    if (dayCollisions.length) {
-      setStatus({ text: dayCollisions[0].reason, state: "error" });
-    } else {
-      setStatus({ text: result.message ?? strings.statusAdded.replace("{block}", fmtBlock(result.block!)), state: "ok" });
+  };
+
+  const handleAdd = useCallback(() => {
+    if (!loaded) {
+      fail(strings.loadingHint, "loading");
+      return;
     }
-  }, [ready, form, blocks, weekStart, strings, loaded, reveal]);
+    if (!hasName) {
+      fail(strings.errEmptyName, "missing-name");
+      nameRef.current?.focus();
+      return;
+    }
+    if (!selectedDays.length) {
+      fail(strings.errNoDays, "missing-days");
+      return;
+    }
+    setToolState("working");
+    const name = form.name.trim();
+    const ordered = DAY_KEYS.filter((k) => selectedDays.includes(k));
+    const dayList = ordered.map((k) => DAY_NAMES[k].slice(0, 3)).join(", ");
+
+    if (form.mode === "fixed") {
+      const s = parseTime(form.start);
+      const e = parseTime(form.end);
+      if (s === null || e === null) { fail(strings.errBadTime, "bad-time"); return; }
+      if (e <= s) { fail(strings.errEndBeforeStart, "end-before-start"); return; }
+      const batch: Block[] = ordered.map((k) => ({
+        id: uid(), title: name, day: DAY_NAMES[k], type: "fixed",
+        start: s, end: e, repeat: "every-week",
+        kind: form.kindType as Block["kind"],
+      }));
+      const next = [...blocks, ...batch];
+      const clash = findCollisions(next, batch[0].day)
+        .filter((c) => c.between.some((b) => b.id === batch[0].id))
+        .map((c) => c.reason)[0];
+      commit(next, batch, clash ?? `${name} added ${fmtRange(s, e)} on ${dayList} · Saved on this device`, clash ? "error" : "ok");
+      return;
+    }
+
+    // Flexible: find the earliest slot that fits, on each selected day.
+    const len = Math.min(480, Math.max(5, parseInt(form.length, 10) || 60));
+    const ws = parseTime(form.start);
+    const we = parseTime(form.end);
+    if (ws === null || we === null) { fail(strings.errBadTime, "bad-time"); return; }
+    if (we <= ws) { fail(strings.errEndBeforeStart, "end-before-start"); return; }
+    const batch: Block[] = [];
+    let occupied = blocks;
+    for (const k of ordered) {
+      const fit = firstFit(occupied, { day: DAY_NAMES[k], duration: len, windowStart: ws, windowEnd: we, occurrences: 1 });
+      if (fit.placed && fit.placed.length) {
+        const p = fit.placed[0];
+        const block: Block = {
+          id: uid(), title: name, day: DAY_NAMES[k], type: "flexible",
+          start: p.start, end: p.end, repeat: "every-week", kind: "flexible",
+        };
+        batch.push(block);
+        occupied = [...occupied, block];
+      }
+    }
+    if (!batch.length) {
+      const day = DAY_NAMES[ordered[0]];
+      fail(`No free ${len}-min slot between ${fmtClock(ws)} and ${fmtClock(we)} on ${day} — widen the window or shorten the item`, "no-fit");
+      return;
+    }
+    const first = batch[0];
+    const text = batch.length > 1
+      ? `${name} placed on ${dayList}: ${batch.map((b) => `${b.day.slice(0, 3)} ${fmtRange(b.start, b.end)}`).join(", ")} · Saved on this device`
+      : `${name} placed ${first.day} ${fmtRange(first.start, first.end)} · Saved on this device`;
+    commit([...blocks, ...batch], batch, text, "ok");
+  }, [ready, hasName, form, blocks, selectedDays, strings, loaded, reveal]);
+
+  const undo = () => {
+    if (!history.length) return;
+    const last = history[history.length - 1];
+    const ids = new Set(last.map((b) => b.id));
+    setBlocks((b) => b.filter((x) => !ids.has(x.id)));
+    setHistory((h) => h.slice(0, -1));
+    if (sampleOpen && last.some((b) => b.id === sampleBlock.id)) setSampleOpen(false);
+    setStatus({ text: strings.undoDone.replace("{names}", last.map((b) => b.title).join(", ")), state: "ok" });
+    if (blocks.length - last.length === 0) setToolState("idle");
+  };
 
   const removeBlock = (id: string) => {
     setBlocks((b) => b.filter((x) => x.id !== id));
-    setStatus(null);
+    setStatus({ text: strings.removedOne, state: "ok" });
     if (blocks.length <= 1) setToolState("idle");
   };
 
-  const exitSample = () => {
-    if (!example) return;
-    const saved = example.saved;
-    setTitle(saved.title);
-    setWeekStart(saved.weekStart);
-    setPaperSize(saved.paperSize);
-    setBlocks(saved.blocks);
-    setForm(example.draft);
-    setToolState(saved.blocks.length ? "success" : "idle");
-    setStatus(null);
-    setErrorCode(undefined);
-    setExample(null);
-    setSampleOpen(false);
+  const restoreSaved = () => {
+    const saved = savedRef.current;
+    if (!saved) return;
+    const own = (saved.blocks || []).filter((b) => b.id !== SAMPLE_BLOCK.id);
+    setTitle(saved.title || "");
+    setPaperSize(saved.paperSize || "Letter");
+    setBlocks(own);
+    setSavedExists(false);
+    setToolState(own.length ? "success" : "idle");
+    setStatus({ text: strings.restored, state: "ok" });
   };
 
-  // Idempotent: clicking the sample button while the sample is already
-  // loaded keeps it loaded (never toggles it off) and re-shows the report.
+  // Idempotent: pressing Try a sample again keeps the sample and re-shows
+  // what it shows; it never wipes the visitor's own week.
   const loadSample = () => {
     if (sampleOpen) {
       setStatus({ text: sampleReport.line1, state: "ok" });
@@ -620,33 +674,44 @@ export default function ScheduleTool({
       reveal();
       return;
     }
-    setExample({ saved: { title, weekStart, paperSize, blocks }, draft: form });
+    setExample({
+      saved: { title, paperSize, blocks: blocks.filter((b) => b.id !== SAMPLE_BLOCK.id) },
+      form,
+      days: selectedDays,
+    });
     track("template_load", { template_id: "sample-week", page: typeof location !== "undefined" ? location.pathname : "/" });
     setTitle("Sample week");
-    // The example sits in its own row of the grid, labelled, next to the
-    // week the visitor is building — never counted as one of their rows.
-    setBlocks((b) => b.filter((x) => x.id !== sampleBlock.id).concat(sampleBlock));
+    setBlocks((b) => b.filter((x) => x.id !== SAMPLE_BLOCK.id).concat(sampleBlock));
     setSampleOpen(true);
     setErrorCode(undefined);
     setToolState("success");
-    setForm((f) => ({
-      ...f,
-      blockTitle: "Biology",
-      day: "Monday",
-      blockType: "fixed",
-      start: "09:00",
-      end: "10:15",
-      durationMinutes: "60",
-      windowStart: "09:00",
-      windowEnd: "18:00",
-      occurrences: "1",
-      repeat: "every-week",
-    }));
+    setForm((f) => ({ ...f, name: "Biology", kindType: "class", mode: "fixed", start: "9:00 AM", end: "10:15 AM", length: "60" }));
+    setSelectedDays(["mon"]);
     setStatus({ text: sampleReport.line1, state: "ok" });
     reveal();
   };
 
-  const downloadIcs = () => {
+  const exitSample = () => {
+    if (!example) return;
+    const saved = example.saved;
+    setTitle(saved.title);
+    setPaperSize(saved.paperSize);
+    setBlocks(saved.blocks);
+    setForm(example.form);
+    setSelectedDays(example.days);
+    setToolState(saved.blocks.length ? "success" : "idle");
+    setStatus(null);
+    setErrorCode(undefined);
+    setExample(null);
+    setSampleOpen(false);
+  };
+
+  const doPng = () => {
+    exportPng({ title, weekStart: "Monday", paperSize, blocks });
+    setStatus({ text: strings.exportedPng, state: "ok" });
+  };
+
+  const doIcs = () => {
     import("@/lib/schedule-engine").then(({ buildIcs }) => {
       const blob = new Blob([buildIcs(title || "My week", blocks)], { type: "text/calendar" });
       const a = document.createElement("a");
@@ -656,251 +721,234 @@ export default function ScheduleTool({
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      setStatus({ text: strings.exportedIcs, state: "ok" });
     });
   };
 
-  const scheduleForm = (
-    <Fields className={"sm-main sm-" + form.blockType}>
-      <Field className="sm-name" label={strings.blockTitle} htmlFor="sm-block-title">
-        <input
-          id="sm-block-title"
-          data-tool-input="block-title" data-input="block_title"
-          type="text"
-          value={form.blockTitle}
-          onChange={set("blockTitle")}
-          placeholder={strings.blockTitleHint}
-          ref={titleRef}
-          autoComplete="off"
-          aria-describedby={!ready ? "sm-name-help" : undefined}
-          aria-invalid={errorCode === "missing-name" || undefined}
-        />
-        {!ready && <p id="sm-name-help" role={errorCode === "missing-name" ? "alert" : undefined}>
-          {errorCode === "missing-name" ? strings.errEmptyName : strings.addBlockHint}
-        </p>}
-      </Field>
-      <Field label={strings.day} htmlFor="sm-day">
-          <span className="ss-field-select sm-grow">
-            <select id="sm-day" data-tool-input="day" data-input="day" value={form.day} onChange={set("day")}>
-              {["Any day", ...days].map((d) => (
-                <option key={d} value={d}>{d}</option>
-              ))}
-            </select>
-          </span>
-      </Field>
-
-      {form.blockType === "fixed" ? (
-        <>
-          <Field label={strings.start} htmlFor="sm-start">
-            <input id="sm-start" data-tool-input="start" data-input="start" type="text" inputMode="numeric" value={form.start}
-              onChange={set("start")} placeholder={strings.timePlaceholder} />
-          </Field>
-          <Field label={strings.end} htmlFor="sm-end">
-            <input id="sm-end" aria-label={strings.end} data-tool-input="end" data-input="end" type="text" inputMode="numeric" value={form.end}
-              onChange={set("end")} placeholder="10:00" />
-          </Field>
-        </>
-      ) : (
-        <>
-          <Field label={strings.duration} htmlFor="sm-duration">
-            <input id="sm-duration" data-tool-input="duration-minutes" data-input="duration_minutes" type="number" min={5} step={5}
-              value={form.durationMinutes} onChange={set("durationMinutes")} placeholder="60" />
-          </Field>
-          <Field label={strings.windowStart} htmlFor="sm-window-start">
-              <input id="sm-window-start" data-tool-input="window-start" data-input="window_start" type="text" inputMode="numeric"
-                value={form.windowStart} onChange={set("windowStart")} placeholder="08:00" />
-          </Field>
-          <Field label={strings.windowEnd} htmlFor="sm-window-end">
-              <input id="sm-window-end" aria-label={strings.windowEnd} data-tool-input="window-end" data-input="window_end" type="text" inputMode="numeric"
-                value={form.windowEnd} onChange={set("windowEnd")} placeholder="18:00" />
-          </Field>
-          <Field label={strings.occurrences} htmlFor="sm-occurrences">
-            <input id="sm-occurrences" data-tool-input="occurrences" data-input="occurrences" type="number" min={1} max={7}
-              value={form.occurrences} onChange={set("occurrences")} placeholder="1" />
-          </Field>
-        </>
-      )}
-      <details className="sm-timing">
-        <summary>
-          <strong>Timing &amp; repeat</strong>
-          <span>{form.blockType === "fixed" ? strings.typeFixed : strings.typeFlexible} · {form.repeat === "this-week" ? strings.repeatThisWeek : strings.repeatEveryWeek}</span>
-        </summary>
-        <Fields>
-          <Field className="sm-type" label={strings.blockType} htmlFor="sm-type">
-              <span className="ss-field-select sm-grow">
-                <select id="sm-type" data-tool-input="block-type" data-input="block_type" value={form.blockType} onChange={set("blockType")}>
-                  <option value="fixed">{strings.typeFixed}</option>
-                  <option value="flexible">{strings.typeFlexible}</option>
-                </select>
-              </span>
-          </Field>
-          <Field className="sm-repeat" label={strings.repeat} htmlFor="sm-repeat">
-            <span className="ss-field-select sm-grow">
-              <select id="sm-repeat" data-tool-input="repeat" data-input="repeat" value={form.repeat} onChange={set("repeat")}>
-                <option value="every-week">{strings.repeatEveryWeek}</option>
-                <option value="this-week">{strings.repeatThisWeek}</option>
-              </select>
-            </span>
-          </Field>
-        </Fields>
-      </details>
-      <div className="sm-main-actions">
-        <PrimaryAction data-action="add-block" onClick={handleAdd}>
-          {strings.addBlock}
-        </PrimaryAction>
-        <button type="button" className="ss-secondary sm-sample-btn" data-action="load-sample" data-shipsite-sample
-          aria-pressed={sampleOpen} onClick={loadSample}>
-          {sampleOpen ? "Sample loaded · Reload" : "Try a sample"}
-        </button>
-      </div>
-    </Fields>
-  );
-
-  const options = (
-    <Fields>
-      <Field label={strings.scheduleName} htmlFor="sm-title">
-        <input id="sm-title" data-tool-input="schedule-title" data-input="schedule-title" type="text" value={title} onChange={(e) => setTitle(e.target.value)}
-          placeholder="e.g. My week" title={strings.scheduleNameHint} />
-      </Field>
-      <Field label={strings.weekStart} htmlFor="sm-week-start">
-        <span className="ss-field-select sm-grow">
-          <select id="sm-week-start" data-tool-input="week-start" data-input="week-start" value={weekStart}
-            onChange={(e) => setWeekStart(e.target.value)}>
-            <option value="Monday">Monday</option>
-            <option value="Sunday">Sunday</option>
+  const input = (
+    <>
+      <Fields className="wk-form" columns={3}>
+        <Field className="wk-name" label={strings.blockName} htmlFor="block_name">
+          <input
+            id="block_name" name="block-name" data-tool-input="block-name" ref={nameRef}
+            value={form.name} onChange={set("name")} placeholder={strings.blockNamePh} autoComplete="off"
+          />
+        </Field>
+        <Field label={strings.typeLabel} htmlFor="block_type">
+          <select id="block_type" data-tool-input="block-type" value={form.kindType} onChange={set("kindType")}>
+            <option value="class">{strings.kindClass}</option>
+            <option value="shift">{strings.kindShift}</option>
+            <option value="routine">{strings.kindRoutine}</option>
           </select>
-        </span>
-      </Field>
-      <Field label={strings.paperSize} htmlFor="sm-paper">
-        <span className="ss-field-select sm-grow">
-          <select id="sm-paper" data-tool-input="paper-size" data-input="paper-size" value={paperSize}
-            onChange={(e) => setPaperSize(e.target.value)}>
-            <option value="A4">{strings.paperA4}</option>
-            <option value="Letter">{strings.paperLetter}</option>
+        </Field>
+        <Field label={strings.modeLabel} htmlFor="block_mode">
+          <select id="block_mode" data-tool-input="block-mode" value={form.mode} onChange={set("mode")}>
+            <option value="fixed">{strings.modeFixed}</option>
+            <option value="flexible">{strings.modeFlexible}</option>
           </select>
-        </span>
-      </Field>
-    </Fields>
-  );
-
-  const result = blocks.length === 0 ? (
-    status ? (
-      <div data-tool-output>
-        <p data-tool-status data-state={status.state} role="status" aria-live="polite">
-          {status.text}
-        </p>
-      </div>
-    ) : null
-  ) : (
-    <div data-tool-output ref={resultRef}>
-      <p data-tool-status data-state={status?.state ?? "ok"} role="status" aria-live="polite" style={{ marginTop: 12, minHeight: 22 }}>
-        {status?.text ?? ""}
-      </p>
-      {title.trim() && <h2 className="sm-print-name">{title}</h2>}
-      {sampleOpen ? (
-        <div className="sm-sample-report" data-sample-output="week" data-shipsite-sample>
-          <h3>{sampleReport.title}</h3>
-          <p>{sampleReport.line1}</p>
-          <p>{sampleReport.line2}</p>
-        </div>
-      ) : null}
-      {collisions.length > 0 ? (
-        <section aria-labelledby="sm-overlaps-title" className={collisions.length === 1 && collisions[0] === status?.text ? "sm-announced" : undefined} style={{ marginTop: 8 }}>
-          <h3 id="sm-overlaps-title">{strings.overlapsTitle}</h3>
-          <ul className="sm-overlaps">
-            {collisions.map((reason, i) => (
-              <li key={i} data-overlap-reason="">{reason}</li>
+        </Field>
+      </Fields>
+      <Fields className="wk-daysrow">
+        <Field label={strings.daysLabel}>
+          <div className="wk-days" role="group" aria-label={strings.daysLabel} data-tool-input="block-days">
+            {DAY_KEYS.map((k) => (
+              <button
+                type="button" key={k} className="wk-day" data-day={k}
+                aria-pressed={selectedDays.includes(k)}
+                onClick={() => toggleDay(k)}
+              >
+                {DAY_NAMES[k].slice(0, 3)}
+              </button>
             ))}
-          </ul>
-        </section>
-      ) : null}
-      <div data-week-grid data-sparse={new Set(ordered.map(b => b.day)).size < 4 || undefined} role="group" aria-label={strings.gridLabel}>
-        {days.map((day) => {
-          const items = ordered.filter(b => b.day === day);
-          // The example lives outside the visitor's week: it is not ordered,
-          // not counted and never saved with it.
-          const hasSample = items.some((b) => b.id === sampleBlock.id);
-          const sampleIsOnly = hasSample && items.length === 1;
-          const dayItems = items.filter((b) => b.id !== sampleBlock.id);
-          return (
-            <section className="sm-day" key={day} data-empty={hasSample ? undefined : ""}>
-              <h3>{day}</h3>
-              {dayItems.map((b, blockIndex) => (
-                <div key={b.id} data-schedule-block="" data-repeat={b.repeat ?? "every-week"} data-conflict={conflicts.has(b.id) ? "true" : undefined}
-                  data-flex-placed={b.type === "flexible" ? "" : undefined}>
-                  <strong>{b.title}</strong>
-                  <span className="sm-hours" title={fmtRange(b.start,b.end)}>{weekHours(b.start,b.end)}</span>
-                  <span className="sm-hours">{b.repeat === "this-week" ? strings.repeatThisWeek : strings.repeatEveryWeek}</span>
-                  {b.id === sampleBlock.id && (
-                    <span className="sm-sample-tag">Example</span>
-                  )}
-                  {/* First of the day: placed below the day's h3 on the grid, so a
-                      double-click on the fresh card's slot never lands on Remove. */}
-                  <button data-no-print="" type="button" className="sm-remove" data-block-index={blockIndex}
-                    aria-label={"Remove " + b.title}
-                    onClick={() => removeBlock(b.id)}>Remove</button>
-                </div>
-              ))}
-              {hasSample && (
-                <div className="sm-sample-chip" data-schedule-block="" data-shipsite-sample data-empty={dayItems.length ? undefined : ""}>
-                  <strong className="sm-sample-tag">{sampleBlock.title}</strong>
-                  <span className="sm-hours" title={fmtRange(sampleBlock.start, sampleBlock.end)}>
-                    {weekHours(sampleBlock.start, sampleBlock.end)} · {sampleBlock.repeat === "this-week" ? strings.repeatThisWeek : strings.repeatEveryWeek}
-                  </span>
-                  <button type="button" className="sm-exit-sample" onClick={exitSample}>Exit sample</button>
-                </div>
-              )}
-            </section>
-          );
-        })}
-      </div>
-      <details className="sm-agenda" data-no-print="">
-        <summary>{strings.outputLabel}</summary>
-        <ol className="sm-list">
-          {ordered.map((b) => (
-            <li key={b.id} data-repeat={b.repeat ?? "every-week"}>{fmtBlock(b)} · {b.repeat === "this-week" ? strings.repeatThisWeek : strings.repeatEveryWeek}</li>
-          ))}
-          {ordered.filter((b) => b.id === sampleBlock.id).map((b) => (
-            <li key={b.id} data-shipsite-sample>{fmtBlock(b)} · {b.repeat === "this-week" ? strings.repeatThisWeek : strings.repeatEveryWeek} · Example</li>
-          ))}
-        </ol>
-      </details>
-    </div>
+          </div>
+        </Field>
+        <Field label={form.mode === "fixed" ? strings.startsLabel : strings.windowLabel} htmlFor="start_time">
+          <input
+            id="start_time" name="start-time" data-tool-input="start-time" className="wk-time"
+            value={form.start} onChange={set("start")} placeholder="9:00 AM" autoComplete="off"
+          />
+        </Field>
+        <Field label={form.mode === "fixed" ? strings.endsLabel : strings.windowEndLabel} htmlFor="end_time">
+          <input
+            id="end_time" name="end-time" data-tool-input="end-time" className="wk-time"
+            value={form.end} onChange={set("end")} placeholder="10:30 AM" autoComplete="off"
+          />
+        </Field>
+        <Field label={strings.lengthLabel} htmlFor="flexible_length" className="wk-len">
+          <input
+            id="flexible_length" name="flexible-length" data-tool-input="flexible-length"
+            type="number" min={5} max={480} step={5} value={form.length}
+            onChange={set("length")} inputMode="numeric"
+          />
+        </Field>
+      </Fields>
+      <PrimaryAction
+        className="wk-go"
+        data-primary=""
+        data-action="add-block"
+        aria-disabled={!ready || undefined}
+        onClick={handleAdd}
+      >
+        {primaryLabel}
+      </PrimaryAction>
+    </>
   );
 
-  return (
-    <div data-capability="weekly-schedule-builder" data-operation="weekly-schedule-builder" data-state={toolState} data-error={errorCode ?? undefined}>
-      <ToolFrame
-        id="tool"
-      label={strings.toolLabel}
-      input={scheduleForm}
-      result={result}
-      options={options}
-      optionsLabel="More options"
-      state={toolState}
-      error={errorCode}
-    >
+  const result = (
+    <div className="wk-results" ref={resultRef}>
+      <div className="wk-scroll" data-short={narrow ? "true" : undefined} tabIndex={0} role="region" aria-label="Weekly schedule grid">
+        <div
+          className="wk-grid"
+          data-blocks={blocks.length}
+          style={{ gridTemplateColumns: `3.5rem repeat(${visibleDays.length}, minmax(0, 1fr))` }}
+        >
+          <div className="wk-axishead" aria-hidden="true" />
+          {visibleDays.map((k) => (
+            <div className="wk-dayhead" key={k} data-day-head={k}>{DAY_NAMES[k].slice(0, 3)}</div>
+          ))}
+          <div className="wk-axis" style={{ height: gridH }} aria-hidden="true">
+            {Array.from({ length: hours + 1 }, (_, i) => (
+              <span key={i} className="wk-hour" style={{ top: i * HOUR_PX }}>{fmtClock((startH + i) * 60)}</span>
+            ))}
+          </div>
+          {visibleDays.map((k) => (
+            <div className="wk-col" key={k} data-col={k} style={{ height: gridH }}>
+              {blocks.filter((b) => b.day === DAY_NAMES[k]).map((b) => {
+                const flag = conflicts.has(b.id);
+                const top = ((b.start - startH * 60) / 60) * HOUR_PX;
+                const h = Math.max(22, ((b.end - b.start) / 60) * HOUR_PX - 2);
+                return (
+                  <div
+                    className="wk-block" key={b.id}
+                    data-block="" data-kind={(b as { kind?: string }).kind ?? "routine"}
+                    data-day={b.day} data-slot={fmtRange(b.start, b.end)}
+                    {...(flag ? { "data-flag": "overlap" } : {})}
+                    style={{ top, height: h }}
+                  >
+                    <span className="wk-bt">{b.title}</span>
+                    <span className="wk-bw">{fmtRange(b.start, b.end)}</span>
+                    <button
+                      type="button" className="wk-bx" data-action="remove-block"
+                      aria-label={`${strings.removeBlock}: ${b.title}, ${b.day}`}
+                      onClick={() => removeBlock(b.id)}
+                    >
+                      ×
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+        {blocks.length === 0 ? (
+          <p className="wk-empty" data-state="empty">{strings.emptyHint}</p>
+        ) : null}
+      </div>
+      <p
+        className="wk-status" data-tool-status=""
+        role="status" aria-live="polite"
+        data-state={status ? status.state : "idle"}
+      >
+        {status ? status.text : strings.statusIdle}
+      </p>
+      <div className="wk-line" data-no-print="">
+        <button type="button" className="ss-secondary" data-action="undo" onClick={undo} disabled={history.length === 0}>
+          {strings.undo}
+        </button>
+        {sampleOpen ? (
+          <button type="button" className="ss-secondary" data-action="exit-sample" onClick={exitSample}>
+            {strings.exitSample}
+          </button>
+        ) : !example && savedExists && blocks.length === 0 ? (
+          <button type="button" className="ss-secondary" data-action="restore" onClick={restoreSaved}>
+            {strings.restore}
+          </button>
+        ) : null}
+        {!sampleOpen ? (
+          <button type="button" className="ss-secondary ss-linkish" data-shipsite-sample="" onClick={loadSample}>
+            {strings.sample}
+          </button>
+        ) : null}
+      </div>
       {blocks.length > 0 ? (
-        <div className="sm-export" data-no-print="">
-          <button type="button" className="ss-secondary" data-action="export-png" data-shipsite-export="png"
-            onClick={() => exportPng({ title, weekStart, paperSize, blocks })}>
+        <div className="wk-exportwrap" data-no-print="">
+          <button type="button" className="ss-secondary" data-action="export-png" data-export="png" data-shipsite-export="png" onClick={doPng}>
             {strings.exportPng}
           </button>
-          <button type="button" className="ss-secondary" data-action="export-ics" data-shipsite-export="ics" onClick={downloadIcs}>
+          <button type="button" className="ss-secondary" data-action="export-ics" data-export="ics" data-shipsite-export="ics" onClick={doIcs}>
             {strings.exportIcs}
           </button>
           <button type="button" className="ss-secondary" data-action="print" onClick={() => window.print()}>
             {strings.print}
           </button>
+          <span className="wk-save" data-save-state={sampleOpen ? "" : saveState}>
+            {sampleOpen
+              ? strings.sampleNote
+              : saveState === "failed"
+                ? <span role="alert">{strings.saveFailed}</span>
+                : saveState === "saving" ? strings.saveSaving : strings.saveSaved}
+          </span>
         </div>
       ) : null}
-      <div className="sm-side-actions" data-no-print="">
-        <span className="sm-save" data-save-state="" data-state={example || saveState === "idle" ? undefined : saveState}>
-          {example ? "Sample only · your week stays separate" : saveState === "failed" ?
-            <span role="alert">Not saved. Browser storage is unavailable. Export or copy your schedule before leaving this page.</span>
-            : saveState === "saving" ? strings.saveSaving : saveState === "saved" ? strings.saveSaved : strings.saveOffline}
-        </span>
-      </div>
-    </ToolFrame>
+    </div>
+  );
+
+  const options = (
+    <Fields className="wk-more">
+      <Field label={strings.scheduleTitle} htmlFor="schedule_title">
+        <input id="schedule_title" data-tool-input="schedule-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={strings.scheduleTitlePh} />
+      </Field>
+      <Field label={strings.paperLabel} htmlFor="paper">
+        <select id="paper" data-tool-input="paper" value={paperSize} onChange={(e) => setPaperSize(e.target.value)}>
+          <option value="Letter">{strings.paperLetter}</option>
+          <option value="A4">{strings.paperA4}</option>
+        </select>
+      </Field>
+      <Field label={strings.colourLabel} htmlFor="color">
+        <select id="color" data-tool-input="color" value={palette} onChange={(e) => setPalette(e.target.value)}>
+          <option value="class">{strings.colourClass}</option>
+          <option value="shift">{strings.colourShift}</option>
+          <option value="routine">{strings.colourRoutine}</option>
+          <option value="mint">{strings.colourMint}</option>
+        </select>
+      </Field>
+      <Field label={strings.weekendLabel} htmlFor="weekend">
+        <select id="weekend" data-tool-input="weekend" value={weekend} onChange={(e) => setWeekend(e.target.value)}>
+          <option value="shown">{strings.weekendShown}</option>
+          <option value="hidden">{strings.weekendHidden}</option>
+        </select>
+      </Field>
+      <Field label={strings.dayStartLabel} htmlFor="day-start">
+        <select id="day-start" data-tool-input="day-start" value={dayStart} onChange={(e) => setDayStart(e.target.value)}>
+          {[5, 6, 7, 8, 9].map((h) => <option key={h} value={String(h)}>{fmtClock(h * 60)}</option>)}
+        </select>
+      </Field>
+      <Field label={strings.dayEndLabel} htmlFor="day-end">
+        <select id="day-end" data-tool-input="day-end" value={dayEnd} onChange={(e) => setDayEnd(e.target.value)}>
+          {[17, 18, 20, 22, 23].map((h) => <option key={h} value={String(h)}>{fmtClock(h * 60)}</option>)}
+        </select>
+      </Field>
+    </Fields>
+  );
+
+  return (
+    <div
+      data-capability="weekly-grid"
+      data-operation="build-week"
+      data-state={toolState}
+      data-error={errorCode ?? undefined}
+      data-palette={palette}
+    >
+      <ToolFrame
+        id="tool"
+        label={strings.toolLabel}
+        input={input}
+        result={result}
+        options={options}
+        optionsLabel={strings.moreOptions}
+        state={toolState}
+        error={errorCode}
+      />
     </div>
   );
 }

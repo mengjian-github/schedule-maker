@@ -1,178 +1,79 @@
 {
-  "title": "Privacy Policy – Schedule Maker",
-  "description": "How Schedule Maker keeps free schedules in your browser, handles contact messages and stores schedule data only when you opt into paid Sync.",
-  "h1": "Schedule Maker privacy policy",
-  "lastUpdated": "Updated 18 December 2026.",
-  "hero": {
-    "eyebrow": "Schedule Maker privacy",
-    "title": "Your week stays yours. We collect as little as possible.",
-    "description": "Schedule Maker is built to work without your personal information. This page explains what we collect, why we collect it, and your rights.",
-    "cta": {
-      "label": "Build a schedule now",
-      "href": "/"
+  "title": "Schedule Maker Privacy Policy – Local and Sync Data",
+  "description": "Read how Schedule Maker handles local browser schedules, contact messages, optional paid Sync, exports and deletion requests.",
+  "h1": "Schedule Maker Privacy Policy",
+  "heroText": "Schedule Maker keeps free schedules in your browser by default. Information leaves your device when you choose a service that needs it, such as sending a contact message or enabling paid Sync. This policy explains each choice and how to request deletion.",
+  "ctas": [
+    {
+      "label": "Use the local planner",
+      "href": "/",
+      "primary": true
     }
-  },
+  ],
   "sections": [
     {
-      "id": "local-schedule-data",
+      "id": "local-data",
       "title": "Local schedule data",
-      "body": "The free weekly builder needs no account. It saves your entries and settings in browser storage on the device you are using, without uploading them or tracking what you type.",
+      "body": "The free weekly builder works without an account. Your entries and settings are stored in that browser on that device, not uploaded for processing.",
       "items": [
         {
-          "title": "Offline use",
-          "body": "After the first load, the free builder and its exports work offline. It does not send your entries away for processing, use AI on them or switch to a server when the connection drops."
+          "title": "Offline and local processing",
+          "body": "After the first load, the builder and its exports run without a connection. Entries are not sent to an AI service or switched to server processing when you go offline."
         },
         {
-          "title": "Device scope",
-          "body": "Local saving is specific to that browser and device. Another browser or device does not receive the schedule unless you explicitly use Sync or transfer an exported file yourself."
+          "title": "Browser-specific storage",
+          "body": "Another browser or device does not receive your local schedule unless you use Sync or transfer an exported file yourself. Browser storage settings and device failures can affect what remains."
+        },
+        {
+          "title": "Clearing local information",
+          "body": "Local entries stay until you clear them or the browser removes them. Clearing the site's browser data can permanently delete local schedules; the owner cannot recover a copy the site never held."
         }
       ]
     },
     {
-      "id": "exports-and-deletion",
-      "title": "Exports and deletion",
-      "body": "Print, PNG and ICS exports are created from the schedule on your device. You decide where an exported file goes and who receives it.",
-      "items": [
-        {
-          "title": "Sharing a file",
-          "body": "Sending a file to another person or service is your choice; their handling of it is governed by their own terms and privacy practices."
-        },
-        {
-          "title": "Clearing data",
-          "body": "Deleting the site's browser data can permanently remove local schedules and settings. Schedule Maker cannot recover a copy it never held."
-        },
-        {
-          "title": "Local retention",
-          "body": "Local information remains until you clear it or the browser removes it according to your settings and storage conditions."
-        }
-      ]
-    },
-    {
-      "id": "contact-sync-and-payment",
-      "title": "Contact, Sync and payment",
-      "body": "The contact form and Sync are separate choices, not requirements for free local planning.",
+      "id": "server-data",
+      "title": "Messages, Sync and payments",
+      "body": "Contact and Sync involve information you choose to send or store with a service. Neither is required for local planning.",
       "items": [
         {
           "title": "Contact messages",
-          "body": "Your message and reply address are stored on the site's own backend for the owner, who uses them to respond, troubleshoot and handle related records."
+          "body": "Your message and reply address are stored on the site's own backend for the owner, who uses them to answer you, troubleshoot problems and keep related support records."
         },
         {
-          "title": "Paid Sync",
-          "body": "Sync starts only after you opt in with an active paid plan. The schedule data needed for that service is then stored so your chosen devices can receive it."
+          "title": "Opted-in Sync",
+          "body": "When you opt in with an active paid plan, the schedule data needed for Sync is stored so your chosen devices can receive it. You can stop using Sync through your account."
         },
         {
-          "title": "Backup history",
-          "body": "Sync keeps backup history for 30 days. Local-only schedules are not included in those backups."
-        },
-        {
-          "title": "Payment details",
-          "body": "The checkout provider processes payment details for the purchase. Schedule Maker does not need full card numbers in your schedule entries or support messages."
+          "title": "Payment information",
+          "body": "Stripe processes payment details at checkout. Schedule Maker receives confirmation information needed to manage your subscription, not your full card number. Do not put card details in schedule entries."
         }
       ]
     },
     {
-      "id": "your-choices-and-rights",
-      "title": "Your choices and rights",
-      "body": "To ask for access, correction or deletion of information the site holds, use the [contact form](/contact/). Identify the relevant message or Sync plan so the owner can locate it.",
+      "id": "exports-rights",
+      "title": "Exports and your choices",
+      "body": "Print, PNG and ICS files are created from your schedule on your device. Once you share a file, the recipient's own terms and privacy practices apply.",
       "items": [
         {
-          "title": "Local information",
-          "body": "For data that never left your browser, use your own browser settings; the owner cannot search or delete that copy remotely."
+          "title": "Access, correction or deletion",
+          "body": "Use the [contact form](/contact/) to ask for access to, correction of or deletion of information the site holds. Identify the relevant message or Sync plan so it can be found. See [cookie and storage details](/cookies/) for browser controls."
         },
         {
-          "title": "Cookie details",
-          "body": "The [cookie policy](/cookies/) explains the difference between local schedule storage and essential cookies."
-        },
-        {
-          "title": "Legal rights",
-          "body": "You may have additional rights under the law where you live. Nothing in this policy removes a right that cannot legally be waived."
+          "title": "Rights that law guarantees",
+          "body": "Depending on where you live, you may have additional rights over personal information. Nothing in this policy removes a privacy right that cannot legally be waived. For service terms, read the [terms of service](/terms/)."
         }
       ]
-    },
-    {
-      "id": "who-we-are",
-      "title": "Who we are",
-      "body": "Schedule Maker is operated by an independent toolmaker (the “we”, “us” in this policy). Schedule Maker runs entirely in your browser. If you have any question about this policy, contact us at hello@schedule-maker.com.",
-      "lastCheckedAt": "2026-12-18"
-    },
-    {
-      "id": "what-we-collect",
-      "title": "What we collect",
-      "body": "We do not collect personal information when you use the free tools. We do not run advertising trackers, and we do not sell or share your data. If you contact us by email, we receive the email address you use to write to us and the message you send. We use that email only to answer you.",
-      "lastCheckedAt": "2026-12-18"
     },
     {
       "id": "your-files",
       "title": "Your Files",
-      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (success or failure), without the file itself. A schedule you build is kept in your browser's local storage and never leaves your device.",
-      "lastCheckedAt": "2026-12-18"
-    },
-    {
-      "id": "cookies",
-      "title": "Cookies",
-      "body": "We do not use advertising cookies. We use only what is necessary to keep the tool working, such as remembering your language preference. You can clear these from your browser at any time.",
-      "lastCheckedAt": "2026-12-18"
-    },
-    {
-      "id": "payments",
-      "title": "Payments",
-      "body": "If you choose a paid plan, payments are handled by our payment provider. We never see or store your full card details. We receive only the information needed to confirm your subscription.",
-      "lastCheckedAt": "2026-12-18"
-    },
-    {
-      "id": "your-rights",
-      "title": "Your rights",
-      "body": "You can contact us to delete any data we hold about you. If you have created a schedule, you can also clear it yourself at any time from your browser.",
-      "lastCheckedAt": "2026-12-18"
-    },
-    {
-      "id": "changes",
-      "title": "Changes to this policy",
-      "body": "We may update this policy as the product changes. The date at the top of this page shows the last time we reviewed it.",
-      "lastCheckedAt": "2026-12-18"
-    }
-  ],
-  "faq": [],
-  "path": "/privacy/",
-  "role": "legal",
-  "index": false,
-  "primary_keyword": "Schedule Maker privacy policy",
-  "canonical": "https://site.example/privacy/",
-  "heroText": "Schedule Maker keeps free schedules in your browser by default. Information leaves your device only when you choose a feature that needs it, such as sending a contact message or enabling paid Sync. This policy explains what each choice involves and how to request deletion. Last updated: 15 December 2026.",
-  "ctas": [
-    {
-      "label": "Use the local schedule builder",
-      "href": "/",
-      "primary": true,
-      "action": "link"
+      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Organization",
-        "@id": "https://site.example/#organization",
-        "name": "Schedule Maker",
-        "url": "https://site.example/"
-      },
-      {
-        "@type": "Article",
-        "@id": "https://site.example/privacy/#article",
-        "headline": "Schedule Maker privacy policy",
-        "inLanguage": "en",
-        "dateModified": "2026-12-15",
-        "author": {
-          "@id": "https://site.example/#organization"
-        },
-        "publisher": {
-          "@id": "https://site.example/#organization"
-        },
-        "mainEntityOfPage": {
-          "@type": "WebPage",
-          "@id": "https://site.example/privacy/"
-        }
-      }
-    ]
+    "@type": "WebPage",
+    "name": "Schedule Maker Privacy Policy",
+    "url": "https://schedule-maker.com/privacy/"
   }
 }

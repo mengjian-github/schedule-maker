@@ -1,92 +1,66 @@
 {
-  "title": "Cookie Policy – Schedule Maker",
-  "description": "How Schedule Maker distinguishes local schedule storage from essential cookies for Sync sessions and checkout, without analytics or advertising cookies.",
-  "h1": "Schedule Maker cookie policy",
-  "heroText": "Schedule Maker uses browser storage to keep a free schedule on your device. Cookies and similar technologies are limited to essential site functions; the free builder does not use them to track your schedule entries. Last updated: 15 December 2026.",
+  "title": "Schedule Maker Cookie Policy – Cookies and Local Storage",
+  "description": "Learn how Schedule Maker uses essential cookies and browser storage for local schedules, optional Sync and secure checkout.",
+  "h1": "Cookie Policy",
+  "heroText": "Schedule Maker does not use advertising cookies or trackers for what you type into the free planner. This page explains the difference between browser storage for your schedule, essential cookies and cookies used on external checkout pages.",
   "ctas": [
     {
-      "label": "Open the local schedule builder",
+      "label": "Open the weekly planner",
       "href": "/",
       "primary": true
     }
   ],
   "sections": [
     {
-      "id": "essential-storage",
-      "title": "Essential storage",
-      "body": "Different kinds of storage do different jobs. Saving a week locally is not the same as sending it to Schedule Maker.",
+      "id": "local-storage",
+      "title": "Storage for your schedule",
+      "body": "Your weekly entries and settings are saved in browser storage on your device so local autosave can keep them between visits. This local data is not an advertising cookie.",
       "items": [
         {
-          "title": "Local schedules",
-          "body": "Browser storage holds your time blocks and settings so they can reappear after a reload. The free tool does not need an account for this."
+          "title": "What local storage holds",
+          "body": "The grid entries, timing details and local settings needed to reopen your week stay in the browser you used. They are not shared with another browser unless you choose Sync or move an exported file yourself."
         },
         {
-          "title": "Sign-in and Sync",
-          "body": "If you opt into Sync, essential cookies or similar storage may keep your session secure and connect the paid service to your plan."
-        },
-        {
-          "title": "Checkout",
-          "body": "The checkout provider may use essential cookies for payment security, fraud prevention and the purchase flow when you choose a paid plan."
+          "title": "Offline and removal",
+          "body": "Browser storage supports offline planning after the first load. Removing the site's stored data in browser settings deletes local schedules and settings; Schedule Maker cannot restore a local-only copy."
         }
       ]
     },
     {
-      "id": "no-tracking-cookies",
-      "title": "No tracking cookies",
-      "body": "Schedule Maker does not use analytics or advertising cookies. It does not build an advertising profile from your class, shift or routine entries.",
+      "id": "essential-cookies",
+      "title": "Essential cookies",
+      "body": "Cookies or similar session records may be used for sign-in, account security and keeping an opted-in Sync session active. They support the service you requested rather than advertising profiles.",
       "items": [
         {
-          "title": "No optional cookie wall",
-          "body": "You can use the free local builder without accepting optional cookies because there are no optional analytics or advertising cookies to accept."
+          "title": "When they apply",
+          "body": "A visitor who only builds and exports a schedule locally does not need an account session. Signing in or managing a Sync subscription involves authenticated requests that rely on session state."
+        },
+        {
+          "title": "No input profiling",
+          "body": "Schedule contents are not used to build an advertising profile, and Schedule Maker does not sell your schedule data or place third-party ad trackers in the editor."
         }
       ]
     },
     {
-      "id": "managing-storage",
-      "title": "Managing storage",
-      "body": "Your browser can block or delete cookies and site data. The effect depends on the category you remove.",
+      "id": "checkout-browser",
+      "title": "Checkout and browser controls",
+      "body": "Stripe handles payment checkout and may set cookies needed for fraud prevention, security and payment processing on its own pages. Stripe's own privacy terms apply there.",
       "items": [
         {
-          "title": "Essential functions",
-          "body": "Blocking necessary session storage can prevent sign-in, Sync or checkout from working, but it does not turn the free builder into an upload service."
+          "title": "Clearing or blocking cookies",
+          "body": "You can block or delete cookies and clear site storage in your browser settings. Blocking essential session cookies can prevent sign-in or Sync management from staying signed in."
         },
         {
-          "title": "Local deletion",
-          "body": "Clearing all site data, rather than cookies alone, can also erase local schedules. Export anything you want to keep before doing so."
-        },
-        {
-          "title": "More detail",
-          "body": "Read the [privacy policy](/privacy/) for data handling, or use the [contact form](/contact/) for a storage or deletion question."
+          "title": "Checking other policies",
+          "body": "The [privacy policy](/privacy/) covers personal information and deletion requests, while the [terms of service](/terms/) cover subscriptions and use of the service. For help with a setting, use the [contact page](/contact/)."
         }
       ]
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Organization",
-        "@id": "https://site.example/#organization",
-        "name": "Schedule Maker",
-        "url": "https://site.example/"
-      },
-      {
-        "@type": "Article",
-        "@id": "https://site.example/cookies/#article",
-        "headline": "Schedule Maker cookie policy",
-        "inLanguage": "en",
-        "dateModified": "2026-12-15",
-        "author": {
-          "@id": "https://site.example/#organization"
-        },
-        "publisher": {
-          "@id": "https://site.example/#organization"
-        },
-        "mainEntityOfPage": {
-          "@type": "WebPage",
-          "@id": "https://site.example/cookies/"
-        }
-      }
-    ]
+    "@type": "WebPage",
+    "name": "Schedule Maker Cookie Policy",
+    "url": "https://schedule-maker.com/cookies/"
   }
 }

@@ -8,7 +8,7 @@
 // the tool itself is all browser-side.
 
 import { handleRelay } from "./pay-relay.mjs";
-import { APPROVED_PLAN_PERIODS, recordPendingOrder, fulfillStripeEvent, constantTimeEqual } from "./pay-core.mjs";
+import { APPROVED_PLAN_PERIODS, recordPendingOrder, fulfillStripeEvent, constantTimeEqual, ensureFirstMonthCoupon } from "./pay-core.mjs";
 
 const SESSION_COOKIE = "shipsite_session";
 const SESSION_DAYS = 30;
@@ -702,6 +702,22 @@ async function handlePay(request, env, pathname, method) {
     }
     const ref = url.searchParams.get("sfr");
     if (/^[a-f0-9]{16}$/.test(ref ?? "")) body.set("metadata[shipsite_ref]", ref);
+    // Approved contract intro: new customers pay $1.99 for the first month of
+    // the monthly Sync plan. Never paid here before (by any recorded order
+    // status that went past pending) is the site's own first-time gate; a
+    // returning buyer checks out at the regular $3.99. On any database error
+    // or coupon failure the discount is simply skipped.
+    if (mode === "subscription" && period === "month") {
+      const everPaid = await env.DB
+        .prepare("SELECT 1 FROM orders_plans WHERE account_id = ? AND tier != 'free' AND status IN ('active','canceled','refunded') LIMIT 1")
+        .bind(session.google_sub)
+        .first()
+        .catch(() => null);
+      if (!everPaid) {
+        const coupon = await ensureFirstMonthCoupon(key);
+        if (coupon) body.set("discounts[0][coupon]", coupon);
+      }
+    }
     let checkoutUrl = null;
     let providerId = null;
     try {

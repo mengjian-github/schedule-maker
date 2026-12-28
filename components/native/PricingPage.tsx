@@ -19,130 +19,88 @@ type PricingSection = {
     lastCheckedAt?: string;
   };
 };
-type Cta = {
-  href: string;
-  primary?: boolean;
-  action?: string;
-  product?: string;
-  provider?: string;
-};
 
 const sections = pricing.sections as PricingSection[];
-const faqItems = (sections.find((s) => s.id === "faq")?.items ?? []) as Item[];
-const comparison = sections.find((s) => s.id === "comparison");
+const faqItems = (pricing.faq ?? []) as { question: string; answer: string }[];
+const comparison = sections.find((s) => s.id === "compare");
 
-type ScheduleCount = number | "loading" | "unavailable";
-
-function useScheduleCount(): ScheduleCount {
-  // Static HTML must not promise a pending request when scripts are disabled.
-  const [count, setCount] = useState<ScheduleCount>("unavailable");
-  useEffect(() => {
-    setCount("loading");
-    const controller = new AbortController();
-    let active = true;
-    const timeout = window.setTimeout(() => controller.abort(), 10000);
-    fetch("/api/_site/stats", { signal: controller.signal, cache: "no-store" })
-      .then(async (response) => {
-        if (!response.ok) return "unavailable";
-        const data = await response.json();
-        const value = data?.schedules_last_7_days;
-        return !data?.error && Number.isSafeInteger(value) && value >= 0 ? value : "unavailable";
-      })
-      .then((value) => { if (active) setCount(value); })
-      .catch(() => { if (active) setCount("unavailable"); })
-      .finally(() => window.clearTimeout(timeout));
-    return () => {
-      active = false;
-      window.clearTimeout(timeout);
-      controller.abort();
-    };
-  }, []);
-  return count;
-}
-
-function TrustLine({ count }: { count: ScheduleCount }) {
-  return (
-    <p className="ss-plan-trust ss-small">
-      {typeof count === "number"
-        ? `${count} ${count === 1 ? "schedule" : "schedules"} created on this site in the last 7 days.`
-        : `Schedules created in the last 7 days: ${count === "loading" ? "loading…" : "count unavailable."}`}
-    </p>
-  );
-}
+const SYNC_FEATURES = [
+  "Your week on every device, updating in real time",
+  "Read-only share links for family, classmates and managers",
+  "A calendar link that keeps your phone up to date",
+  "Cloud backup with 30 days of saved history",
+  "Up to 50 synced schedules on 5 devices",
+];
 
 function SyncCard({
-  product,
+  card,
   tierId,
-  title,
-  price,
-  note,
+  billing,
+  priceBig,
+  priceUnit,
+  priceNote,
   save,
+  regular,
+  button,
   featured,
-  count,
 }: {
-  product: string;
+  card: "month" | "year";
   tierId: string;
-  title: string;
-  price: string;
-  note: string;
+  billing: "monthly" | "yearly";
+  priceBig: string;
+  priceUnit: string;
+  priceNote: string;
   save?: string;
+  regular?: string;
+  button: string;
   featured?: boolean;
-  count: ScheduleCount;
 }) {
   return (
-    <article className={`ss-plan-card${featured ? " ss-plan-card-featured" : ""}`}>
-      <h3 className="ss-plan-name">{title}</h3>
+    <article
+      data-card={card}
+      className={`ss-plan-card${featured ? " ss-plan-card-featured" : ""}`}
+    >
+      <h3 className="ss-plan-name">Sync — {card === "month" ? "monthly billing" : "yearly billing"}</h3>
       <p className="ss-plan-price">
-        {price}
+        {priceBig}
+        <span className="ss-plan-unit"> {priceUnit}</span>
+        {regular ? <s className="ss-plan-was"> {regular}</s> : null}
         {save ? <span className="ss-plan-save"> {save}</span> : null}
       </p>
-      <TrustLine count={count} />
-      <p className="ss-plan-note">{note} · auto-renews</p>
-      <p className="ss-plan-terms">{product === "sync-annual" ? "$36/year" : "$4/month"} — cancel anytime · <a href="/refund/">Cancellation and refund terms</a></p>
+      <p className="ss-plan-note">{priceNote}</p>
       <ul className="ss-plan-list">
-        <li>Access your week across synced devices</li>
-        <li>Automatic cloud backup of every schedule</li>
-        <li>Up to 10 synced devices</li>
-        <li>30 days of backup history</li>
+        {SYNC_FEATURES.map((f) => (
+          <li key={f}>{f}</li>
+        ))}
       </ul>
-      {product ? (
-        <a
-          className="ss-plan-cta ss-plan-cta-primary"
-          href={`/api/pay/checkout?plan=${tierId}&billing=${product === "sync-annual" ? "yearly" : "monthly"}`}
-          data-shipsite-checkout=""
-          data-product={tierId}
-        >
-          Start {title}
-        </a>
-      ) : (
-        <p className="ss-plan-soon" aria-live="polite">
-          Planned subscription
-        </p>
-      )}
-      <p className="ss-plan-trust ss-small">Cancel before the next renewal through the billing portal in your account. Your local schedules stay free.</p>
+      <a
+        className="ss-plan-cta ss-plan-cta-primary"
+        href={`/api/pay/checkout?plan=${tierId}&billing=${billing}`}
+        data-shipsite-checkout=""
+        data-product={tierId}
+        data-shipsite-cta=""
+        data-shipsite-moment="page"
+        data-shipsite-offer={tierId}
+      >
+        {button}
+      </a>
+      <p className="ss-plan-terms">
+        {card === "month"
+          ? "$1.99 for your first month, then $3.99/month. Cancel anytime."
+          : "$29.99 billed yearly, equivalent to $2.50/month. Cancel anytime."}{" "}
+        <a href="/refund/">Cancellation and refund terms</a>
+      </p>
     </article>
   );
 }
 
 export default function PricingPage() {
-  const count = useScheduleCount();
   const [period, setPeriod] = useState<"month" | "year">("month");
   useEffect(() => {
     document.documentElement.dataset.billing = period;
   }, [period]);
 
-  const yearlyCard = (
-    <SyncCard
-      product="sync-annual"
-      tierId="sync-annual"
-      title="Sync — yearly"
-      price="$36"
-      note="per year · equivalent to $3/month"
-      save="save 25%"
-      featured
-      count={count}
-    />
-  );
+  const trust = sections.find((s) => s.id === "checkout-trust");
 
   return (
     <>
@@ -152,13 +110,14 @@ export default function PricingPage() {
           <div className="ss-container">
             <h1 className="text-display">{pricing.h1}</h1>
             <p className="ss-body">{inlineRich(pricing.heroText)}</p>
-            <p className="ss-small">
-              Last updated <time dateTime={pricing.lastUpdated}>{pricing.lastUpdated}</time>
-            </p>
           </div>
         </div>
 
-        <Section id="plans" title="Free or Sync" lead="Free saves schedules on this device. Sync adds automatic cloud backup and access across devices.">
+        <Section
+          id="plans"
+          title="Free or Sync"
+          lead="Free saves schedules on this device. Sync adds automatic cloud backup and access across devices."
+        >
           <div className="ss-billing-toggle" role="group" aria-label="Billing period">
             <button
               type="button"
@@ -174,16 +133,14 @@ export default function PricingPage() {
               aria-pressed={period === "year"}
               onClick={() => setPeriod("year")}
             >
-              Yearly <span className="ss-toggle-hint">save 25%</span>
+              Yearly <span className="ss-toggle-hint">save 37%</span>
             </button>
           </div>
           <div className="ss-plan-grid" data-billing={period}>
             <article className="ss-plan-card">
               <h3 className="ss-plan-name">Free</h3>
               <p className="ss-plan-price">$0</p>
-              <TrustLine count={count} />
               <p className="ss-plan-note">For planning on one device</p>
-              <p className="ss-plan-terms">No sign-up, nothing to cancel · <a href="/refund/">Cancellation and refund terms</a></p>
               <ul className="ss-plan-list">
                 <li>Full offline editor, no account</li>
                 <li>Any number of local schedules</li>
@@ -193,29 +150,30 @@ export default function PricingPage() {
               <a className="ss-button ss-plan-button ss-button-block" href="/">
                 Build my schedule free
               </a>
+              <p className="ss-plan-terms">No sign-up, nothing to cancel · <a href="/refund/">Cancellation and refund terms</a></p>
             </article>
-            {period === "month" ? (
-              <>
-                <SyncCard
-                  product="sync"
-                  tierId="sync"
-                  title="Sync — monthly"
-                  price="$4"
-                  note="per month"
-                  featured
-                  count={count}
-                />
-                <noscript>{yearlyCard}</noscript>
-              </>
-            ) : yearlyCard}
+            <SyncCard
+              card="month"
+              tierId="sync"
+              billing="monthly"
+              priceBig="$1.99"
+              priceUnit="first month"
+              regular="$3.99"
+              priceNote="then $3.99/month"
+              button="Turn on Sync — $1.99 for your first month"
+              featured
+            />
+            <SyncCard
+              card="year"
+              tierId="sync-annual"
+              billing="yearly"
+              priceBig="$2.50"
+              priceUnit="/month"
+              priceNote="billed $29.99 yearly"
+              save="save 37%"
+              button="Turn on Sync — yearly"
+            />
           </div>
-            <p className="ss-cta-row">
-              <a className="ss-button" href="/">
-                {pricing.ctas.find((c) => !c.primary)?.label ?? "Build my schedule free"}
-              </a>
-            </p>
-            <TrustLine count={count} />
-
         </Section>
 
         {comparison && comparison.table ? (
@@ -251,17 +209,21 @@ export default function PricingPage() {
           </Section>
         ) : null}
 
-        <Section id="faq" title="Billing and cancellation">
-          <Faq items={faqItems.map((item) => ({ question: item.title ?? "", answer: paragraphs(item.body ?? ""), key: item.title }))} />
-        </Section>
+        {trust ? (
+          <Section id="checkout-trust" title={trust.title}>
+            <p className="ss-body">{trust.body ? inlineRich(trust.body) : null}</p>
+          </Section>
+        ) : null}
 
-        {sections
-          .filter((s) => s.id === "trust")
-          .map((s) => (
-            <Section key={s.id} id={s.id} title={s.title}>
-              <p className="ss-body">{s.body ? inlineRich(s.body) : null}</p>
-            </Section>
-          ))}
+        <Section id="faq" title="Billing and cancellation">
+          <Faq
+            items={faqItems.map((item) => ({
+              question: item.question,
+              answer: paragraphs(item.answer),
+              key: item.question,
+            }))}
+          />
+        </Section>
       </main>
       <SiteFooter />
     </>

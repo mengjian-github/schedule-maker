@@ -1,22 +1,23 @@
 {
-  "title": "Schedule Maker – Free Online Weekly Schedule Builder",
-  "description": "Build a weekly schedule online, free: add classes and shifts, flag overlaps, auto-place flexible items, print or export PNG and ICS. No signup, works offline.",
+  "title": "Schedule Maker – Plan Your Week: Classes, Shifts, Routines",
+  "description": "Build your week on a day/time grid: add recurring classes and shifts, see overlaps flagged red, fit flexible items into gaps, export PNG, ICS or print. No sign-up.",
   "brandName": "Schedule Maker",
-  "domain": "schedule-maker.shipsite-preview.dev",
+  "domain": "schedule-maker.com",
   "language": "en",
   "locales": [],
   "routes": [
     {
       "path": "/",
       "contentKey": "home",
-      "title": "Schedule Maker – Free Weekly Schedule Builder (No Sign-Up)",
-      "description": "Build a weekly schedule in your browser: lay out classes and shifts on a day/time grid, fix overlaps, and export print, PNG or ICS. Free, no account, works offline.",
+      "title": "Schedule Maker – Free Weekly Planner for Classes & Shifts",
+      "description": "Schedule Maker is a free weekly planner for classes, shifts and routines. Flag overlaps, place flexible items, print or export offline — no sign-up.",
       "index": true,
       "canonical": "/",
-      "navLabel": "Schedule Maker",
+      "navLabel": "Home",
       "role": "tool",
       "routeArchetype": "home_tool",
       "indexPolicy": "index",
+      "publicExposure": true,
       "routeCompositionRequired": true,
       "compositionIdOrTemplateFamily": null,
       "coverageMode": "direct_screen",
@@ -39,27 +40,55 @@
         "download",
         "replace_or_reset"
       ],
-      "copyContractRef": "copy:35b6e1daa8eaa50bfb3cf5a4eb3f5b559300c50d0b2bc5c902c12e9547ccc8c7",
+      "copyContractRef": "copy:dc486089b67105d8c9048aa0f2017b64e44dc2433ac7c5dd6b4cf0945b81e382",
       "verdict": "not_applicable",
+      "lastModified": "2026-12-27"
+    },
+    {
+      "path": "/guides/free-schedule-builder/",
+      "contentKey": "guides-free-schedule-builder",
+      "title": "Schedule Maker: Free Schedule Builder for Your Week",
+      "description": "Use a free schedule builder for classes and shifts: flag overlaps, fill open hours with flexible items, and export PNG or ICS offline with no account.",
+      "index": true,
+      "canonical": "/guides/free-schedule-builder/",
+      "navLabel": "Free Schedule Builder",
+      "role": "landing_variant",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
       "publicExposure": true,
-      "lastModified": "2026-12-15"
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/guides/free-schedule-builder/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "e38eb4bb2f17897815ef37639ad37353964f3053457763737fe0315fa8f1475b",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:e07b429c08e9ceb9fc66074139d3e735c9ecbe658db93cdc413502e36ed8c720",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-27"
     },
     {
       "path": "/pricing/",
       "contentKey": "pricing",
-      "title": "Pricing – Free & Sync Plans | Schedule Maker",
-      "description": "Schedule Maker is free to use with no account. Sync, with up to 10 devices and 30 days of backup history, is $4 a month or $36 a year.",
+      "title": "Schedule Maker Pricing – Free and Optional Sync",
+      "description": "Compare Schedule Maker Free with optional Sync plans for backup across devices. See monthly and yearly prices, limits, and cancellation terms.",
       "index": true,
       "canonical": "/pricing/",
       "navLabel": "Pricing",
       "role": "pricing",
       "routeArchetype": "pricing",
       "indexPolicy": "index",
+      "publicExposure": true,
       "routeCompositionRequired": true,
       "compositionIdOrTemplateFamily": "route:/pricing/",
       "coverageMode": "direct_screen",
       "representativeScreenId": null,
-      "designIrHash": "0697de9846aa2a824a30ac4e4e78c35ea65e79dfe78ca9938e9723f4f5e31b0b",
+      "designIrHash": "5315a7c1b35b8d4a8835273af264eb7e4273288742f0e5167ca5e2bdc7cf2f1b",
       "requiredStates": [
         "plans_ready",
         "checkout_unavailable_or_removed"
@@ -68,27 +97,27 @@
         "inspect_plan_limits",
         "select_plan_or_contact"
       ],
-      "copyContractRef": "copy:1e0e81d4eaa8cf5b5c274c3af2731ed717b45544bb0a77894027e0aa70f4b02e",
+      "copyContractRef": "copy:147f7cf4ddd7d61211f47be3a2575aa8f282d905f43de4d207b1736816b2d257",
       "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-15"
+      "lastModified": "2026-12-27"
     },
     {
       "path": "/contact/",
       "contentKey": "contact",
-      "title": "Contact Schedule Maker",
-      "description": "Contact Schedule Maker about a schedule problem, Sync, billing, privacy or deletion. See what to include so the owner can investigate and reply.",
+      "title": "Schedule Maker Contact – Questions, Bugs and Billing",
+      "description": "Contact Schedule Maker about a schedule result, a missing feature, Sync billing or a privacy request through the message form on this page.",
       "index": false,
       "canonical": "/contact/",
       "navLabel": "Contact",
       "role": "contact",
       "routeArchetype": "article_guide",
       "indexPolicy": "noindex",
+      "publicExposure": true,
       "routeCompositionRequired": true,
       "compositionIdOrTemplateFamily": "route:/contact/",
       "coverageMode": "inherited_template",
       "representativeScreenId": null,
-      "designIrHash": "8281628af1a586843725314c02b80c4ef647b7a9e2359e0da0c1879a66d6c9b3",
+      "designIrHash": "ab7c420709abbbee848520f3dcad84f17cad017a87f4a9f8e12b495b87c88ba1",
       "requiredStates": [
         "ready"
       ],
@@ -96,27 +125,27 @@
         "navigate_context",
         "follow_contextual_cta"
       ],
-      "copyContractRef": "copy:8939b21cf57bf6408800aa90a3c1e7056a158402bd328c55d13ac1a23d43ed54",
+      "copyContractRef": "copy:0ba46ee227aab8d4a9730a4d3471f0bd3902efd705dab72f553c6e045617ffc5",
       "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-15"
+      "lastModified": "2026-12-27"
     },
     {
       "path": "/privacy/",
       "contentKey": "privacy",
-      "title": "Privacy Policy – Schedule Maker",
-      "description": "How Schedule Maker keeps free schedules in your browser, handles contact messages and stores schedule data only when you opt into paid Sync.",
+      "title": "Schedule Maker Privacy Policy – Local and Sync Data",
+      "description": "Read how Schedule Maker handles local browser schedules, contact messages, optional paid Sync, exports and deletion requests.",
       "index": false,
       "canonical": "/privacy/",
       "navLabel": "Privacy",
       "role": "legal",
       "routeArchetype": "legal",
       "indexPolicy": "noindex",
+      "publicExposure": true,
       "routeCompositionRequired": true,
       "compositionIdOrTemplateFamily": "route:/privacy/",
       "coverageMode": "inherited_template",
       "representativeScreenId": null,
-      "designIrHash": "5db6d0c006e74c0f56e3c59be854a943860530f095f5a92df19f4f6feb46ab97",
+      "designIrHash": "7ba0f44e26e875d29b375daa255aeb7fad6aa0b02b7c3624d9bfa1b4cef69023",
       "requiredStates": [
         "ready"
       ],
@@ -124,27 +153,27 @@
         "navigate_document",
         "return_to_product"
       ],
-      "copyContractRef": "copy:575b0824a0f9e91bac4caba8c63100ee880a5bfcef3f09de49c735a4ab95c5ff",
+      "copyContractRef": "copy:2d37b21df0d3c5a84b1d9326a0ac8edfceca7a0429ae07193c9b775dc6af393b",
       "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-15"
+      "lastModified": "2026-12-27"
     },
     {
       "path": "/terms/",
       "contentKey": "terms",
-      "title": "Terms of Service – Schedule Maker",
-      "description": "The terms for using Schedule Maker's free local weekly builder and optional paid Sync, including exports, renewals, cancellation and acceptable use.",
+      "title": "Schedule Maker Terms of Service – Using the Builder",
+      "description": "Read the terms for using Schedule Maker, including local schedules, overlap checks, exported files, optional Sync subscriptions and acceptable use.",
       "index": false,
       "canonical": "/terms/",
       "navLabel": "Terms",
       "role": "legal",
       "routeArchetype": "legal",
       "indexPolicy": "noindex",
+      "publicExposure": true,
       "routeCompositionRequired": true,
       "compositionIdOrTemplateFamily": "route:/terms/",
       "coverageMode": "inherited_template",
       "representativeScreenId": null,
-      "designIrHash": "c1dc4403237334b979da4ab7efccf34bddc2aed28a92e3d1de84e60922a8f420",
+      "designIrHash": "a200eb8f2cc708e01a18cfa5e50292524d35d9c21fe2c96ac334733bf601e632",
       "requiredStates": [
         "ready"
       ],
@@ -152,26 +181,27 @@
         "navigate_document",
         "return_to_product"
       ],
-      "copyContractRef": "copy:74891d5349c3b8d13c13949d4c711df6e742b17d8f91eddc2ed1e3405f6a0964",
+      "copyContractRef": "copy:49141fbb985e9152d6bc3c65717dc98ea5d289deee604e9c2121b778dc761bcf",
       "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-15"
+      "lastModified": "2026-12-27"
     },
     {
       "path": "/cookies/",
       "contentKey": "cookies",
-      "title": "Cookie Policy – Schedule Maker",
-      "description": "How Schedule Maker distinguishes local schedule storage from essential cookies for Sync sessions and checkout, without analytics or advertising cookies.",
+      "title": "Schedule Maker Cookie Policy – Cookies and Local Storage",
+      "description": "Learn how Schedule Maker uses essential cookies and browser storage for local schedules, optional Sync and secure checkout.",
       "index": false,
       "canonical": "/cookies/",
-      "navLabel": "Cookie Policy – Schedule Maker",
+      "navLabel": "Cookies",
+      "role": "legal",
       "routeArchetype": "legal",
       "indexPolicy": "noindex",
+      "publicExposure": true,
       "routeCompositionRequired": true,
       "compositionIdOrTemplateFamily": "route:/cookies/",
       "coverageMode": "inherited_template",
       "representativeScreenId": null,
-      "designIrHash": "b89379271277a373505bf9682be2f7b12b876d6b4aa6efdf46bb2af7e1178649",
+      "designIrHash": "8add5a2d160c7caf5dd675fa73b3a20bd046fa05546ea022e0bd793da21bc95d",
       "requiredStates": [
         "ready"
       ],
@@ -179,26 +209,27 @@
         "navigate_document",
         "return_to_product"
       ],
-      "copyContractRef": "copy:0c503410d4b40e0fcc3ae73b9cbfd50352f3ad05a8b164f1bff452a8e0adf52d",
+      "copyContractRef": "copy:bc0a486e6c3e0cffa3384bf96c3a01a934660cf4f8a0daf5b7e125b4a33d315f",
       "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-15"
+      "lastModified": "2026-12-27"
     },
     {
       "path": "/refund/",
       "contentKey": "refund",
-      "title": "Refund Policy – Schedule Maker",
-      "description": "How to cancel Schedule Maker Sync, request a review of a duplicate or incorrect charge, and what happens when a refund is approved.",
+      "title": "Schedule Maker Refund and Cancellation Policy",
+      "description": "Read how to cancel Schedule Maker Sync, what happens after cancellation and how to request a review of a Sync charge.",
       "index": false,
       "canonical": "/refund/",
-      "navLabel": "Refund Policy – Schedule Maker",
+      "navLabel": "Refund Policy",
+      "role": "legal",
       "routeArchetype": "legal",
       "indexPolicy": "noindex",
+      "publicExposure": true,
       "routeCompositionRequired": true,
       "compositionIdOrTemplateFamily": "route:/refund/",
       "coverageMode": "inherited_template",
       "representativeScreenId": null,
-      "designIrHash": "a9e73b2aebb24c2c90e65f419a424b78b7cae5d6b273bae1912206cf5b5f1ad5",
+      "designIrHash": "be3cc092b91f9e62d68937febda10481d68e5e2a658ed3385556fdf5f65f65c7",
       "requiredStates": [
         "ready"
       ],
@@ -206,40 +237,32 @@
         "navigate_document",
         "return_to_product"
       ],
-      "copyContractRef": "copy:2958d38ca877af06fb3b5120346c584a0eea1b9c49f9b23a03e96cbf73d58753",
+      "copyContractRef": "copy:f2b7b471389cacee3a6fe96a304c680cd86f96972ca242330976b92de3b9c381",
       "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-15"
-    },
-    {
-      "path": "/guides/free-schedule-builder/",
-      "contentKey": "guides-free-schedule-builder",
-      "role": "guide",
-      "title": "Free Schedule Builder – Make a Weekly Schedule, No Sign-Up",
-      "description": "A step-by-step guide to building a weekly schedule in your browser with a free schedule builder: no account, works offline, exports print, PNG and ICS.",
-      "index": true,
-      "navLabel": "Free schedule builder",
-      "lastModified": "2026-12-25",
-      "canonical": "/guides/free-schedule-builder/"
+      "lastModified": "2026-12-27"
     }
   ],
   "nav": [
     {
-      "label": "Schedule",
+      "label": "Home",
       "href": "/"
     },
     {
       "label": "Pricing",
       "href": "/pricing/"
+    },
+    {
+      "label": "Free Schedule Builder",
+      "href": "/guides/free-schedule-builder/"
     }
   ],
   "navGroups": [],
   "navMore": [],
   "design": {
-    "background": "#f4c542",
-    "surface": "#ffffff",
-    "text": "#17211b",
-    "accent": "#075f52",
+    "background": "#ffffff",
+    "surface": "#f1f6f3",
+    "text": "#14231c",
+    "accent": "#0b7a4e",
     "font": "system-ui, sans-serif"
   },
   "visual": {
@@ -252,9 +275,7 @@
     "backgroundTexture": "",
     "dataDisplay": "",
     "iconLanguage": "",
-    "sectionSequence": [
-      "png-ics"
-    ],
+    "sectionSequence": [],
     "density": "comfortable",
     "motion": "subtle",
     "motionMotifs": [
@@ -263,55 +284,57 @@
       ""
     ],
     "typeScale": 1.4,
-    "headingWeight": 650,
+    "headingWeight": 600,
     "headingCase": "none",
-    "contentMeasure": 76,
-    "maxWidth": 1280,
+    "contentMeasure": 78,
+    "maxWidth": 1200,
     "colors": {
-      "background": "#f4c542",
-      "surface": "#ffffff",
-      "text": "#17211b",
-      "accent": "#075f52",
-      "secondary": "#3e4b44",
+      "background": "#ffffff",
+      "surface": "#f1f6f3",
+      "text": "#14231c",
+      "accent": "#0b7a4e",
+      "secondary": "#c81e2e",
       "gradient": {
         "angle": 195,
-        "from": "#d8b944",
-        "to": "#ada647"
+        "from": "#e2efea",
+        "to": "#b6d7ca"
       },
-      "font": "'Public Sans', sans-serif",
-      "headingFont": "'League Spartan', sans-serif"
+      "font": "'Barlow', system-ui, sans-serif",
+      "headingFont": "'Barlow Condensed', 'Barlow', system-ui, sans-serif"
     },
     "variantDefaults": {
       "hero": "",
       "tool": "",
+      "statusStrip": "",
+      "primary": "",
+      "secondary": "",
+      "input": "",
+      "select": "",
+      "slider": "",
+      "upload": "",
       "steps": "",
       "cards": "",
-      "table": "",
-      "faq": "",
-      "form": "",
-      "media": "",
-      "actions": ""
+      "table": ""
     },
     "aestheticDirection": "",
     "customDialect": {
       "space": {
-        "related": 0.9,
-        "group": 1,
-        "section": 1.1
+        "related": 1,
+        "group": 1.05,
+        "section": 1.15
       },
-      "headingTracking": "-0.02em",
-      "displayFloorBoost": 0.95,
+      "displayFloorBoost": 1,
       "textureOpacity": 0,
       "motion": {
         "duration": 0.8,
-        "distance": 0.6,
-        "ease": "cubic-bezier(0.3,0,0.2,1)"
+        "distance": 1,
+        "ease": "cubic-bezier(0.2,0,0,1)"
       }
     },
     "firstScreenBrief": "",
     "brandVoice": {
-      "headline": "Free time should find itself.",
-      "lede": "Add the fixed commitments; Schedule Maker places flexible routines around them and keeps the finished week on your device."
+      "headline": "See the clash before Monday.",
+      "lede": "Build your week on a clear grid, see every clash flagged red, and take it away to print, PNG or your phone's calendar."
     },
     "signatureObject": "",
     "subjectInventory": []
@@ -321,87 +344,112 @@
       "type": "shell",
       "children": [
         {
-          "type": "nav",
-          "variant": "金盏黄页眉：左标记与站名，链接紧凑成组，右端登录"
+          "type": "nav"
         },
         {
-          "type": "group",
-          "variant": "完整金盏黄工具台，工具不跨两种底色",
+          "type": "stack",
+          "variant": "首屏绿场：品牌绿从页眉连续铺到工具底部状态行，题名白色，工作台白色，短答白字置于工具之下",
           "children": [
             {
               "type": "hero",
-              "variant": "仅一行紧凑工具题名，无导语、徽章或图片",
+              "variant": "一行紧凑白色题名，贴内容左缘，无导语眉标徽章图片",
               "emphasis": "lead"
             },
             {
               "type": "tool",
-              "variant": "一体周网格工作台：添加栏与真实空周网格，结果原地更新",
-              "capability": "weekly-schedule-builder",
-              "motion": "弹性块嵌入虚线空格，冲突原因短促淡入"
+              "variant": "白色周表工作台横贯内容宽：左列加块表单（名称、类型、星期切换、Fixed/Flexible、起止）配唯一实心 Add t",
+              "capability": "weekly-grid"
             },
             {
-              "type": "toast",
-              "variant": "工具底边一行真实状态文本",
-              "label": "Ready for your first block."
+              "type": "statusStrip",
+              "variant": "工作台边界之内的底边一行 role=status，与 Undo、Export 同一行：空闲灰绿、成功品牌绿加粗、撞课与错",
+              "label": "Nothing saved yet — click a cell or fill the form to add your first block."
             }
           ]
+        },
+        {
+          "type": "steps",
+          "variant": "三个编号节拍，数字与正文同字号品牌绿，标题在上句在下",
+          "source": "weekly-grid-basics"
         },
         {
           "type": "row",
-          "variant": "固定优先方法跨栏：步骤为主，真实纸质计划时刻为辅",
           "children": [
             {
               "type": "group",
-              "span": 8,
+              "span": 7,
               "children": [
                 {
                   "type": "steps",
-                  "variant": "三个真实步骤，普通数字与正文同字号",
-                  "source": "how-it-works"
+                  "variant": "读红警告、解决再核对、撤销试改三个节拍",
+                  "source": "overlap-and-editing"
                 }
               ]
             },
             {
-              "type": "aside",
-              "span": 4,
+              "type": "group",
+              "span": 5,
               "children": [
                 {
                   "type": "media",
-                  "variant": "栏宽纸质周计划图，右上方形缺口",
-                  "source": "how-it-works"
+                  "variant": "代码绘制撞课图：周三列上 Biology 101 与 Lab 相叠，两块红色、相叠段压红带并写原因，与印记同一几何，无外",
+                  "label": "clash-figure"
                 }
               ]
             }
           ]
         },
         {
-          "type": "prose",
-          "variant": "三种输出做成同宽登记行，标题、说明、格式清单一处说清",
-          "source": "export"
+          "type": "cards",
+          "variant": "四个示例周作两列无框题文行，无图标砖",
+          "source": "workflow-examples"
         },
         {
-          "type": "prose",
-          "variant": "本机数据阅读段，隐私链接随原句，不另起重复说明",
-          "source": "your-data"
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 7,
+              "children": [
+                {
+                  "type": "steps",
+                  "variant": "PNG、打印、日历三个节拍",
+                  "source": "export-and-print"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 5,
+              "children": [
+                {
+                  "type": "media",
+                  "variant": "栏宽实拍图 12px 圆角无描边，图注小字置图下",
+                  "label": "printed-planner-photo"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "variant": "诚实边界行，整组落在浅绿灰色阶上，无框",
+          "source": "offline-privacy-limits"
+        },
+        {
+          "type": "cards",
+          "variant": "症状与修法行：标题点名症状，一句给修法",
+          "source": "troubleshooting-full-week"
+        },
+        {
+          "type": "actions",
+          "variant": "品牌绿收尾带上一条白色下划线工具动词链到本页 #tool，可点区 ≥44px",
+          "source": "back-to-tool",
+          "label": "Build your week now"
         },
         {
           "type": "faq",
-          "variant": "单列问上答下折叠，无框无底色"
-        },
-        {
-          "type": "group",
-          "variant": "唯一收尾，回到本页工具",
-          "children": [
-            {
-              "type": "prose",
-              "source": "start"
-            },
-            {
-              "type": "actions",
-              "variant": "下划线工具动词 Try a sample schedule，href=#tool，点击区至少44px",
-              "source": "start"
-            }
-          ]
+          "variant": "单列问上答下折叠，无框无底线，点击区 ≥44px"
         },
         {
           "type": "footer"
@@ -410,6 +458,92 @@
     }
   },
   "routeCompositions": {
+    "/guides/free-schedule-builder/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "stack",
+            "variant": "同一块首屏绿场：白色题名、同一套白色工作台、状态行",
+            "children": [
+              {
+                "type": "hero",
+                "emphasis": "lead"
+              },
+              {
+                "type": "tool",
+                "variant": "同一套周表工作台，预设为空表起步，按本页流程使用",
+                "capability": "weekly-grid"
+              },
+              {
+                "type": "statusStrip"
+              }
+            ]
+          },
+          {
+            "type": "steps",
+            "variant": "七个编号节拍",
+            "source": "free-workflow-steps"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "steps",
+                    "variant": "示例周三个节拍与其表格：表头下 2px 墨线，偶数行浅底，数字等宽",
+                    "source": "worked-week-example"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "media",
+                    "variant": "代码绘制的示例周网格：固定块与弹性块，一处红色撞课，与工具网格同一几何",
+                    "label": "worked-week-figure"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "variant": "无框题文行",
+            "source": "offline-privacy-storage"
+          },
+          {
+            "type": "table",
+            "variant": "对照表：表头下 2px 墨线，偶数行浅绿灰底，手机改为带标签行卡",
+            "source": "privacy-export-comparison"
+          },
+          {
+            "type": "cards",
+            "variant": "症状与修法行",
+            "source": "troubleshooting-limits"
+          },
+          {
+            "type": "actions",
+            "source": "back-to-tool",
+            "label": "Build your week now"
+          },
+          {
+            "type": "faq"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
     "/pricing/": {
       "root": {
         "type": "shell",
@@ -419,45 +553,27 @@
           },
           {
             "type": "hero",
-            "variant": "一行 Pricing 与冻结导语，不放图片"
+            "variant": "绿场上一行题名加一句导语，白字；导语下三个链接式 CTA，不做成实心按钮",
+            "emphasis": "lead"
           },
           {
             "type": "cards",
-            "variant": "同一 Plans 包住 Free 与 Sync 月/年变体；Sync 深绿顶脊与唯一实心结账动作",
+            "variant": "月付/年付切换在上，Free 与 Sync 两卡并排：Free 白卡细边轮廓按钮；Sync 推荐卡品牌绿顶带与唯一实心结",
             "source": "plans"
           },
           {
             "type": "table",
-            "variant": "首列功能身份，Sync 列轻微色阶强调，数字等宽",
-            "source": "comparison",
-            "mobilePresentation": "cards"
+            "variant": "对照表按小标题分组，推荐列淡绿底，手机改为带标签行卡",
+            "source": "compare"
           },
           {
-            "type": "row",
-            "children": [
-              {
-                "type": "group",
-                "span": 8,
-                "children": [
-                  {
-                    "type": "faq",
-                    "variant": "单列折叠",
-                    "source": "faq"
-                  }
-                ]
-              },
-              {
-                "type": "aside",
-                "span": 4,
-                "children": [
-                  {
-                    "type": "prose",
-                    "variant": "结账与退款信任说明，外链清楚",
-                    "source": "trust"
-                  }
-                ]
-              }
-            ]
+            "type": "prose",
+            "variant": "支付标识与一行信任说明：随时取消、退款政策链接",
+            "source": "checkout-trust"
+          },
+          {
+            "type": "faq",
+            "variant": "折叠问答：取消、续费、退款"
           },
           {
             "type": "footer"
@@ -473,74 +589,21 @@
             "type": "nav"
           },
           {
-            "type": "group",
-            "variant": "联系开篇与可达表单同屏",
-            "children": [
-              {
-                "type": "hero",
-                "variant": "Contact 标题、冻结导语与 Open schedule builder 动作"
-              },
-              {
-                "type": "form",
-                "variant": "data-shipsite-contact；Send message；真实状态行；失败保留输入",
-                "capability": "contact-message",
-                "children": [
-                  {
-                    "type": "input",
-                    "label": "Name",
-                    "name": "name",
-                    "inputType": "text"
-                  },
-                  {
-                    "type": "input",
-                    "label": "Reply address (optional)",
-                    "name": "reply-email",
-                    "inputType": "email"
-                  },
-                  {
-                    "type": "select",
-                    "label": "Topic",
-                    "name": "topic",
-                    "required": true,
-                    "options": [
-                      "Schedule problem",
-                      "Sync or billing",
-                      "Privacy or deletion",
-                      "Other question"
-                    ]
-                  },
-                  {
-                    "type": "textarea",
-                    "label": "Message",
-                    "name": "message",
-                    "required": true
-                  }
-                ]
-              }
-            ]
+            "type": "hero",
+            "variant": "绿场上一行题名加一句说明，导语下 Return to the schedule maker 下划线链接",
+            "emphasis": "lead"
           },
           {
             "type": "row",
             "children": [
               {
                 "type": "group",
-                "span": 6,
+                "span": 5,
                 "children": [
                   {
                     "type": "cards",
-                    "variant": "按冻结清单组成带标签条目，不增 FAQ",
-                    "source": "report-a-problem"
-                  }
-                ]
-              },
-              {
-                "type": "group",
-                "span": 6,
-                "children": [
-                  {
-                    "type": "cards",
-                    "variant": "计划与数据请求组成带标签条目",
-                    "source": "plans-and-data-requests"
+                    "variant": "该发什么：无框题文行",
+                    "source": "topics"
                   }
                 ]
               }
@@ -548,8 +611,13 @@
           },
           {
             "type": "prose",
-            "variant": "回复时间与范围放在表单之后",
-            "source": "replies-and-scope"
+            "variant": "回复时间与联系方式，行长受控",
+            "source": "details"
+          },
+          {
+            "type": "table",
+            "variant": "两行限制表，手机改为带标签行卡",
+            "source": "limits"
           },
           {
             "type": "footer"
@@ -566,29 +634,19 @@
           },
           {
             "type": "hero",
-            "variant": "Privacy Policy 与冻结导语"
+            "emphasis": "lead"
           },
           {
-            "type": "group",
-            "variant": "居中法律阅读栏，保持完整顺序",
-            "children": [
-              {
-                "type": "prose",
-                "source": "local-schedule-data"
-              },
-              {
-                "type": "prose",
-                "source": "exports-and-deletion"
-              },
-              {
-                "type": "prose",
-                "source": "contact-sync-and-payment"
-              },
-              {
-                "type": "prose",
-                "source": "your-choices-and-rights"
-              }
-            ]
+            "type": "prose",
+            "source": "local-data"
+          },
+          {
+            "type": "prose",
+            "source": "server-data"
+          },
+          {
+            "type": "prose",
+            "source": "exports-rights"
           },
           {
             "type": "footer"
@@ -605,37 +663,23 @@
           },
           {
             "type": "hero",
-            "variant": "Terms of Service 与冻结导语"
+            "emphasis": "lead"
           },
           {
-            "type": "group",
-            "variant": "居中法律阅读栏，保持完整顺序",
-            "children": [
-              {
-                "type": "prose",
-                "source": "the-service"
-              },
-              {
-                "type": "prose",
-                "source": "your-local-schedule"
-              },
-              {
-                "type": "prose",
-                "source": "paid-sync"
-              },
-              {
-                "type": "prose",
-                "source": "acceptable-use"
-              },
-              {
-                "type": "prose",
-                "source": "service-boundaries"
-              },
-              {
-                "type": "prose",
-                "source": "changes-and-questions"
-              }
-            ]
+            "type": "prose",
+            "source": "service"
+          },
+          {
+            "type": "prose",
+            "source": "responsibility"
+          },
+          {
+            "type": "prose",
+            "source": "paid-sync"
+          },
+          {
+            "type": "prose",
+            "source": "acceptable-use"
           },
           {
             "type": "footer"
@@ -652,25 +696,19 @@
           },
           {
             "type": "hero",
-            "variant": "Cookie Policy 与冻结导语"
+            "emphasis": "lead"
           },
           {
-            "type": "group",
-            "variant": "居中法律阅读栏，保持完整顺序",
-            "children": [
-              {
-                "type": "prose",
-                "source": "essential-storage"
-              },
-              {
-                "type": "prose",
-                "source": "no-tracking-cookies"
-              },
-              {
-                "type": "prose",
-                "source": "managing-storage"
-              }
-            ]
+            "type": "prose",
+            "source": "local-storage"
+          },
+          {
+            "type": "prose",
+            "source": "essential-cookies"
+          },
+          {
+            "type": "prose",
+            "source": "checkout-browser"
           },
           {
             "type": "footer"
@@ -687,29 +725,19 @@
           },
           {
             "type": "hero",
-            "variant": "Refund Policy 与冻结导语"
+            "emphasis": "lead"
           },
           {
-            "type": "group",
-            "variant": "居中法律阅读栏，保持完整顺序",
-            "children": [
-              {
-                "type": "prose",
-                "source": "cancel-renewal"
-              },
-              {
-                "type": "prose",
-                "source": "request-a-review"
-              },
-              {
-                "type": "prose",
-                "source": "what-to-include"
-              },
-              {
-                "type": "prose",
-                "source": "after-a-decision"
-              }
-            ]
+            "type": "prose",
+            "source": "cancel"
+          },
+          {
+            "type": "prose",
+            "source": "review"
+          },
+          {
+            "type": "prose",
+            "source": "outcome"
           },
           {
             "type": "footer"
@@ -722,132 +750,178 @@
     {
       "id": "contact-message",
       "title": "Contact message",
-      "summary": "在浏览器修剪消息并验证必填项；真实送达由带 data-shipsite-contact 的平台联系表单完成，失败保留输入。",
+      "summary": "The contact form on /contact/: the visitor's name, reply address, topic and message are checked and tidied in the browser (outer whitespace trimmed, runs of spaces collapsed in the message) before the site's own contact endpoint sends them;",
       "operation": "text-transform",
       "params": {
         "pipeline": [
-          "trim"
+          "trim",
+          "collapse-whitespace"
         ],
         "sourceInput": "message"
       },
       "execution": "client",
       "privacy": "in-browser",
-      "privacyNote": "The contact form stores the message and any reply address on the site backend so the owner can respond. Schedule titles and times are not needed.",
+      "privacyNote": "Your message, name and reply address go to the site's own contact endpoint and nowhere else; nothing is saved in this browser.",
       "inputs": [
         {
           "id": "name",
           "kind": "text",
-          "label": "Name"
+          "label": "Your name",
+          "placeholder": "Alex Rivera",
+          "required": true
         },
         {
           "id": "reply-email",
           "kind": "text",
-          "label": "Reply address (optional)"
+          "label": "Reply email",
+          "placeholder": "you@example.com",
+          "required": true
+        },
+        {
+          "id": "topic",
+          "kind": "select",
+          "label": "What is this about",
+          "required": true,
+          "options": [
+            {
+              "value": "schedule-result",
+              "label": "A schedule result"
+            },
+            {
+              "value": "missing-feature",
+              "label": "A missing feature"
+            },
+            {
+              "value": "sync-billing",
+              "label": "Sync billing"
+            },
+            {
+              "value": "privacy-request",
+              "label": "A privacy request"
+            },
+            {
+              "value": "other",
+              "label": "Something else"
+            }
+          ]
         },
         {
           "id": "message",
           "kind": "text",
           "label": "Message",
-          "required": true
+          "placeholder": "What happened, and what did you expect?",
+          "required": true,
+          "multiline": true
         }
       ],
       "outputs": [
         {
           "kind": "text",
-          "label": "Delivery status"
+          "label": "Your message, as it will be sent"
         }
       ],
       "states": {
-        "idle": "Write your message.",
-        "working": "Sending your message…",
-        "success": "Your message has been sent.",
-        "error": "Your message could not be sent. Your text is still here; please try again.",
-        "empty": "Write a message before sending."
+        "idle": "The form waits with empty fields and a Send button that is not ready.",
+        "working": "Sending — the button reads 'Sending…' and cannot be pressed again.",
+        "success": "Sent — the status line says the message was sent and when to expect an answer.",
+        "error": "Not sent — the status line names the empty or invalid field and keeps what was typed.",
+        "empty": "No result yet"
       },
       "validation": [
         {
-          "id": "message-required",
-          "rule": "trim(message).length 0",
-          "message": "Write a message before sending."
+          "id": "email-shape",
+          "rule": "reply_email contains an @ and a dot after it",
+          "message": "Enter an email address we can reply to."
         },
         {
-          "id": "reply-email-valid",
-          "rule": "reply_email is empty or a valid email address",
-          "message": "Check the reply address or leave it blank."
+          "id": "message-length",
+          "rule": "message is at least 10 characters after trimming",
+          "message": "Tell us a little more — at least a sentence."
         }
       ],
       "limits": {
         "maxInputBytes": 20000,
-        "notes": "Messages are limited to 20,000 bytes; no attachments or schedule content are required."
+        "notes": "One message per submit; nothing is kept in the browser."
       },
       "telemetry": [
-        "contact-message-run"
+        "contact-sent",
+        "contact-failed"
       ]
     }
   ],
   "toolSpecs": [
     {
-      "id": "weekly-schedule-builder",
-      "title": "Weekly schedule builder",
+      "id": "weekly-grid",
+      "title": "Weekly schedule grid",
       "jtbd": "Visitor edits a weekly day/time grid: adds recurring class, shift and routine blocks; overlaps are flagged red with the reason; flexible items auto-fill free slots by local rules; saves locally; exports print, PNG and ICS offline.",
       "inputs": [
         {
-          "id": "schedule-title",
+          "id": "block-name",
           "kind": "text",
-          "label": "Schedule name",
-          "placeholder": "My week"
-        },
-        {
-          "id": "block-title",
-          "kind": "text",
-          "label": "Class, shift or routine",
-          "placeholder": "e.g. Chemistry",
+          "label": "Name",
+          "placeholder": "Biology 101",
           "required": true
-        },
-        {
-          "id": "day",
-          "kind": "select",
-          "label": "Day",
-          "required": true,
-          "options": [
-            {
-              "value": "Any day",
-              "label": "Any day"
-            },
-            {
-              "value": "Monday",
-              "label": "Monday"
-            },
-            {
-              "value": "Tuesday",
-              "label": "Tuesday"
-            },
-            {
-              "value": "Wednesday",
-              "label": "Wednesday"
-            },
-            {
-              "value": "Thursday",
-              "label": "Thursday"
-            },
-            {
-              "value": "Friday",
-              "label": "Friday"
-            },
-            {
-              "value": "Saturday",
-              "label": "Saturday"
-            },
-            {
-              "value": "Sunday",
-              "label": "Sunday"
-            }
-          ]
         },
         {
           "id": "block-type",
           "kind": "select",
-          "label": "Time type",
+          "label": "Type",
+          "required": true,
+          "options": [
+            {
+              "value": "class",
+              "label": "Class"
+            },
+            {
+              "value": "shift",
+              "label": "Shift"
+            },
+            {
+              "value": "routine",
+              "label": "Routine"
+            }
+          ]
+        },
+        {
+          "id": "block-days",
+          "kind": "select",
+          "label": "Days",
+          "required": true,
+          "options": [
+            {
+              "value": "mon",
+              "label": "Mon"
+            },
+            {
+              "value": "tue",
+              "label": "Tue"
+            },
+            {
+              "value": "wed",
+              "label": "Wed"
+            },
+            {
+              "value": "thu",
+              "label": "Thu"
+            },
+            {
+              "value": "fri",
+              "label": "Fri"
+            },
+            {
+              "value": "sat",
+              "label": "Sat"
+            },
+            {
+              "value": "sun",
+              "label": "Sun"
+            }
+          ]
+        },
+        {
+          "id": "block-mode",
+          "kind": "select",
+          "label": "Time",
           "required": true,
           "options": [
             {
@@ -856,329 +930,447 @@
             },
             {
               "value": "flexible",
-              "label": "Flexible — find a slot"
+              "label": "Flexible"
             }
           ]
         },
         {
-          "id": "start",
+          "id": "start-time",
           "kind": "text",
-          "label": "Start time",
-          "placeholder": "09:00"
+          "label": "Start",
+          "placeholder": "9:00 AM",
+          "required": true
         },
         {
-          "id": "end",
+          "id": "end-time",
           "kind": "text",
-          "label": "End time",
-          "placeholder": "10:00"
+          "label": "End",
+          "placeholder": "10:30 AM",
+          "required": true
         },
         {
-          "id": "duration-minutes",
+          "id": "flexible-length",
           "kind": "number",
-          "label": "Duration in minutes",
+          "label": "Length (minutes)",
           "placeholder": "60"
         },
         {
-          "id": "window-start",
-          "kind": "text",
-          "label": "Earliest start",
-          "placeholder": "08:00"
-        },
-        {
-          "id": "window-end",
-          "kind": "text",
-          "label": "Latest end",
-          "placeholder": "18:00"
-        },
-        {
-          "id": "repeat",
+          "id": "day-start",
           "kind": "select",
-          "label": "Repeats",
-          "required": true,
+          "label": "Day starts",
           "options": [
             {
-              "value": "every-week",
-              "label": "Every week"
+              "value": "7",
+              "label": "7:00 AM"
             },
             {
-              "value": "this-week",
-              "label": "This week only"
+              "value": "8",
+              "label": "8:00 AM"
+            },
+            {
+              "value": "9",
+              "label": "9:00 AM"
             }
           ]
         },
         {
-          "id": "occurrences",
-          "kind": "number",
-          "label": "Times per week",
-          "placeholder": "1"
-        },
-        {
-          "id": "week-start",
+          "id": "day-end",
           "kind": "select",
-          "label": "Week starts on",
+          "label": "Day ends",
           "options": [
             {
-              "value": "Monday",
-              "label": "Monday"
+              "value": "18",
+              "label": "6:00 PM"
             },
             {
-              "value": "Sunday",
-              "label": "Sunday"
+              "value": "20",
+              "label": "8:00 PM"
+            },
+            {
+              "value": "22",
+              "label": "10:00 PM"
             }
           ]
         },
         {
-          "id": "paper-size",
+          "id": "weekend",
           "kind": "select",
-          "label": "Paper size",
+          "label": "Weekend",
           "options": [
             {
-              "value": "A4",
-              "label": "A4"
+              "value": "shown",
+              "label": "Shown"
             },
             {
-              "value": "Letter",
+              "value": "hidden",
+              "label": "Hidden"
+            }
+          ]
+        },
+        {
+          "id": "paper",
+          "kind": "select",
+          "label": "Paper",
+          "options": [
+            {
+              "value": "letter",
               "label": "US Letter"
+            },
+            {
+              "value": "a4",
+              "label": "A4"
+            }
+          ]
+        },
+        {
+          "id": "color",
+          "kind": "select",
+          "label": "Colour",
+          "options": [
+            {
+              "value": "class",
+              "label": "Yellow"
+            },
+            {
+              "value": "shift",
+              "label": "Sky"
+            },
+            {
+              "value": "routine",
+              "label": "Pink"
+            },
+            {
+              "value": "mint",
+              "label": "Mint"
             }
           ]
         }
       ],
       "output": {
-        "label": "Your weekly schedule",
-        "description": "A live Monday–Sunday or Sunday–Saturday grid, an accessible chronological summary and a saved-state line. Every control uses its declared input id as a data-input attribute. The primary is [data-actio"
+        "label": "The week grid, its blocks and a status line",
+        "description": "Inputs render with id = input id; days are toggle buttons [data-day=mon…sun] with aria-pressed; the primary button is [data-primary]; blocks are [data-block] with data-kind, data-day and data-slot, dr"
       },
       "acceptance": [
         {
-          "id": "fixed-block-save-and-export",
+          "id": "recurring-class-three-days",
           "given": {
-            "schedule-title": "Fall term",
-            "block-title": "Biology",
-            "day": "Monday",
-            "block-type": "fixed",
-            "start": "09:00",
-            "end": "10:15",
-            "repeat": "every-week",
-            "week-start": "Monday",
-            "paper-size": "Letter"
+            "block-name": "Biology 101",
+            "block-type": "class",
+            "block-mode": "fixed",
+            "start-time": "9:00 AM",
+            "end-time": "10:30 AM"
           },
           "expect": [
             {
               "kind": "contains",
-              "value": "Biology — Monday 9:00 AM–10:15 AM"
+              "value": "Biology 101"
             }
           ],
           "actions": [
             {
               "do": "click",
-              "target": "[data-action=add-block]"
+              "target": "[data-day=mon]"
             },
             {
-              "do": "wait-for",
-              "target": "[data-save-state]",
-              "attr": "data-state",
-              "value": "saved",
-              "timeoutMs": 8000
+              "do": "click",
+              "target": "[data-day=wed]"
             },
             {
-              "do": "assert-text",
-              "target": "[data-tool-output]",
-              "contains": "Biology — Monday 9:00 AM–10:15 AM"
+              "do": "click",
+              "target": "[data-day=fri]"
+            },
+            {
+              "do": "click",
+              "target": "[data-primary]"
             },
             {
               "do": "assert-count",
-              "target": "[data-schedule-block]",
-              "min": 1,
-              "max": 1
-            },
-            {
-              "do": "download",
-              "target": "[data-action=export-png]",
-              "type": "png"
-            }
-          ],
-          "expectedState": "success"
-        },
-        {
-          "id": "overlap-reason",
-          "given": {
-            "schedule-title": "Fall term",
-            "block-title": "Biology",
-            "day": "Monday",
-            "block-type": "fixed",
-            "start": "09:00",
-            "end": "10:15",
-            "repeat": "every-week",
-            "week-start": "Monday",
-            "paper-size": "A4"
-          },
-          "expect": [
-            {
-              "kind": "contains",
-              "value": "Chemistry overlaps Biology on Monday, 9:30 AM–10:15 AM."
-            }
-          ],
-          "actions": [
-            {
-              "do": "click",
-              "target": "[data-action=add-block]"
-            },
-            {
-              "do": "type",
-              "target": "[data-input=block_title]",
-              "text": "Chemistry"
-            },
-            {
-              "do": "type",
-              "target": "[data-input=start]",
-              "text": "09:30"
-            },
-            {
-              "do": "type",
-              "target": "[data-input=end]",
-              "text": "11:00"
-            },
-            {
-              "do": "click",
-              "target": "[data-action=add-block]"
-            },
-            {
-              "do": "assert-text",
-              "target": "[data-tool-output]",
-              "contains": "Chemistry overlaps Biology on Monday, 9:30 AM–10:15 AM."
-            },
-            {
-              "do": "assert-count",
-              "target": "[data-schedule-block]",
-              "min": 2,
-              "max": 2
-            }
-          ],
-          "expectedState": "success"
-        },
-        {
-          "id": "flexible-first-fit",
-          "given": {
-            "block-title": "Biology",
-            "day": "Monday",
-            "block-type": "fixed",
-            "start": "09:00",
-            "end": "10:15",
-            "repeat": "every-week",
-            "week-start": "Monday",
-            "paper-size": "A4"
-          },
-          "expect": [
-            {
-              "kind": "contains",
-              "value": "Study — Monday 10:30 AM–11:30 AM"
-            }
-          ],
-          "actions": [
-            {
-              "do": "click",
-              "target": "[data-action=add-block]"
-            },
-            {
-              "do": "type",
-              "target": "[data-input=block_title]",
-              "text": "Study"
-            },
-            {
-              "do": "select",
-              "target": "[data-input=block_type]",
-              "value": "flexible"
-            },
-            {
-              "do": "type",
-              "target": "[data-input=duration_minutes]",
-              "text": "60"
-            },
-            {
-              "do": "type",
-              "target": "[data-input=window_start]",
-              "text": "09:00"
-            },
-            {
-              "do": "type",
-              "target": "[data-input=window_end]",
-              "text": "12:00"
-            },
-            {
-              "do": "click",
-              "target": "[data-action=add-block]"
+              "target": "[data-block]",
+              "min": 3,
+              "max": 3
             },
             {
               "do": "assert-text",
               "target": "[data-tool-status]",
-              "contains": "Placed Study after the 15-minute gap"
+              "contains": "Saved on this device"
+            },
+            {
+              "do": "click",
+              "target": "[data-action=undo]"
             },
             {
               "do": "assert-count",
-              "target": "[data-schedule-block]",
+              "target": "[data-block]",
+              "min": 0,
+              "max": 0
+            }
+          ]
+        },
+        {
+          "id": "overlap-flagged-with-reason",
+          "given": {
+            "block-name": "Biology",
+            "block-type": "class",
+            "block-mode": "fixed",
+            "start-time": "9:00 AM",
+            "end-time": "10:30 AM"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "overlaps"
+            }
+          ],
+          "actions": [
+            {
+              "do": "click",
+              "target": "[data-day=mon]"
+            },
+            {
+              "do": "click",
+              "target": "[data-primary]"
+            },
+            {
+              "do": "type",
+              "target": "#block_name",
+              "text": "Chemistry"
+            },
+            {
+              "do": "type",
+              "target": "#start_time",
+              "text": "9:30 AM"
+            },
+            {
+              "do": "type",
+              "target": "#end_time",
+              "text": "10:15 AM"
+            },
+            {
+              "do": "click",
+              "target": "[data-day=mon]"
+            },
+            {
+              "do": "click",
+              "target": "[data-primary]"
+            },
+            {
+              "do": "assert-text",
+              "target": "[data-tool-status]",
+              "contains": "Chemistry overlaps Biology on Monday, 9:30 AM–10:15 AM"
+            },
+            {
+              "do": "assert-count",
+              "target": "[data-block][data-flag=overlap]",
               "min": 2,
               "max": 2
             }
-          ],
-          "expectedState": "success"
+          ]
         },
         {
-          "id": "end-before-start",
+          "id": "flexible-placed-in-earliest-gap",
           "given": {
-            "block-title": "Morning shift",
-            "day": "Tuesday",
-            "block-type": "fixed",
-            "start": "09:00",
-            "end": "08:00",
-            "repeat": "every-week",
-            "week-start": "Monday",
-            "paper-size": "A4"
+            "block-name": "Lab",
+            "block-type": "class",
+            "block-mode": "fixed",
+            "start-time": "12:00 PM",
+            "end-time": "1:30 PM"
           },
           "expect": [
             {
               "kind": "contains",
-              "value": "End time must be after start time."
+              "value": "Study placed Monday"
             }
           ],
           "actions": [
             {
               "do": "click",
-              "target": "[data-action=add-block]"
+              "target": "[data-day=mon]"
+            },
+            {
+              "do": "click",
+              "target": "[data-primary]"
+            },
+            {
+              "do": "type",
+              "target": "#block_name",
+              "text": "Study"
+            },
+            {
+              "do": "select",
+              "target": "#block_type",
+              "value": "routine"
+            },
+            {
+              "do": "select",
+              "target": "#block_mode",
+              "value": "flexible"
+            },
+            {
+              "do": "type",
+              "target": "#start_time",
+              "text": "12:00 PM"
+            },
+            {
+              "do": "type",
+              "target": "#end_time",
+              "text": "4:00 PM"
+            },
+            {
+              "do": "type",
+              "target": "#flexible_length",
+              "text": "90"
+            },
+            {
+              "do": "click",
+              "target": "[data-day=mon]"
+            },
+            {
+              "do": "click",
+              "target": "[data-primary]"
+            },
+            {
+              "do": "assert-text",
+              "target": "[data-tool-status]",
+              "contains": "Study placed Monday 1:30 PM–3:00 PM"
+            },
+            {
+              "do": "assert-attr",
+              "target": "[data-block][data-kind=flexible]",
+              "attr": "data-slot",
+              "equals": "1:30 PM–3:00 PM"
             }
-          ],
-          "expectedState": "error"
+          ]
         },
         {
-          "id": "no-free-slot",
+          "id": "flexible-no-free-slot",
           "given": {
-            "block-title": "Study",
-            "day": "Monday",
-            "block-type": "flexible",
-            "duration-minutes": "120",
-            "window-start": "09:00",
-            "window-end": "10:00",
-            "occurrences": "1",
-            "repeat": "every-week",
-            "week-start": "Monday",
-            "paper-size": "A4"
+            "block-name": "Lecture",
+            "block-type": "class",
+            "block-mode": "fixed",
+            "start-time": "9:00 AM",
+            "end-time": "10:30 AM"
           },
           "expect": [
             {
               "kind": "contains",
-              "value": "No free slot fits a 120-minute block inside 9:00 AM–10:00 AM."
+              "value": "No free 60-min slot"
             }
           ],
           "actions": [
             {
               "do": "click",
-              "target": "[data-action=add-block]"
+              "target": "[data-day=mon]"
+            },
+            {
+              "do": "click",
+              "target": "[data-primary]"
+            },
+            {
+              "do": "type",
+              "target": "#block_name",
+              "text": "Reading"
+            },
+            {
+              "do": "select",
+              "target": "#block_type",
+              "value": "routine"
+            },
+            {
+              "do": "select",
+              "target": "#block_mode",
+              "value": "flexible"
+            },
+            {
+              "do": "type",
+              "target": "#start_time",
+              "text": "9:00 AM"
+            },
+            {
+              "do": "type",
+              "target": "#end_time",
+              "text": "11:00 AM"
+            },
+            {
+              "do": "type",
+              "target": "#flexible_length",
+              "text": "60"
+            },
+            {
+              "do": "click",
+              "target": "[data-day=mon]"
+            },
+            {
+              "do": "click",
+              "target": "[data-primary]"
+            },
+            {
+              "do": "assert-text",
+              "target": "[data-tool-status]",
+              "contains": "No free 60-min slot between 9:00 AM and 11:00 AM on Monday — widen the window or shorten the item"
+            },
+            {
+              "do": "assert-count",
+              "target": "[data-block]",
+              "min": 1,
+              "max": 1
             }
           ],
           "expectedState": "error"
+        },
+        {
+          "id": "export-png-and-ics",
+          "given": {
+            "block-name": "Shift",
+            "block-type": "shift",
+            "block-mode": "fixed",
+            "start-time": "2:00 PM",
+            "end-time": "6:00 PM"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "downloaded"
+            }
+          ],
+          "actions": [
+            {
+              "do": "click",
+              "target": "[data-day=sat]"
+            },
+            {
+              "do": "click",
+              "target": "[data-day=sun]"
+            },
+            {
+              "do": "click",
+              "target": "[data-primary]"
+            },
+            {
+              "do": "download",
+              "target": "[data-export=png]",
+              "type": "png"
+            },
+            {
+              "do": "assert-text",
+              "target": "[data-tool-status]",
+              "contains": "Image downloaded"
+            },
+            {
+              "do": "download",
+              "target": "[data-export=ics]",
+              "type": "ics"
+            },
+            {
+              "do": "assert-text",
+              "target": "[data-tool-status]",
+              "contains": "Calendar file downloaded"
+            }
+          ]
         }
       ],
       "execution": "client",
       "privacy": "in-browser",
-      "privacyNote": "Free schedules, edits and exports stay in this browser and are saved in IndexedDB on this device. Nothing in the schedule is uploaded. Schedule content is stored remotely only after a visitor explicit"
+      "privacyNote": "Blocks, overlaps, flexible placement and all three exports are computed on the device and saved in this browser's local storage; nothing is uploaded, no account is needed, and after the first load the"
     }
   ],
   "runtimeRequirements": {
@@ -1188,20 +1380,21 @@
       "Visitor edits a weekly day/time grid: adds recurring class, shift and routine blocks; overlaps are flagged red with the reason; flexible items auto-fill free slots by local rules; saves locally; exports print, PNG and ICS offline."
     ],
     "requiresAuth": true,
-    "requiresBilling": true
+    "requiresBilling": false
   },
-  "publicSalesAllowed": true,
+  "publicSalesAllowed": false,
+  "freeFirstLaunch": null,
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
   },
-  "demandSelectionHash": "4282c545773989395dab74b35cc2afadc389573c88655cfa47b030e72380d5f2",
+  "demandSelectionHash": "ece5f80da1187a24a43374a03f9dea860a3bc7a5e37149288a3c61ae1168d009",
   "assetPlan": [
     {
       "path": "/images/planning-week-in-library.png",
-      "subject": "",
+      "subject": "Overhead view of a student's hands filling in a printed weekly planner grid on a clipboard",
       "purpose": "",
-      "alt": "A student writing fixed classes into a paper weekly planner at a library table.",
+      "alt": "A student's hands filling in a printed weekly planner grid on a clipboard at a library desk",
       "source": "https://images.pexels.com/photos/5538326/pexels-photo-5538326.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
       "sourcePage": "https://www.pexels.com/photo/crop-black-woman-writing-report-5538326/",
       "license": "pexels-license",
@@ -1209,19 +1402,19 @@
       "kind": "decorative",
       "role": "section-media",
       "route": "/",
-      "sectionId": "how-it-works",
+      "sectionId": "export-and-print",
       "recordKey": null,
       "generatedSvg": null,
       "generationPrompt": null,
       "fallbackQuery": null,
       "treatment": "",
-      "shape": ""
+      "caption": "The paper week students already keep: a printed grid, filled in by hand."
     },
     {
-      "path": "/images/entities/account.svg",
-      "subject": "Account",
+      "path": "/images/entities/example-mon-shift.svg",
+      "subject": "Mon 16:00–21:00",
       "purpose": "",
-      "alt": "Account",
+      "alt": "Mon 16:00–21:00",
       "source": "ai-generated-original",
       "sourcePage": null,
       "license": "ai-generated-original",
@@ -1230,16 +1423,16 @@
       "role": "entity-icon",
       "route": null,
       "sectionId": null,
-      "recordKey": "Account",
+      "recordKey": "example-mon-shift",
       "generatedSvg": null,
       "generationPrompt": null,
       "fallbackQuery": null
     },
     {
-      "path": "/images/entities/cloud-backup.svg",
-      "subject": "Cloud backup",
+      "path": "/images/entities/example-mon-lunch.svg",
+      "subject": "Mon 14:30–15:30",
       "purpose": "",
-      "alt": "Cloud backup",
+      "alt": "Mon 14:30–15:30",
       "source": "ai-generated-original",
       "sourcePage": null,
       "license": "ai-generated-original",
@@ -1248,16 +1441,16 @@
       "role": "entity-icon",
       "route": null,
       "sectionId": null,
-      "recordKey": "Cloud backup",
+      "recordKey": "example-mon-lunch",
       "generatedSvg": null,
       "generationPrompt": null,
       "fallbackQuery": null
     },
     {
-      "path": "/images/entities/synced-devices.svg",
-      "subject": "Synced devices",
+      "path": "/images/entities/example-tue-lecture.svg",
+      "subject": "Tue and Thu 9:30–11:00",
       "purpose": "",
-      "alt": "Synced devices",
+      "alt": "Tue and Thu 9:30–11:00",
       "source": "ai-generated-original",
       "sourcePage": null,
       "license": "ai-generated-original",
@@ -1266,16 +1459,16 @@
       "role": "entity-icon",
       "route": null,
       "sectionId": null,
-      "recordKey": "Synced devices",
+      "recordKey": "example-tue-lecture",
       "generatedSvg": null,
       "generationPrompt": null,
       "fallbackQuery": null
     },
     {
-      "path": "/images/entities/backup-history.svg",
-      "subject": "Backup history",
+      "path": "/images/entities/example-tue-revision.svg",
+      "subject": "Tue 12:00–14:00",
       "purpose": "",
-      "alt": "Backup history",
+      "alt": "Tue 12:00–14:00",
       "source": "ai-generated-original",
       "sourcePage": null,
       "license": "ai-generated-original",
@@ -1284,26 +1477,224 @@
       "role": "entity-icon",
       "route": null,
       "sectionId": null,
-      "recordKey": "Backup history",
+      "recordKey": "example-tue-revision",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/example-wed-lab.svg",
+      "subject": "Wed 13:00–15:00",
+      "purpose": "",
+      "alt": "Wed 13:00–15:00",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "example-wed-lab",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/compare-schedule-maker.svg",
+      "subject": "Schedule Maker on this page",
+      "purpose": "",
+      "alt": "Schedule Maker on this page",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "compare-schedule-maker",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/compare-schedulebuilder-net.svg",
+      "subject": "ScheduleBuilder.net browser planner",
+      "purpose": "",
+      "alt": "ScheduleBuilder.net browser planner",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "compare-schedulebuilder-net",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/compare-cloud-planners.svg",
+      "subject": "Cloud-synced planning services",
+      "purpose": "",
+      "alt": "Cloud-synced planning services",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "compare-cloud-planners",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/compare-paper-sheet.svg",
+      "subject": "Spreadsheet or paper template",
+      "purpose": "",
+      "alt": "Spreadsheet or paper template",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "compare-paper-sheet",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/account-requirement.svg",
+      "subject": "Account requirement",
+      "purpose": "",
+      "alt": "Account requirement",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Account requirement",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/schedule-storage.svg",
+      "subject": "Schedule storage",
+      "purpose": "",
+      "alt": "Schedule storage",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Schedule storage",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/device-access.svg",
+      "subject": "Device access",
+      "purpose": "",
+      "alt": "Device access",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Device access",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/sharing-and-versions.svg",
+      "subject": "Sharing and versions",
+      "purpose": "",
+      "alt": "Sharing and versions",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Sharing and versions",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/official-class-or-shift-decision.svg",
+      "subject": "Official class or shift decision",
+      "purpose": "",
+      "alt": "Official class or shift decision",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Official class or shift decision",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/entries-removed-by-clearing-browser-data.svg",
+      "subject": "Entries removed by clearing browser data",
+      "purpose": "",
+      "alt": "Entries removed by clearing browser data",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Entries removed by clearing browser data",
       "generatedSvg": null,
       "generationPrompt": null,
       "fallbackQuery": null
     }
   ],
-  "recipeCss": ":root{--background:#F4C542;--surface:#FFFFFF;--surface-alt:#F1F4EF;--text:#17211B;--secondary:#3E4B44;--accent:#075F52;--accent-hover:#00493F;--accent-active:#003C34;--on-accent:#FFFFFF;--line:#53645B;--danger:#A32121;--danger-ink:#721B1B;--danger-soft:#FCE9E7;--slot:#FFF3BF;--radius:16px;--radius-control:10px;--heading-font:'League Spartan',sans-serif;--body-font:'Public Sans',sans-serif}html{color-scheme:light;background:var(--background)}body{background:var(--background);color:var(--text);font-family:var(--body-font);line-height:1.6;text-rendering:optimizeLegibility}::selection{background:var(--accent);color:var(--on-accent)}h1,h2,h3,.ss-brand{font-family:var(--heading-font);letter-spacing:-.02em;text-wrap:balance}p,li{text-wrap:pretty}a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:4px}a:hover{color:var(--accent-hover)}a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--text);outline-offset:3px}.ss-header,.ss-hero{background:var(--background);color:var(--text)}.ss-header a{color:var(--text)}.ss-tool{background:var(--surface);color:var(--text);border:2px solid var(--accent);border-radius:var(--radius);box-shadow:none}.ss-tool-more summary{color:var(--accent);font-weight:650;cursor:pointer}.ss-primary{appearance:none;background:var(--accent);color:var(--on-accent);border:2px solid var(--accent);border-radius:var(--radius-control);font-family:var(--body-font);font-weight:700;cursor:pointer;transition:background-color 150ms ease,border-color 150ms ease,color 150ms ease}.ss-primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:var(--on-accent)}.ss-primary:active{background:var(--accent-active);border-color:var(--accent-active)}.ss-primary:focus-visible{outline:3px solid var(--text);outline-offset:3px}.ss-primary[aria-disabled=true],.ss-primary:disabled{background:var(--accent);border-color:var(--accent);color:var(--on-accent);opacity:.52;cursor:not-allowed}.ss-secondary{appearance:none;background:var(--surface);color:var(--accent);border:2px solid var(--accent);border-radius:var(--radius-control);font-weight:650;cursor:pointer;transition:background-color 150ms ease,color 150ms ease}.ss-secondary:hover{background:var(--accent);color:var(--on-accent)}.ss-secondary:active{background:var(--accent-active);border-color:var(--accent-active);color:var(--on-accent)}.ss-secondary:focus-visible{outline:3px solid var(--text);outline-offset:3px}.ss-secondary:disabled,.ss-secondary[aria-disabled=true]{opacity:.48;cursor:not-allowed}.ss-field-control,input,select,textarea{appearance:none;background:var(--surface);color:var(--text);border:2px solid var(--line);border-radius:var(--radius-control);font-family:var(--body-font);line-height:1.4}.ss-field-control:hover,input:hover,select:hover,textarea:hover{border-color:var(--accent)}.ss-field-control:focus,input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:3px solid var(--text);outline-offset:2px}input::placeholder,textarea::placeholder{color:#536158;opacity:1}input[aria-invalid=true],textarea[aria-invalid=true],select[aria-invalid=true]{border-color:var(--danger);color:var(--danger-ink)}input:disabled,select:disabled,textarea:disabled{background:var(--surface-alt);color:var(--secondary);cursor:not-allowed}.ss-field-select{position:relative}.ss-field-select::after{content:'';border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(45deg);pointer-events:none}[data-week-grid]{background:var(--surface-alt);border-radius:12px;color:var(--text)}[data-week-grid] th{background:var(--accent);color:var(--on-accent);font-family:var(--heading-font)}[data-week-grid] td,[data-week-grid] th{border-color:var(--line)}[data-time-block]{background:#DCEFE7;color:var(--text);border-left:6px solid var(--accent);border-radius:8px;font-variant-numeric:tabular-nums}[data-time-block]:hover{background:#C7E5D8}[data-time-block]:focus-visible{outline:3px solid var(--text);outline-offset:2px}[data-free-slot]{background:var(--slot);border:2px dashed var(--accent);border-radius:8px;color:var(--secondary)}[data-conflict=true]{background:var(--danger-soft);color:var(--danger-ink);border-left-color:var(--danger)}[data-overlap-reason]{color:var(--danger-ink);font-weight:650}[data-tool-status]{color:var(--secondary)}[data-tool-status][data-state=error]{color:var(--danger-ink)}.ss-section,.ss-footer{background:var(--surface);color:var(--text)}.ss-section:nth-of-type(even){background:var(--surface-alt)}.ss-plan-featured{background:var(--surface);border-top:8px solid var(--accent);box-shadow:none}.ss-faq details{background:transparent;color:var(--text)}.ss-faq summary{color:var(--text);font-weight:650;cursor:pointer}@keyframes slot-settle{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}[data-state=success] [data-flex-placed]{animation:slot-settle 220ms cubic-bezier(.3,0,.2,1)}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}[data-flex-placed]{opacity:1;transform:none}}",
+  "recipeCss": ":root{--background:#FFFFFF;--surface:#F1F6F3;--surface-alt:#E4EEE8;--text:#14231C;--text-muted:#4A5B53;--accent:#0B7A4E;--accent-deep:#095C3B;--on-accent:#FFFFFF;--secondary:#C81E2E;--red-ink:#8A1220;--line:#D6E3DB;--radius:16px;--radius-sm:10px;--stage:#0B7A4E;--block-class:#FFC94D;--block-shift:#9ED3F0;--block-routine:#F5A9CB;--block-flex:#CDEBD9;--field-edge:#6F8A7C;--field-edge-hover:#4F6B5E;--font-display:'Barlow Condensed','Barlow',system-ui,sans-serif;--font-text:'Barlow',system-ui,sans-serif}\nhtml{background:var(--background);color:var(--text);font-family:var(--font-text);font-size:17px;line-height:1.55}\nbody{margin:0}\nh1,h2,h3{font-family:var(--font-display);font-weight:600;line-height:1.12;letter-spacing:0;text-wrap:balance}\nh2{font-size:clamp(1.7rem,2.6vw,2.2rem)}h3{font-size:1.35rem}\np{text-wrap:pretty}\na{color:var(--accent-deep);text-decoration-thickness:2px;text-underline-offset:3px}\na:hover{color:#084D32}\n:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}\n.ss-header{background:var(--stage);color:#fff;border-bottom:0}\n.ss-header a{color:#fff}\n.ss-header a:hover{color:#D9EFE4}\n.ss-header :focus-visible,.ss-hero :focus-visible{outline-color:#fff}\n.ss-hero{background:var(--stage);color:#fff}\n.ss-hero h1{color:#fff;font-size:clamp(2.3rem,3.9vw,3.4rem)}\n.ss-hero-intro{color:#fff;font-size:18px;line-height:1.6}\n.ss-hero-intro a{color:#fff}\n.ss-hero-intro a:hover{color:#D9EFE4}\n.ss-hero-intro .links{display:flex;flex-wrap:wrap;gap:0 28px;margin-top:14px}\n.ss-hero-intro .links a{display:inline-flex;align-items:center;min-height:44px}\n.ss-tool{background:#fff;color:var(--text);border:2px solid var(--line);border-radius:var(--radius);box-shadow:none}\n.ss-tool :focus-visible{outline-color:var(--accent)}\n.wk-form{display:grid;gap:12px}\n.wk-form .ss-field{display:grid;gap:6px;min-width:0}\n.wk-form .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}\n.wk-form .days{border:0;padding:0;margin:0;display:grid;gap:6px;min-width:0}\n.wk-form .days legend{font-weight:600;padding:0}\n.wk-form .days-row{display:flex;flex-wrap:wrap;gap:6px}\n.wk-form .days-row [data-day]{flex:1 1 calc(25% - 5px);min-width:44px}\n.sel{position:relative}\n.sel::after{content:\"\";position:absolute;right:14px;top:50%;width:9px;height:9px;border-right:2.5px solid var(--text);border-bottom:2.5px solid var(--text);transform:translateY(-70%) rotate(45deg);pointer-events:none}\n.ss-primary{background:var(--accent);color:#fff;border:0;border-radius:var(--radius-sm);min-height:52px;padding:0 22px;font:600 17px var(--font-text);cursor:pointer}\n.ss-primary .lbl-go{display:none}\n.ss-primary.is-ready .lbl-go{display:inline}\n.ss-primary.is-ready .lbl-wait{display:none}\n.ss-primary:hover{background:var(--accent-deep)}\n.ss-primary:active{background:#084D32;transform:translateY(1px)}\n.ss-primary[aria-disabled=true],.ss-primary:disabled{background:#B9D9CB;color:#3E5A4F;cursor:not-allowed;transform:none}\n.ss-primary[aria-disabled=true]:hover,.ss-primary:disabled:hover{background:#B9D9CB}\n.ss-primary[aria-disabled=true]:active,.ss-primary:disabled:active{background:#A9CFC0;transform:none}\n.ss-secondary{background:#fff;color:var(--text);border:2px solid var(--text);border-radius:var(--radius-sm);min-height:46px;padding:0 18px;font:600 16px var(--font-text);cursor:pointer}\n.ss-secondary .lbl-go{display:none}\n.ss-secondary.is-ready .lbl-go{display:inline}\n.ss-secondary.is-ready .lbl-wait{display:none}\n.ss-secondary:hover{background:var(--surface)}\n.ss-secondary:active{background:var(--surface-alt)}\n.ss-secondary[aria-disabled=true],.ss-secondary:disabled{border-color:#B7C6BE;color:#5F6F67;background:#fff;cursor:not-allowed}\n.ss-quiet{background:none;border:0;padding:0 2px;color:var(--accent-deep);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px;font:600 16px var(--font-text);cursor:pointer}\n.ss-quiet:hover{color:#084D32}\n.ss-quiet:active{color:#063A25}\n.ss-quiet[aria-disabled=true],.ss-quiet:disabled{color:#5F6F67;text-decoration-color:#B7C6BE;cursor:not-allowed}\n.ss-field-label{font-weight:600}\ninput,select,textarea{min-height:48px;border:2px solid var(--field-edge);border-radius:var(--radius-sm);padding:0 12px;font:inherit;background:#fff;color:var(--text);width:100%;box-sizing:border-box}\ninput::placeholder{color:#5F7168}\ninput:hover,select:hover,textarea:hover{border-color:var(--field-edge-hover)}\ninput:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var(--accent);outline:3px solid var(--accent);outline-offset:1px}\ninput[aria-invalid=true],select[aria-invalid=true]{border-color:var(--secondary)}\nselect{appearance:none;-webkit-appearance:none;padding-right:36px}\ninput[type=number]{appearance:textfield;-moz-appearance:textfield}\ninput[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{appearance:none;margin:0}\n[data-day]{min-height:44px;border:2px solid var(--field-edge);border-radius:10px;background:#fff;color:var(--text);font:600 14px var(--font-text);cursor:pointer;padding:0}\n[data-day]:hover{border-color:var(--accent)}\n[data-day]:active{background:var(--surface-alt)}\n[data-day][aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}\n[data-day][aria-pressed=true]:hover{background:var(--accent-deep);border-color:var(--accent-deep)}\ninput[type=range]{appearance:none;min-height:0;height:6px;background:var(--surface-alt);border:0;padding:0;accent-color:var(--accent)}\ninput[type=range]::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--accent)}\n.ss-drop{background:var(--surface);border:2px dashed var(--text);border-radius:12px;min-height:160px}\n.ss-drop.dragover{background:var(--surface-alt);border-color:var(--accent)}\n.wk-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}\n.wk-grid{display:grid;grid-template-columns:52px repeat(7,minmax(68px,1fr));grid-auto-rows:38px;min-width:560px;border-right:1px solid var(--line)}\n.wk-day{font:600 15px var(--font-text);display:flex;align-items:center;justify-content:center;gap:6px;position:relative}\n.wk-day[data-flag]{color:var(--red-ink)}\n.wk-day[data-flag]::after{content:\"\";width:8px;height:8px;border-radius:50%;background:var(--secondary)}\n.wk-time{position:sticky;left:0;z-index:3;background:#fff;font-size:14px;color:var(--text-muted);font-variant-numeric:tabular-nums;padding:2px 8px 0 0;display:flex;align-items:flex-start;justify-content:flex-end}\n.wk-cell{border:0;border-top:1px solid var(--line);border-left:1px solid var(--line);background:#fff;padding:0;min-width:0;cursor:pointer}\n.wk-cell:hover{background:var(--surface-alt)}\n.wk-cell:active{background:var(--line)}\n.wk-cell:focus-visible{outline-offset:-3px}\n.wk-col{position:relative;grid-row:2/span 12;pointer-events:none}\n.wk-block{position:absolute;left:3px;right:3px;top:var(--top);height:var(--h);border-radius:8px;border-left:6px solid var(--text);padding:4px 8px;font-size:14px;line-height:1.2;background:var(--block-class);color:var(--text);pointer-events:auto;overflow:hidden;animation:block-in 160ms cubic-bezier(.2,0,0,1)}\n.wk-block b{display:block;font:600 16px/1.15 var(--font-display);overflow-wrap:anywhere}\n.wk-block small{display:block;font-size:13px}\n.wk-block[data-short]{padding:2px 8px}\n.wk-block[data-short] small{display:none}\n.wk-block[data-kind=shift]{background:var(--block-shift)}\n.wk-block[data-kind=routine]{background:var(--block-routine)}\n.wk-block[data-kind=flexible]{background:var(--block-flex);border-left-color:var(--accent);border-left-style:dashed}\n.wk-block[data-flag=overlap]{background:#FBE3E6;border:2px solid var(--secondary);border-left:6px solid var(--secondary);color:var(--red-ink)}\n.wk-block .flag{display:block;font-weight:700;font-size:13px;color:var(--red-ink)}\n.wk-clashband{position:absolute;left:0;right:0;top:var(--top);height:var(--h);background:rgba(200,30,46,.16);border-top:2px solid var(--secondary);border-bottom:2px solid var(--secondary);pointer-events:none;z-index:2}\n.wk-status{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;border-top:2px solid var(--line);padding-top:12px;min-height:48px;font-variant-numeric:tabular-nums}\n.wk-line{flex:1 1 260px;min-width:0}\n.wk-line[data-tone=ok]{color:var(--accent-deep);font-weight:600}\n.wk-line[data-tone=error]{color:var(--red-ink);font-weight:600}\n.wk-line[data-tone=idle]{color:var(--text-muted)}\n.wk-exportwrap{position:relative}\n.wk-export{display:none;position:absolute;right:0;bottom:calc(100% + 10px);background:#fff;border:2px solid var(--text);border-radius:12px;box-shadow:0 12px 32px rgba(20,35,28,.18);padding:8px;min-width:260px;z-index:20}\n.wk-exportwrap.open .wk-export{display:block}\n.wk-export button{display:flex;align-items:center;min-height:44px;width:100%;border:0;background:#fff;border-radius:8px;padding:0 12px;font:500 16px var(--font-text);color:var(--text);text-align:left;cursor:pointer}\n.wk-export button:hover{background:var(--surface)}\n.wk-export button:active{background:var(--surface-alt)}\ndetails{border:0}\nsummary{min-height:44px;cursor:pointer;font:600 1.15rem var(--font-display);display:flex;align-items:center;color:var(--accent-deep)}\nsummary:hover{color:#084D32}\nsummary:focus-visible{outline:3px solid var(--accent)}\ntable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}\nth{text-align:left;border-bottom:2px solid var(--text);padding:12px 16px;font-weight:600}\ntd{padding:12px 16px;border-bottom:1px solid var(--line)}\ntr:nth-child(even) td{background:var(--surface)}\n@keyframes block-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}\n@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}",
   "qualityContractVersion": "site-factory-v2.1@2.1.0",
   "runtimeCapabilityTruth": {
     "executableCapabilityIds": [
       "contact-message",
-      "weekly-schedule-builder"
+      "weekly-grid"
     ],
-    "authE2E": false,
+    "authE2E": true,
     "billingE2E": false,
     "backendMode": "WORKER_REQUIRED"
   },
   "fontLinks": [
-    "https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700&display=swap",
-    "https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;700&display=swap"
+    "https://fonts.googleapis.com/css2?family=Barlow:wght@400;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;700&display=swap"
   ],
   "ogImage": "/images/planning-week-in-library.png",
   "brandLogo": "/brand/logo.svg",
@@ -1312,48 +1703,51 @@
       "title": "Product",
       "links": [
         {
-          "label": "Schedule Maker",
+          "label": "Home",
           "href": "/"
+        },
+        {
+          "label": "Free Schedule Builder",
+          "href": "/guides/free-schedule-builder/"
         },
         {
           "label": "Pricing",
           "href": "/pricing/"
-        },
-        {
-      "label": "Free schedule builder",
-      "href": "/guides/free-schedule-builder/"
+        }
+      ]
     },
     {
-      "label": "Contact",
+      "title": "Help",
+      "links": [
+        {
+          "label": "Contact",
           "href": "/contact/"
         }
       ]
     },
     {
-      "title": "Legal & privacy",
+      "title": "Legal",
       "links": [
         {
-          "label": "Privacy",
+          "label": "Privacy Policy",
           "href": "/privacy/"
         },
         {
-          "label": "Terms",
+          "label": "Terms of Service",
           "href": "/terms/"
         },
         {
-          "label": "Cookies",
+          "label": "Cookie Policy",
           "href": "/cookies/"
         },
         {
-          "label": "Refunds",
+          "label": "Refund Policy",
           "href": "/refund/"
         }
       ]
     }
   ],
-  "footerNote": "Schedule Maker is an independent tool made for one person's week. Free schedules stay in your browser; Sync is optional.",
-  "attribution": false,
-  "contactEmail": "hello@schedule-maker.com",
+  "footerNote": "Schedule Maker is an independent site run by its owner, not affiliated with any school, employer or calendar app. Your schedules are saved in this browser only; nothing leaves your device unless you turn on Sync.",
   "analyticsTags": {
     "ga4": "G-F2FWLTWDDQ",
     "clarity": "ztpsfrw4hp",

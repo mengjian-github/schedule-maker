@@ -2,10 +2,21 @@
   "available": [
     "/images/planning-week-in-library.png",
     "/images/vision-manifest.json",
-    "/images/entities/account.svg",
-    "/images/entities/cloud-backup.svg",
-    "/images/entities/synced-devices.svg",
-    "/images/entities/backup-history.svg"
+    "/images/entities/example-mon-shift.svg",
+    "/images/entities/example-mon-lunch.svg",
+    "/images/entities/example-tue-lecture.svg",
+    "/images/entities/example-tue-revision.svg",
+    "/images/entities/example-wed-lab.svg",
+    "/images/entities/compare-schedule-maker.svg",
+    "/images/entities/compare-schedulebuilder-net.svg",
+    "/images/entities/compare-cloud-planners.svg",
+    "/images/entities/compare-paper-sheet.svg",
+    "/images/entities/account-requirement.svg",
+    "/images/entities/schedule-storage.svg",
+    "/images/entities/device-access.svg",
+    "/images/entities/sharing-and-versions.svg",
+    "/images/entities/official-class-or-shift-decision.svg",
+    "/images/entities/entries-removed-by-clearing-browser-data.svg"
   ],
   "missing": []
 }

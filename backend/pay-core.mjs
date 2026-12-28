@@ -12,8 +12,9 @@
 //   - grants never come from a redirect: /api/pay/return only redirects.
 //
 // The pricing contract (pricing.md, monetization/1.3) approves exactly two
-// plans — Sync $4/month and $36/year — with no intro pricing and no one-time
-// packs, so every plan check runs against that approved contract. The durable
+// plans — Sync $3.99/month, $29.99/year, with a $1.99 first-month intro for
+// new customers on the monthly plan and no one-time packs — so every plan
+// check runs against that approved contract. The durable
 // order lives in the existing orders_plans table (event_id holds the provider
 // order reference); no new tables or columns are introduced.
 
@@ -30,8 +31,8 @@
 // Stripe product id the price belongs to; /api/pay/status reports the map
 // { <tier id>: <product id> } from it so Shipsite counts revenue by them.
 export const APPROVED_PLANS = {
-  "sync/month": { planId: "sync", interval: "month", amountUsd: 4, amountCents: 400, currency: "usd", mode: "subscription", tierId: "sync-monthly", product: "prod_VonzpZcP71Gapb" },
-  "sync/year": { planId: "sync", interval: "year", amountUsd: 36, amountCents: 3600, currency: "usd", mode: "subscription", tierId: "sync-yearly", product: "prod_VonzAPZrRbXZNB" },
+  "sync/month": { planId: "sync", interval: "month", amountUsd: 3.99, amountCents: 399, currency: "usd", mode: "subscription", tierId: "sync-monthly", product: "prod_VonzpZcP71Gapb" },
+  "sync/year": { planId: "sync", interval: "year", amountUsd: 29.99, amountCents: 2999, currency: "usd", mode: "subscription", tierId: "sync-yearly", product: "prod_VonzAPZrRbXZNB" },
 };
 
 // The exact plan/period/amount the approved contract sells. A plan outside
@@ -57,7 +58,7 @@ export function expectedCheckoutRequest(planId, period) {
 const PLANS = {
   sync: {
     name: "Sync",
-    periods: { month: { amountUsd: 4, amountCents: 400 }, year: { amountUsd: 36, amountCents: 3600 } },
+    periods: { month: { amountUsd: 3.99, amountCents: 399 }, year: { amountUsd: 29.99, amountCents: 2999 } },
   },
 };
 
@@ -128,7 +129,43 @@ function planMatches({ planId, period, amountCents, currency }) {
   const expected = plan.periods[period];
   if (!expected) return false;
   if (currency !== "usd") return false;
-  return Number(amountCents) === expected.amountCents;
+  const cents = Number(amountCents);
+  if (cents === expected.amountCents) return true;
+  // The contract's intro price ($1.99, 199) is a real price of the monthly
+  // plan: totals that carry the applied first-month discount (amount_total on
+  // checkout.session.completed) settle at 199, the line/renewal amount at 399.
+  if (planId === "sync" && period === "month" && cents === 199) return true;
+  return false;
+}
+
+// The approved contract's new-customer intro: first month of the monthly
+// Sync plan at $1.99. Stripe's Checkout API takes a coupon id, so the Worker
+// creates it on first use with the key it runs under (test on preview, live on
+// production). Re-creating an existing id is an error we treat as success.
+// Only customers the site has never recorded a paid order for get the
+// discount; a returning buyer pays the regular $3.99.
+export const FIRST_MONTH_COUPON_ID = "sync-first-month";
+export async function ensureFirstMonthCoupon(key) {
+  try {
+    const body = new URLSearchParams({
+      id: FIRST_MONTH_COUPON_ID,
+      amount_off: "200",
+      currency: "usd",
+      duration: "once",
+      name: "First month $1.99",
+    });
+    const response = await fetch("https://api.stripe.com/v1/coupons", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/x-www-form-urlencoded" },
+      body,
+    });
+    const data = await response.json().catch(() => null);
+    const code = String(data?.error?.code ?? "");
+    if (response.ok || code === "resource_already_exists") return FIRST_MONTH_COUPON_ID;
+    return "";
+  } catch {
+    return "";
+  }
 }
 
 function periodFromInterval(interval) {

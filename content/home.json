@@ -1,197 +1,165 @@
 {
-  "title": "Schedule Maker – Free Weekly Schedule Builder (No Sign-Up)",
-  "description": "Build a weekly schedule in your browser: lay out classes and shifts on a day/time grid, fix overlaps, and export print, PNG or ICS. Free, no account, works offline.",
-  "lastUpdated": "2026-12-17",
-  "h1": "Schedule Maker",
-  "heroText": "Schedule Maker is a free online weekly schedule builder that runs in your browser. No account, nothing to install, and after the first load it works offline: free schedules are saved on your own device and never leave it unless you choose Sync.",
+  "title": "Schedule Maker – Free Weekly Planner for Classes & Shifts",
+  "description": "Schedule Maker is a free weekly planner for classes, shifts and routines. Flag overlaps, place flexible items, print or export offline — no sign-up.",
+  "h1": "Schedule Maker – Plan Your Week",
+  "heroText": "Schedule Maker turns a blank weekly schedule grid into a clear plan for your classes, shifts and routines. Enter the commitments that happen at fixed hours, list the flexible items you want to fit around them, and build a week without double-booked hours. The tool is free to use, needs no account, and puts the planner straight in front of you so you can start with your own times rather than someone else's sample.",
   "ctas": [
     {
-      "label": "Build my weekly schedule",
+      "label": "Build my week",
       "href": "/",
       "primary": true
     },
     {
-      "label": "See what Sync adds",
-      "href": "/pricing/",
+      "label": "Read the schedule builder guide",
+      "href": "/guides/free-schedule-builder/",
       "primary": false
     }
   ],
   "sections": [
     {
-      "id": "how-it-works",
-      "title": "How it works",
-      "body": "Set your fixed times first, add what can move, and the tool arranges the rest around them; then check the week before printing or exporting it.",
+      "id": "weekly-grid-basics",
+      "title": "Fixed times and flexible items",
+      "body": "A workable week starts by separating what cannot move from what can. Fixed commitments anchor each day, and flexible work fills the open space between them.",
       "steps": [
         {
-          "title": "Add your fixed times",
-          "body": "Choose Fixed time for a timed class, or Flexible time for something that can move. For a fixed-time class, give a start and end and choose its frequency under Timing & repeat; it lands on the grid at that exact time and repeats as selected. For a flexible item, give a duration and an optional placement day. A lab that meets twice can carry an occurrences count."
+          "title": "Place fixed commitments first",
+          "body": "Start with lectures, labs, work shifts and appointments whose start and end times are set for you. A 9:00–10:15 chemistry lecture on Monday, Wednesday and Friday and a 6:00–10:00 pm shift on Thursday are fixed blocks because arriving an hour later is not an option. Entering these recurring classes and fixed shifts before anything else shows you the real shape of the week: which evenings are already gone, where a commute eats an hour, and how much daylight is left for everything else. Resist adding study sessions or errands during this pass, because mixing them with immovable commitments makes a crowded week look fuller than it actually is."
         },
         {
-          "title": "See clashes immediately",
-          "body": "When two blocks overlap, the collision is flagged in red with the reason — which two blocks, and the exact range they fight over — so you catch a class that runs into a shift before the week starts, not during it."
+          "title": "Add flexible items for the gaps",
+          "body": "Next list the tasks you intend to do but can schedule freely: two hours of reading, a gym session, meal prep, laundry, or revision for an exam in three weeks. Give each item the time it realistically takes rather than the time you wish it took. Flexible items are placed into open slots by local rules that respect the fixed blocks already on the grid, so a 90-minute study block cannot be dropped into a 40-minute gap between a seminar and a bus connection. When you look at the filled grid, check that the placement matches your energy as well as the clock."
         },
         {
-          "title": "Let flexible items fall into free time",
-          "body": "Add what still needs hours — a study schedule, gym, errands — with the window it must live inside, and the tool arranges those items into the first free 15-minute-aligned slot that fits around your fixed times."
-        },
-        {
-          "title": "Save and reuse",
-          "body": "Your schedule auto-saves to your device as you edit, with a version history you can step back through. Open the page next week and the grid is where you left it."
+          "title": "Keep routines visible but bounded",
+          "body": "Sleep, meals, commuting and regular care tasks are routines: they repeat every week and quietly decide whether a plan works in practice. Putting a 45-minute commute or a standing family dinner on the grid stops flexible work from claiming hours you never really had. Keep routines at realistic lengths and leave breathing room between back-to-back commitments, since a timetable with ten minutes between a lecture across campus and the start of work will fail on its first morning. Once these three kinds of blocks sit together, you can read the whole week at a glance."
         }
       ]
     },
     {
-      "id": "export",
-      "title": "Export it your way",
-      "body": "A finished schedule is one you can hang up, share or carry with you.",
-      "items": [
+      "id": "overlap-and-editing",
+      "title": "Spot clashes and test changes",
+      "body": "Two commitments at the same hour are the most common way a weekly plan breaks. The grid flags overlaps in red and tells you which blocks collide, so a clash is hard to miss.",
+      "steps": [
         {
-          "title": "Download a PNG",
-          "body": "The grid is drawn onto an image from your real block data, ready to print, pin or drop into a message. Pick letter or A4 paper size first if you plan to print it."
+          "title": "Read the red overlap warning",
+          "body": "Suppose you place a Tuesday laboratory session from 2:00 to 4:00 pm and a work shift starting at 3:00 pm. The overlapping hour is flagged red with the reason shown, instead of letting two tidy-looking blocks sit on top of each other in silence. Check the named blocks before changing anything: sometimes the mistake is a mistyped end time, such as entering a 4:00 pm finish as 6:00 pm, and sometimes it is a genuine conflict between two things you agreed to attend. Fixing a typo takes seconds, while a real clash needs a decision."
         },
         {
-          "title": "Send it to your calendar",
-          "body": "Export an .ics file and each fixed block lands in Google Calendar, Apple Calendar or Outlook with its title, time and selected repeat setting intact: Every week blocks recur weekly, while This week only blocks stay one-time events."
+          "title": "Resolve the conflict, then verify",
+          "body": "For a real conflict, change only the movable side. You can move a flexible study block to Wednesday morning, shorten a session that does not need three hours, or keep a fixed shift untouched and move everything else around it. After each edit, look at the day again rather than assuming the problem is solved: removing an afternoon collision can create a new one with an evening commitment. Your week is ready for the next pass when the grid shows your intended blocks with no red overlap warnings left on any day."
         },
         {
-          "title": "Print directly",
-          "body": "The page has a print layout: the grid prints clean, without the controls, buttons or export row."
+          "title": "Use undo to test bold changes",
+          "body": "Rebuilding a term timetable or adjusting to a new shift pattern often involves trying a layout you are not sure about. Move a block, swap an evening plan to Saturday, or clear a cluster of tasks to see how the week feels with a lighter Friday. If the experiment makes the grid worse or scatters your routines across odd hours, undo changes to step back toward the version that worked. That freedom to try a different arrangement is much safer than rebuilding the whole week from memory after a bad edit."
         }
       ]
     },
     {
-      "id": "your-data",
-      "title": "Your data stays on your device",
-      "body": "Schedule Maker runs in your browser: free schedules are saved on your own device and never leave it unless you choose Sync. Nothing needs an account, so there is nothing to sign up for, and after the first load the page works offline."
+      "id": "workflow-examples",
+      "title": "Four weeks you can build today",
+      "body": "Different people open a planner for different reasons, so the starting mix of fixed and flexible blocks changes with the job. These four worked examples use realistic hours you can adapt to your own commitments. If you want a fuller walkthrough alongside the examples, the [free schedule builder guide](/guides/free-schedule-builder/) goes deeper into planning methods.",
+      "steps": [
+        {
+          "title": "A first-year college class timetable",
+          "body": "A student starts with fixed lectures at 9:00 and 11:00 am on Monday and Wednesday, a 2:00–5:00 pm chemistry lab on Tuesday, and a Thursday discussion section at 1:00 pm. Flexible items include three 90-minute reading blocks, two problem-set sessions, and four gym visits. Placed around the classes, the reading blocks land on Tuesday late morning, Wednesday after lunch and Friday afternoon instead of being piled onto the night before each deadline. A class timetable like this also exposes the dangerous gaps: a three-hour hole on Thursday between 1:00 and 4:00 pm is a strong candidate for one problem-set session, because leaving campus for those hours usually means losing the afternoon twice on travel and settling back in. Add a 30-minute buffer after the Tuesday lab and the week reads cleanly from morning to evening."
+        },
+        {
+          "title": "A part-time worker with rotating shifts",
+          "body": "Someone working fixed shifts on Monday, Wednesday and Friday from 4:00 to 9:00 pm can anchor those evenings first, then add morning routines such as breakfast, commuting and a consistent wake-up window. Flexible items like grocery shopping, meal prep for two days and four hours of online coursework can be placed into Tuesday and Thursday mornings or Saturday afternoon, keeping the two days before an early weekend shift from absorbing all the chores. The checked result is an evening-to-evening plan where work hours never collide with appointments and there is still one unscheduled stretch for rest. When a new monthly shift sheet arrives, you rebuild the fixed blocks for that pattern rather than keeping a stale layout."
+        },
+        {
+          "title": "An exam-preparation month",
+          "body": "During finals, fixed times may shrink to two remaining classes and a work shift on weekends, while flexible revision expands into six subject blocks a week. Give each subject a realistic block of 60 to 120 minutes instead of writing a vague four-hour marathon that cannot fit anywhere. Spreading revision blocks across open mornings and early afternoons leaves the late evenings lighter, and you can see immediately if one subject has been crowded into a single overloaded day. A short review session two days after each heavy block often fits better in a small gap than another full-length session, and moving it does not disturb any fixed class on the grid."
+        },
+        {
+          "title": "A mixed week of classes and shift work",
+          "body": "Many students combine a compact class timetable with 15 to 20 hours of paid work spread over three or four shifts. Put the campus commitments in first with realistic travel time around them, add the work shifts as fixed blocks, and only then list assignment work and sleep routines. If Wednesday ends up holding a 10:00 am lecture, a 1:00 to 6:00 pm shift and two flexible study blocks, the grid shows at once that the day carries too much. Moving one study block to Sunday morning turns an exhausting Wednesday into a manageable one while keeping the total study hours for the week unchanged."
+        }
+      ]
     },
     {
-      "id": "college-schedule-maker",
-      "title": "College schedule maker: lectures, labs and shifts on one grid",
-      "body": "College timetables are rarely neat: a lecture runs three days a week, the lab meets once, and a part-time shift sits on top. Add each lecture once and tick the days it meets, put the lab in as a one-time fixed block, and let study sessions fall automatically into the gaps. Overlaps are flagged in red with the exact conflicting times, and the finished week exports to PNG for printing or .ics for your calendar — all in your browser, no account needed."
+      "id": "export-and-print",
+      "title": "Print, save an image, or open in a calendar",
+      "body": "A schedule helps most when it is visible where you actually look during the day: on paper by the door, in your phone's photos, or inside the calendar app you already check.",
+      "steps": [
+        {
+          "title": "Use PNG export for a quick snapshot",
+          "body": "PNG export gives you a clean picture of the finished week that you can keep in your phone's photo gallery, set as a lock-screen reference, or attach to a message to a family member or study group. An image keeps the layout exactly as you arranged it, which makes it useful when someone else only needs to see where you are and when, rather than editing the plan themselves. Before relying on the picture, open it full size and confirm the earliest and latest hours on your grid are legible without zooming until the text blurs."
+        },
+        {
+          "title": "Match A4 printing or US Letter",
+          "body": "For a wall planner, desk copy or folder insert, print on the paper size your printer and binder expect. A4 printing suits most paper outside North America, while US Letter fits standard 8.5 by 11 inch paper in the United States and Canada. Check the print preview before committing paper: all seven day columns should sit on the page with time labels intact, and dense days should still have readable block text. Keeping recurring blocks clearly named and avoiding overly long block titles helps a printed week stay tidy at a glance."
+        },
+        {
+          "title": "Send ICS export to your calendar",
+          "body": "ICS export creates a standard calendar file you can import into calendar apps that read ICS files, bringing your blocks into the same place as appointments and reminders you already keep. This suits fixed classes and shifts that you want to check from another calendar view. Because an imported calendar file reflects the schedule at the moment you exported it, export a fresh file after changing your times if the calendar version needs to stay current with the grid on this page."
+        }
+      ]
     },
     {
-      "id": "class-schedule-maker",
-      "title": "A class schedule maker for the week you actually have",
-      "body": "Use this class schedule maker to place recurring lectures, labs and seminars on the same weekly grid as work and study time. Keep a regular class on Every week, and choose This week only for a one-time makeup class or another exception."
+      "id": "offline-privacy-limits",
+      "title": "Offline access, privacy and honest limits",
+      "body": "The planner runs in your browser, and your schedule stays on your own device. That keeps your plans private and available without a connection, but it also sets clear boundaries you should know about.",
+      "steps": [
+        {
+          "title": "Offline access after the first load",
+          "body": "Once the page has loaded fully for the first time, offline access lets you keep editing your grid, checking overlaps and exporting files even when your internet connection drops or you are somewhere with poor reception, such as a basement lecture hall or a train. For the smoothest result, open the page once on a connection you trust before you head somewhere offline. Exporting PNG, print and ICS files is also handled locally, so finishing a schedule never depends on uploading your timetable to a remote service."
+        },
+        {
+          "title": "Local autosave and what happens to your data",
+          "body": "Local autosave keeps your work in your browser's own storage on that device, so closing the tab and coming back later does not mean starting from an empty week. Your class names, shift times and routines are not uploaded for analysis, and you do not hand over an email address just to plan a week. Clearing your browser's site data or removing saved data for this site erases that locally stored copy, so export a PNG or printout before doing a deep clean of your browser if you want to keep the result."
+        },
+        {
+          "title": "What a local-only schedule cannot do",
+          "body": "A schedule saved in one browser belongs to that browser and device: it will not appear automatically on a second laptop, and uninstalling or resetting the browser can wipe it. Moving a plan by hand means exporting an image or calendar file and carrying that file over yourself. If you want automatic cross-device sync, cloud backup and use across up to five devices, there is an optional paid Sync plan explained on the [pricing page](/pricing/). The free planner remains complete on its own for building, checking and exporting your week."
+        }
+      ]
     },
     {
-      "id": "start",
-      "title": "Start with a sample",
-      "body": "Not sure where to begin? Press Try a sample in the tool's actions for a filled-in example week, then edit the blocks to your own classes and shifts instead of filling an empty grid. When it looks right, download it as a PNG or send it to your calendar."
+      "id": "troubleshooting-full-week",
+      "title": "When a week feels too tight",
+      "body": "Sometimes the grid is technically free of clashes yet still looks exhausting. A few practical adjustments usually fix an overcrowded plan without abandoning the whole layout.",
+      "steps": [
+        {
+          "title": "Look for packed days and empty days",
+          "body": "If Monday has six blocks while Saturday has one, your week may be obeying the clock but ignoring your stamina. Try shifting one flexible item from the heaviest weekday into an open morning later in the week, then compare both days before deciding. Spreading effort across five days rather than compressing it into three often reduces the feeling that every evening is spoken for. Watch total committed hours per day, not just whether the blocks touch."
+        },
+        {
+          "title": "Leave slack around fixed transitions",
+          "body": "A gap that looks empty on paper often belongs to travel, food or switching tasks. If a flexible block sits ten minutes after a class across campus, treat that placement as a prompt to leave slack rather than proof you can study immediately. You can leave a small buffer by placing a short routine or simply choosing fewer flexible commitments on days that already contain long fixed stretches. A realistic plan with seven modest blocks beats a brittle plan with ten perfectly packed ones."
+        },
+        {
+          "title": "Cut or split before you give up",
+          "body": "When an item cannot find a comfortable slot, its requested duration is usually the reason. Splitting a three-hour task into two shorter sessions of an hour and a half often lets it fit into ordinary afternoon gaps that were too small before. Alternatively, drop one low-priority routine from the busiest day and give it a weekly slot at the weekend instead. Small structural changes like these solve crowding without touching the fixed commitments you cannot move."
+        }
+      ]
+    },
+    {
+      "id": "back-to-tool",
+      "title": "Build your week now",
+      "body": "Put your fixed hours on the grid above and make next week fit."
     }
   ],
   "faq": [
     {
-      "question": "Who is Schedule Maker for?",
-      "answer": "Anyone who has to fit fixed commitments and flexible hours into one week: students building a class schedule, shift workers, freelancers blocking client time, parents laying out a family week, or anyone planning study and gym around a job."
+      "question": "Is Schedule Maker free, and does it put a watermark on exports?",
+      "answer": "Schedule Maker is free to build, edit, save locally and export. Your printed pages, PNG images and ICS calendar files come out clean, without a watermark added to your weekly plan. You also do not need to create an account or hand over an email address before using the planner on this page."
     },
     {
-      "question": "What does it cost?",
-      "answer": "The schedule builder on this page is free, with no sign-up: you can add blocks, check for collisions, auto-arrange flexible items, save on your device and export a PNG or an .ics file. A paid Sync plan adds saving schedules to your account so they follow you between devices."
+      "question": "How often can I rebuild or adjust a schedule?",
+      "answer": "You can make as many edits and rebuilds as your week requires. Replanning once at the start of a term works well for classes, while people with changing work shifts often update their fixed blocks whenever a new shift pattern arrives. Local autosave keeps the latest version on that browser so small adjustments do not cost you earlier work."
     },
     {
-      "question": "How many schedules can I keep?",
-      "answer": "On your device, as many as you like: each schedule is titled and saved separately in your browser, with its version history. The free plan keeps them locally; Sync keeps them on your account instead."
+      "question": "Can I share my finished week with someone else?",
+      "answer": "Yes, by exporting the result and sending the file yourself. A PNG image is best when the other person only needs to view your times, and an ICS file works when they want to import blocks into a compatible calendar app. Printing a paper copy works for a noticeboard at home."
     },
     {
-      "question": "Does it work on a phone?",
-      "answer": "Yes. The grid, the add-block form and the exports all work on a phone at full size, and the grid scrolls or restacks to fit a narrow screen. The PNG you download is the same clear weekly grid."
+      "question": "Should I plan by the hour or leave open blocks of time?",
+      "answer": "Anchor the hours you genuinely must keep, such as classes, shifts and fixed appointments, and be cautious about scheduling every remaining hour. Leaving some open space absorbs late buses, longer meetings and ordinary fatigue. Flexible items can take their place inside open slots, and you can adjust them again whenever the week changes."
     },
     {
-      "question": "How do I add a one-time class to my weekly schedule?",
-      "answer": "Open Timing & repeat and choose This week only for the makeup class. Keep the regular class set to Every week. For example, add your regular Monday class once, then add the Thursday makeup class once with its own day and time. Both entries appear on the weekly grid with their repeat settings shown, so you can check them before printing or exporting."
-    },
-    {
-      "question": "How do I make a college schedule with classes on different days?",
-      "answer": "Add your lecture as a fixed time with \"Every week\", tick the days it meets (a Mon/Wed/Fri lecture is three ticks on one entry), and add the lab as a second entry with \"This week only\" if it meets just once. Any overlap with a shift or another class is flagged in red right away."
-    },
-    {
-      "question": "Can I combine my class schedule with my part-time work hours?",
-      "answer": "Yes. Add your work hours as fixed blocks on the same weekly grid, then add study sessions as flexible times with the window they must fit in — the tool arranges them into the free 15-minute-aligned slots around classes and shifts."
-    },
-    {
-      "question": "Can I print my college schedule or save it as an image?",
-      "answer": "Yes — the grid is drawn onto a PNG image (letter or A4), so it prints clean without buttons or controls, and you can also export an .ics to carry it in your calendar."
+      "question": "What happens if I accidentally close the page mid-plan?",
+      "answer": "Because local autosave stores your edits in that browser on your device, reopening the page returns you to the saved work rather than a blank grid. If you cleared site data, switched browsers or reset the device in the meantime, a locally stored copy may no longer be there, which is why exporting a copy is useful for important plans."
     }
-  ],
-  "schema": {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebSite",
-        "name": "Schedule Maker",
-        "url": "https://site.example/"
-      },
-      {
-        "@type": "SoftwareApplication",
-        "name": "Schedule Maker",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any (web browser)",
-        "description": "Free online weekly schedule builder for students and workers. Runs in the browser, works offline after first load, exports print, PNG and ICS.",
-        "offers": [
-          {
-            "@type": "Offer",
-            "name": "Free",
-            "price": "0",
-            "priceCurrency": "USD"
-          },
-          {
-            "@type": "Offer",
-            "name": "Sync",
-            "price": "4",
-            "priceCurrency": "USD"
-          }
-        ],
-        "publisher": {
-          "@type": "Organization",
-          "name": "Schedule Maker"
-        }
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "Who is Schedule Maker for?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Students building a class timetable and shift workers laying out their own work week. It is made for one person's week, not for managers scheduling a team."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "What does it cost?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Building, saving and exporting schedules is free and needs no account. The only paid option is Sync, an optional add-on that keeps schedules across your devices."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How many schedules can I keep?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "As many as you like with free local storage. Without Sync, each one stays in this browser rather than on a server."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Does it work on a phone?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. The schedule grid adapts to a small screen, and the tool works offline after the first load."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How do I add a one-time class to my weekly schedule?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Open Timing & repeat and choose This week only for the makeup class. Keep the regular class set to Every week. For example, add your regular Monday class once, then add the Thursday makeup class once with its own day and time. Both entries appear on the weekly grid with their repeat settings shown, so you can check them before printing or exporting."
-            }
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

@@ -746,14 +746,43 @@ async function handlePay(request, env, pathname, method) {
   }
   if (pathname === "/api/pay/portal" && method === "GET") {
     const key = stripeKey(env);
-    if (!key) return errorJson("payment_not_connected", 503);
+    const browser = isBrowserNavigation(request);
+    if (!key) {
+      if (!browser) return errorJson("payment_not_connected", 503);
+      return htmlPage(
+        '<h1>Subscription management is not available</h1><p>Online subscription management is not available right now. Please try again later.</p><p><a href="/pricing/">Back to pricing</a></p>',
+        503,
+      );
+    }
     const session = await sessionFromRequest(request, env);
-    if (!session) return errorJson("unauthorized", 401);
+    if (!session) {
+      // A visitor following the link signs in first; a script caller keeps its
+      // JSON 401.
+      if (!browser) return errorJson("unauthorized", 401);
+      if (!signInReady(env)) {
+        return htmlPage(
+          '<h1>Sign in to manage your subscription</h1><p>Subscription management needs an account, and sign-in is not available right now. Please try again later.</p><p><a href="/pricing/">Back to pricing</a></p>',
+          503,
+        );
+      }
+      const url = new URL(request.url);
+      const start = new URL("/api/auth/google/start", url.origin);
+      return new Response(null, {
+        status: 302,
+        headers: { Location: `${start.pathname}${start.search}`, "Cache-Control": "private, no-store" },
+      });
+    }
     const order = await env.DB
       .prepare("SELECT stripe_customer_id FROM orders_plans WHERE account_id = ? AND stripe_customer_id IS NOT NULL ORDER BY rowid DESC LIMIT 1")
       .bind(session.google_sub)
       .first();
-    if (!order?.stripe_customer_id) return errorJson("no_subscription", 404);
+    if (!order?.stripe_customer_id) {
+      if (!browser) return errorJson("no_subscription", 404);
+      return htmlPage(
+        '<h1>No subscription found</h1><p>We could not find a subscription on this account. If you subscribed, you may have used a different sign-in. You can subscribe any time from the pricing page.</p><p><a href="/pricing/">Back to pricing</a></p>',
+        404,
+      );
+    }
     const body = new URLSearchParams({ customer: order.stripe_customer_id, return_url: `${origin(request, env)}/pricing/` });
     try {
       const response = await fetch("https://api.stripe.com/v1/billing_portal/sessions", {
@@ -767,6 +796,12 @@ async function handlePay(request, env, pathname, method) {
       // page: it is not a checkout, so no order row is created here. Every
       // later grant (webhook, relay or a bounded refresh) matches against
       // the durable order recorded at checkout time, never a redirect.
+      if (browser) {
+        return new Response(null, {
+          status: 303,
+          headers: { Location: created.url, "Cache-Control": "private, no-store" },
+        });
+      }
       return json({ url: created.url });
     } catch {
       return errorJson("portal_failed", 502);

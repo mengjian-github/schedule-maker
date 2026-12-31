@@ -49,6 +49,8 @@ export type ScheduleToolStrings = {
   errEmptyName: string;
   loadingHint: string;
   timePlaceholder: string;
+  timeFormatHint: string;
+  errBadTimeField: string;
 };
 
 const en: ScheduleToolStrings = {
@@ -99,6 +101,8 @@ const en: ScheduleToolStrings = {
   errEmptyName: "Give the block a name first.",
   loadingHint: "Still loading your saved schedule — try again in a moment.",
   timePlaceholder: "09:00",
+  timeFormatHint: "Use a time like 9:00 AM, 21:00 or 0900.",
+  errBadTimeField: "Check the {field} — use a time like 9:00 AM, 21:00 or 0900.",
 };
 
 export type UiStrings = { scheduleTool: ScheduleToolStrings };

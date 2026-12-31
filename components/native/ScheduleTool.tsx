@@ -9,6 +9,7 @@ import {
   fmtBlock,
   fmtClock,
   fmtRange,
+  parseTime,
   type Block,
   type BlockType,
   type FormValues,
@@ -444,6 +445,11 @@ export default function ScheduleTool({
   const [loaded, setLoaded] = useState(false);
   const readFailed = useRef(false);
   const titleRef = useRef<HTMLInputElement>(null);
+  const startRef = useRef<HTMLInputElement>(null);
+  const endRef = useRef<HTMLInputElement>(null);
+  const windowStartRef = useRef<HTMLInputElement>(null);
+  const windowEndRef = useRef<HTMLInputElement>(null);
+  const timeRefs = { start: startRef, end: endRef, windowStart: windowStartRef, windowEnd: windowEndRef };
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [example, setExample] = useState<{ saved: SavedSchedule; draft: typeof form } | null>(null);
   const [sampleOpen, setSampleOpen] = useState(false);
@@ -551,6 +557,19 @@ export default function ScheduleTool({
       setStatus({ text: strings.errEmptyName, state: "error" });
       titleRef.current?.focus();
       return;
+    }
+    // Check the time boxes the current time type uses before any run starts,
+    // so an entry a phone keyboard produced (9.00, 0900, 9) is accepted and a
+    // time that is not one is refused with the name of the box to fix.
+    const timeFields = form.blockType === "fixed" ? (["start", "end"] as const) : (["windowStart", "windowEnd"] as const);
+    for (const key of timeFields) {
+      if (parseTime(form[key]) === null) {
+        setToolState("error");
+        setErrorCode("bad-time");
+        setStatus({ text: strings.errBadTimeField.replace("{field}", strings[key]), state: "error" });
+        timeRefs[key].current?.focus();
+        return;
+      }
     }
     // The measurement kit reads a run off the tool's data-state: it opens on
     // "working" and closes on the state the run settles in, so this local
@@ -691,12 +710,14 @@ export default function ScheduleTool({
       {form.blockType === "fixed" ? (
         <>
           <Field label={strings.start} htmlFor="sm-start">
-            <input id="sm-start" data-tool-input="start" data-input="start" type="text" inputMode="numeric" value={form.start}
-              onChange={set("start")} placeholder={strings.timePlaceholder} />
+            <input id="sm-start" ref={startRef} data-tool-input="start" data-input="start" type="text" inputMode="numeric" value={form.start}
+              onChange={set("start")} placeholder={strings.timePlaceholder} aria-describedby="sm-start-hint" />
+            <p id="sm-start-hint" className="ss-hint">{strings.timeFormatHint}</p>
           </Field>
           <Field label={strings.end} htmlFor="sm-end">
-            <input id="sm-end" aria-label={strings.end} data-tool-input="end" data-input="end" type="text" inputMode="numeric" value={form.end}
-              onChange={set("end")} placeholder="10:00" />
+            <input id="sm-end" ref={endRef} aria-label={strings.end} data-tool-input="end" data-input="end" type="text" inputMode="numeric" value={form.end}
+              onChange={set("end")} placeholder="10:00" aria-describedby="sm-end-hint" />
+            <p id="sm-end-hint" className="ss-hint">{strings.timeFormatHint}</p>
           </Field>
         </>
       ) : (
@@ -706,12 +727,14 @@ export default function ScheduleTool({
               value={form.durationMinutes} onChange={set("durationMinutes")} placeholder="60" />
           </Field>
           <Field label={strings.windowStart} htmlFor="sm-window-start">
-              <input id="sm-window-start" data-tool-input="window-start" data-input="window_start" type="text" inputMode="numeric"
-                value={form.windowStart} onChange={set("windowStart")} placeholder="08:00" />
+              <input id="sm-window-start" ref={windowStartRef} data-tool-input="window-start" data-input="window_start" type="text" inputMode="numeric"
+                value={form.windowStart} onChange={set("windowStart")} placeholder="08:00" aria-describedby="sm-window-start-hint" />
+              <p id="sm-window-start-hint" className="ss-hint">{strings.timeFormatHint}</p>
           </Field>
           <Field label={strings.windowEnd} htmlFor="sm-window-end">
-              <input id="sm-window-end" aria-label={strings.windowEnd} data-tool-input="window-end" data-input="window_end" type="text" inputMode="numeric"
-                value={form.windowEnd} onChange={set("windowEnd")} placeholder="18:00" />
+              <input id="sm-window-end" ref={windowEndRef} aria-label={strings.windowEnd} data-tool-input="window-end" data-input="window_end" type="text" inputMode="numeric"
+                value={form.windowEnd} onChange={set("windowEnd")} placeholder="18:00" aria-describedby="sm-window-end-hint" />
+              <p id="sm-window-end-hint" className="ss-hint">{strings.timeFormatHint}</p>
           </Field>
           <Field label={strings.occurrences} htmlFor="sm-occurrences">
             <input id="sm-occurrences" data-tool-input="occurrences" data-input="occurrences" type="number" min={1} max={7}

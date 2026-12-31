@@ -15,6 +15,7 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 _(none yet)_
 
 ## Product decisions
+- 2026-12-31 · Schedule Maker's time fields accept mobile formats: colon/dot/space/full-width colon separators (9.00, 9 00, 09：00), four digits together (0900, 2130) and hour only (9, 9am, 9 pm), on top of 9:00 AM / 09:00 / 21:00; hour — why: Owner request 2026-12-27 (chg_ux_251649fa2567aa44): mobile "Add to schedule" was rejected for the time format a phone keyboard produces; a later run must not tighten parseTime back or drop the per-field hint and the pre-submit check that names the offending ti (from run_06bd2f9e-8d6)
 - 2026-12-24 · Live payments are on for schedule-maker.com: Stripe live keys bound (keysBound=true, mode=live), catalog reused (prod_VonzpZcP71Gapb $4/mo, prod_VonzAPZrRbXZNB $36/yr), relay at owner-payments-f85d35b0.xjtumj.workers.dev — why: 2026-12-24 repair turned on live sales; /api/pay/status verified live and check_site_setup payments ready. (from run_6966e643-b81)
 
 ## Open issues

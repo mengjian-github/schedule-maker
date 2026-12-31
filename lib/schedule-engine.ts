@@ -20,12 +20,18 @@ export function daysOrder(weekStart: string): string[] {
   return weekStart === "Sunday" ? [DAYS_MON[6], ...DAYS_MON.slice(0, 6)] : DAYS_MON;
 }
 
+// Accepts what a phone keyboard tends to produce as well as the plain forms:
+// 9:00 AM, 09:00, 21:00, 9am, 9 p.m., plus a colon, dot or space between the
+// parts (9.00, 9 00, 09：00), four digits written together (0900, 2130) and an
+// hour on its own (9, 9 am, 9 pm). Anything else is not a time.
 export function parseTime(value: string): number | null {
-  const m = /^(\d{1,2})(?::?(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?$/i.exec(value.trim());
+  const text = value.trim().replace(/：/g, ":");
+  const m = /^(\d{1,2})(?:\s*[:.\s]\s*(\d{2})|(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?$/i.exec(text);
   if (!m) return null;
   let h = parseInt(m[1], 10);
-  const min = m[2] ? parseInt(m[2], 10) : 0;
-  const ampm = m[3] ? m[3].toLowerCase().replace(/\./g, "") : null;
+  const minutes = m[2] ?? m[3];
+  const min = minutes ? parseInt(minutes, 10) : 0;
+  const ampm = m[4] ? m[4].toLowerCase().replace(/\./g, "") : null;
   if (ampm && (h < 1 || h > 12)) return null;
   if (ampm === "pm" && h < 12) h += 12;
   if (ampm === "am" && h === 12) h = 0;

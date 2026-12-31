@@ -158,6 +158,10 @@
   .ss-band { background: var(--surface-alt, var(--surface, transparent)); }
   .ss-scroll { max-inline-size: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
   .ss-scroll > table { min-inline-size: 100%; }
+  /* .ss-flow lets a URL break anywhere. Inheriting that here also tells
+     an auto table that each column can shrink to one letter. Keep whole
+     words in the minimum width, with an emergency wrap in fixed cells. */
+  :where(.ss-scroll > table) { overflow-wrap: break-word; }
   /* A centred reading column can take its width from a wide table even
      when the table has its own scroller. Fit the whole chain to its tracks.
      Stretch includes the margins of a figure. Zero specificity preserves
@@ -628,10 +632,29 @@
      button. Geometry and states only; every colour, border and radius reads the site's own variables. ─────────── */
   .ss-secondary { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2xs); min-block-size: var(--ss-control); padding-inline: var(--space-m); border: 1px solid var(--line, color-mix(in srgb, currentColor 30%, transparent)); border-radius: var(--radius-control, var(--radius, 8px)); background: transparent; color: inherit; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
   .ss-secondary:where(:hover, :focus-visible) { border-color: var(--accent, currentColor); }
-  /* A native file input inside a label (the Choose file button) or a Dropzone with its own button: the button shows, the
-     browser's "Choose File / No file chosen" does not. */
-  :where(label, .ss-drop:has(label, button)) :where(input[type="file"]) { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; opacity: 0; }
-  :where(label:has(input[type="file"]:focus-visible)) { outline: 2px solid var(--accent, currentColor); outline-offset: 2px; }
+  /* A field label needs its native chooser even when styled. Only the kit
+     controls, explicit upload actions and legacy drop/pick labels replace it. */
+  :where(label) :where(input[type="file"]) { box-sizing: border-box; min-inline-size: 0; max-inline-size: 100%; }
+  :where(label:is(.ss-file, .ss-primary, .ss-secondary, .drop, .pick), label[data-primary-upload], label[role="button"], .ss-drop:not([data-native-file]):has(label, button)) :where(input[type="file"]) {
+    position: absolute;
+    inline-size: 1px;
+    max-inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+    opacity: 0;
+  }
+  :where(label:is(.ss-file, .ss-primary, .ss-secondary, .drop, .pick), label[data-primary-upload], label[role="button"], .ss-drop label):has(:where(input[type="file"]:focus-visible)) {
+    outline: 2px solid var(--accent, currentColor);
+    outline-offset: 2px;
+  }
+  /* A demo button or another field in the same drop area is not a file trigger. */
+  .ss-drop[data-native-file] > input[type="file"] { box-sizing: border-box; min-inline-size: 0; max-inline-size: 100%; font: inherit; }
+  .ss-drop[data-native-file] > input[type="file"]::file-selector-button { min-block-size: var(--ss-control); font: inherit; }
   .ss-file { position: relative; }
   .ss-tool .ss-cluster:has(> .ss-file) { min-inline-size: 0; overflow-wrap: anywhere; }
   .ss-brand { display: inline-flex; align-items: center; gap: var(--space-2xs); min-inline-size: 0; color: inherit; font-weight: 700; text-decoration: none; white-space: nowrap; }
@@ -774,6 +797,10 @@
   :where(main, .ss-section, .ss-container, .ss-tool) :where(th) { font-weight: 600; }
   @media (max-width: 47.99rem) {
     :where(main, .ss-section, .ss-container, .ss-tool) :where(table:not(.ss-scroll > table)) { display: block; max-inline-size: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+    :where(.ss-flow table) { overflow-wrap: break-word; }
+  }
+  @media (max-width: 30rem) {
+    :where(.ss-scroll, .ss-flow) :where(tr:has(> :nth-child(3)) > :is(th, td)) { padding-inline: var(--space-3xs); }
   }
   /* A player is the column's width; a media element never pushes past its box. */
   :where(main) :where(audio) { display: block; inline-size: 100%; max-inline-size: 100%; }
@@ -875,7 +902,8 @@
   .ss-footer { padding-block: var(--ss-section) var(--ss-group); }
   .ss-footer > .ss-container { grid-column: feature; display: flex; flex-direction: column; gap: var(--ss-group); }
   .ss-footer-columns { display: grid; gap: var(--ss-group); grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); }
-  .ss-footer-columns > * { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ss-related); min-inline-size: 0; }
+  /* A style or script supplied alongside the links must never become a visible column. */
+  .ss-footer-columns > :not(:where(style, script, template, [hidden])) { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ss-related); min-inline-size: 0; }
   .ss-footer-columns > * > * { margin: 0; }
   .ss-footer-small { display: flex; flex-wrap: wrap; gap: var(--ss-related) var(--ss-group); font-size: var(--step--1); color: var(--text-muted, inherit); }
 
@@ -885,13 +913,15 @@
   .ss-index-label { margin: 0 0 var(--ss-related); padding-inline-start: 16px; font-size: var(--step--1); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted, inherit); }
   .ss-index-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--ss-related); border-inline-start: 1px solid var(--line, color-mix(in srgb, currentColor 18%, transparent)); }
   .ss-index-list a { display: block; margin-inline-start: -1px; padding: 2px 0 2px 15px; border-inline-start: 2px solid transparent; font-size: var(--step--1); line-height: 1.45; color: var(--text-muted, inherit); text-decoration: none; text-wrap: pretty; }
+  /* The index has its own scroll port, flush against the first and last link. */
+  :where(.ss-index-list a:focus-visible) { outline: 2px solid currentColor; outline-offset: -2px; }
   .ss-index-list a:hover { color: var(--text, inherit); text-decoration: underline; }
   .ss-index-list a[aria-current] { border-inline-start-color: var(--accent, currentColor); color: var(--text, inherit); font-weight: 600; }
   @media (min-width: 64rem) {
-    :is(main, div, article):has(> .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby]):not(:has(.ss-body[data-aside], [data-operation], .ss-tool)) > :is(.ss-section[data-reading], .ss-section[data-reading] ~ .ss-section) > .ss-container {
+    :is(main, div, article, section):has(> .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby]):not(:has(.ss-body[data-aside], [data-operation], .ss-tool)) > :is(.ss-section[data-reading], .ss-section[data-reading] ~ .ss-section) > .ss-container {
       grid-column: feature; inline-size: auto; margin-inline: 0; display: grid; grid-template-columns: minmax(0, var(--ss-measure)) minmax(16rem, 1fr); column-gap: var(--space-l-xl); row-gap: var(--ss-group); align-content: start;
     }
-    :is(main, div, article):has(> .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby]):not(:has(.ss-body[data-aside], [data-operation], .ss-tool)) > :is(.ss-section[data-reading], .ss-section[data-reading] ~ .ss-section) > .ss-container > * { grid-column: 1; }
+    :is(main, div, article, section):has(> .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby]):not(:has(.ss-body[data-aside], [data-operation], .ss-tool)) > :is(.ss-section[data-reading], .ss-section[data-reading] ~ .ss-section) > .ss-container > * { grid-column: 1; }
     .ss-index { display: block; position: fixed; inset-inline: 0; top: var(--ss-sticky-top, 96px); block-size: 0; z-index: 5; pointer-events: none; }
     .ss-index > .ss-container { display: grid; grid-template-columns: minmax(0, var(--ss-measure)) minmax(16rem, 1fr); column-gap: var(--space-l-xl); }
     .ss-index-nav { grid-column: 2; max-inline-size: 18rem; max-block-size: calc(100vh - var(--ss-sticky-top, 96px) - 32px); overflow-y: auto; pointer-events: auto; }
@@ -926,6 +956,13 @@ header:where(.ss-header) a:where(:not(.ss-primary, .ss-secondary, .ss-header-dro
 .ss-header :is(.ss-header-drop, .ss-header-drawer) :where(a:not([class]), summary) {
   color: inherit;
 }
+/* A site's flex rule on the outer closing section cancels the page gutters.
+   Keep the action layout inside its own row, aligned to the other sections. */
+main .ss-section.ss-closing.ss-lines:has(> .ss-container:only-child) {
+  display: grid;
+  column-gap: 0;
+}
+
 /* Older unlayered nav rules can expose the full row alongside the same links
    in the phone drawer. Scope this to the kit's matching pair. */
 @container ss-nav (width < 60rem) {

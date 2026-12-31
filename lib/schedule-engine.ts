@@ -21,11 +21,12 @@ export function daysOrder(weekStart: string): string[] {
 }
 
 export function parseTime(value: string): number | null {
-  const m = /^(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?$/i.exec(value.trim());
+  const m = /^(\d{1,2})(?::?(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?$/i.exec(value.trim());
   if (!m) return null;
   let h = parseInt(m[1], 10);
   const min = m[2] ? parseInt(m[2], 10) : 0;
   const ampm = m[3] ? m[3].toLowerCase().replace(/\./g, "") : null;
+  if (ampm && (h < 1 || h > 12)) return null;
   if (ampm === "pm" && h < 12) h += 12;
   if (ampm === "am" && h === 12) h = 0;
   if (h > 23 || min > 59) return null;
@@ -129,6 +130,7 @@ export interface AddResult {
   errorCode?: string;
   message?: string; // status line text
   block?: Block;
+  additions?: Block[];
   collision?: string;
 }
 
@@ -147,7 +149,7 @@ export function addFixedBlock(blocks: Block[], form: FormValues, weekStart: stri
   return { ok: true, block, message: `Added ${fmtBlock(block)}.`, collision };
 }
 
-export function addFlexibleBlock(blocks: Block[], form: FormValues): AddResult {
+export function addFlexibleBlock(blocks: Block[], form: FormValues, weekStart = "Monday"): AddResult {
   const title = form.blockTitle.trim() || "Untitled block";
   const day = form.day;
   const duration = form.durationMinutes;
@@ -157,24 +159,35 @@ export function addFlexibleBlock(blocks: Block[], form: FormValues): AddResult {
     return { ok: false, errorCode: "bad-time", message: "Enter the free window times like 9:00 AM." };
   if (windowEnd <= windowStart)
     return { ok: false, errorCode: "end-before-start", message: "End time must be after start time." };
-  const fit = firstFit(blocks, { day, duration, windowStart, windowEnd, occurrences: form.occurrences });
-  if (!fit.placed) return { ok: false, errorCode: "no-fit", message: fit.error };
-  const last = fit.placed[fit.placed.length - 1];
-  const block: Block = { id: uid(), title, day, type: "flexible", start: last.start, end: last.end, repeat: form.repeat };
-  const gap = last.start - (windowStart === last.start ? windowStart : precedingEnd(blocks, day, last.start));
+  if (!Number.isInteger(form.occurrences) || form.occurrences < 1 || form.occurrences > 7)
+    return { ok: false, errorCode: "bad-input", message: "Enter a whole number from 1 to 7 for occurrences." };
+  // Fill one slot per day before taking another on the same day.
+  // Stage the whole request first so an unsuccessful fit inserts nothing.
+  const days = day === "Any day" ? daysOrder(weekStart) : [day];
+  const additions: Block[] = [];
+  while (additions.length < form.occurrences) {
+    const before = additions.length;
+    for (const target of days) {
+      const fit = firstFit([...blocks, ...additions], {
+        day: target, duration, windowStart, windowEnd, occurrences: 1,
+      });
+      if (!fit.placed) continue;
+      const { start, end } = fit.placed[0];
+      additions.push({ id: uid(), title, day: target, type: "flexible", start, end, repeat: form.repeat });
+      if (additions.length === form.occurrences) break;
+    }
+    if (additions.length === before) {
+      return { ok: false, errorCode: "no-fit",
+        message: `Cannot fit all requested sessions in ${fmtRange(windowStart, windowEnd)}. Nothing added. Try a wider window or fewer sessions.` };
+    }
+  }
+  const first = additions[0];
   return {
-    ok: true,
-    block,
-    message:
-      fit.placed.length > 1
-        ? `Placed ${title} ${fit.placed.length} times, first at ${fmtRange(last.start, last.end)} on ${day}.`
-        : `Placed ${title} after the ${gap}-minute gap — ${day} ${fmtRange(last.start, last.end)}.`,
+    ok: true, block: first, additions,
+    message: additions.length > 1
+      ? `Placed ${title} ${additions.length} times, first at ${fmtRange(first.start, first.end)} on ${first.day}.`
+      : `Placed ${fmtBlock(first)}.`,
   };
-}
-
-function precedingEnd(blocks: Block[], day: string, at: number): number {
-  const ends = blocks.filter((b) => b.day === day && b.end <= at).map((b) => b.end);
-  return ends.length ? Math.max(...ends) : at;
 }
 
 let seq = 0;
@@ -191,25 +204,27 @@ function icsDay(day: string): string {
 function icsStamp(d: Date): string {
   return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 }
-export function buildIcs(title: string, blocks: Block[]): string {
+// Floating times preserve the weekday and wall clock shown on the weekly grid.
+function localSlot(day: Date, minutes: number) {
+  const two = (n: number) => String(n).padStart(2, "0");
+  return ''+day.getFullYear()+two(day.getMonth()+1)+two(day.getDate())+"T"+two(Math.floor(minutes / 60))+two(minutes % 60)+"00";
+}
+export function buildIcs(title: string, blocks: Block[], weekStart = "Monday"): string {
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Schedule Maker//EN", "CALSCALE:GREGORIAN"];
   const base = new Date();
-  const monday = new Date(base);
-  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  const days = daysOrder(weekStart);
+  const first = new Date(base);
+  first.setDate(base.getDate() - ((base.getDay() + (weekStart === "Sunday" ? 0 : 6)) % 7));
   for (const b of blocks) {
-    const offset = DAYS_MON.indexOf(b.day);
-    const day0 = new Date(monday);
-    day0.setDate(monday.getDate() + offset);
-    const s = new Date(day0);
-    s.setHours(Math.floor(b.start / 60), b.start % 60, 0, 0);
-    const e = new Date(day0);
-    e.setHours(Math.floor(b.end / 60), b.end % 60, 0, 0);
+    const offset = days.indexOf(b.day);
+    const day0 = new Date(first);
+    day0.setDate(first.getDate() + offset);
     lines.push(
       "BEGIN:VEVENT",
       `UID:${b.id}@schedule-maker`,
       `DTSTAMP:${icsStamp(base)}`,
-      `DTSTART:${icsStamp(s)}`,
-      `DTEND:${icsStamp(e)}`,
+      `DTSTART:${localSlot(day0, b.start)}`,
+      `DTEND:${localSlot(day0, b.end)}`,
       ...(b.repeat !== "this-week" ? [`RRULE:FREQ=WEEKLY;BYDAY=${icsDay(b.day)}`] : []),
       `SUMMARY:${b.title.replace(/([,;\\])/g, "\\$1")}`,
       "END:VEVENT"

@@ -25,6 +25,30 @@
    The rules sit in the components layer: the site's own utilities and unlayered CSS win on look. */
 @layer theme, base, components, utilities;
 
+/* A keyboard shortcut in or just before the header should not take a
+   navigation slot. Keep it focusable and let the site's own styles win. */
+@layer base {
+  :where(header > a, a:has(+ header)):where(.skip-link, .ss-skip):where([href="#main"]:first-of-type) {
+    position: fixed;
+    inset-block-start: -100vh;
+    inset-inline-start: 8px;
+    &:focus {
+      inset-block-start: 8px;
+      z-index: 1000;
+      box-sizing: border-box;
+      max-inline-size: calc(100% - 16px);
+      min-block-size: 44px;
+      padding: 10px 16px;
+      background: Canvas;
+      color: CanvasText;
+      outline: 2px solid currentColor;
+    }
+  }
+  /* A long source can widen its enclosing grid track. Keep navigation,
+     tool results and tabular values under their own wrapping rules. */
+  :where(main :is(p, article li > a[href]):not(nav *, table *, .ss-tool *, [data-operation] *)) { overflow-wrap: anywhere; }
+}
+
 @media (max-width: 480px) {
   table.data-table {
     display: block;
@@ -69,10 +93,14 @@
     --ss-feature: 1200px;
     --ss-lead: 880px;
     --ss-control: 44px;
+    /* A page may set gap for vertical rhythm. Let grid subtract its column
+       gaps before sizing the two inner tracks. Only the space beyond the
+       reading measure may go to the second track on a narrow container. */
+    --ss-room: min(var(--ss-feature), 100% - 2 * var(--ss-gutter));
     --ss-lines:
       [full-start] minmax(var(--ss-gutter), 1fr)
-      [feature-start content-start] min(var(--ss-feature), var(--ss-measure), 100% - 2 * var(--ss-gutter))
-      [content-end] minmax(0, calc(var(--ss-feature) - var(--ss-measure)))
+      [feature-start content-start] minmax(0, min(var(--ss-measure), var(--ss-room)))
+      [content-end] minmax(0, calc(var(--ss-room) - var(--ss-measure)))
       [feature-end] minmax(var(--ss-gutter), 1fr) [full-end];
   }
   :where(:lang(zh), :lang(ja), :lang(ko)) { --ss-measure: 36em; }
@@ -98,6 +126,23 @@
   .ss-stack { display: flex; flex-direction: column; justify-content: flex-start; }
   .ss-stack > * { margin-block: 0; }
   .ss-stack > * + * { margin-block-start: var(--flow-space, var(--ss-related)); }
+  /* Long-form companion to compact clusters. Works both as a full grid
+     row and as an editor sidebar, regardless of optional siblings. */
+  .ss-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+    justify-items: start;
+    align-content: start;
+    text-align: start;
+    row-gap: var(--ss-related);
+    margin-inline: 0;
+  }
+  .ss-detail > * { max-inline-size: 100%; min-inline-size: 0; margin-block: 0; }
+  .ss-detail > :where(p, ol, ul, figcaption) { max-inline-size: min(100%, 68ch); overflow-wrap: anywhere; }
+  .ss-detail > :where(img, video, canvas) { block-size: auto; }
+  .ss-detail > :where(ul, ol) > li + li { margin-block-start: var(--space-xs); }
   .ss-cluster { display: flex; flex-wrap: wrap; gap: var(--gutter, var(--ss-related)); justify-content: var(--cluster-horizontal-alignment, flex-start); align-items: var(--cluster-vertical-alignment, center); }
   .ss-repel { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: var(--repel-vertical-alignment, center); gap: var(--gutter, var(--ss-related)); }
   .ss-repel[data-nowrap] { flex-wrap: nowrap; }
@@ -117,9 +162,9 @@
      when the table has its own scroller. Fit the whole chain to its tracks.
      Stretch includes the margins of a figure. Zero specificity preserves
      the frame's gutters and explicit column sizes. */
-  @media (max-width: 47.99rem) {
-    :where(main :is(div, section, article, figure):has(.ss-scroll > table)) {
-      min-inline-size: 0;
+  :where(main :is(div, section, article, figure):has(.ss-scroll > table)) {
+    min-inline-size: 0;
+    @media (max-width: 47.99rem) {
       inline-size: -webkit-fill-available;
       inline-size: stretch;
     }
@@ -169,6 +214,24 @@
   }
   :where(main > .prose-hero, main > .page-head, main > .ss-container > .ss-page-head) > :where(h1:first-child + :is(.prose-lede, .ss-lede, .page-lede)) {
     margin-block-start: var(--space-s); max-inline-size: 68ch; line-height: 1.55; text-wrap: pretty;
+  }
+  /* The document band and the first column of a contact page don't have
+     a header. Keep the fallback below authored type and out of tools. */
+  :where(main > :is(section, div):first-child > div:first-child > h1:first-child:has(
+    + p:is(.doc-lede, [class$="-doc-lede"]),
+    + p + section > h2:first-child
+  ):not(:is(.ss-hero, .ss-tool, [data-tool-output], [data-result], [data-operation], [data-capability]) *)) {
+    font-size: var(--step-4); font-weight: 700; line-height: 1.13;
+    margin-block-end: var(--space-s); text-wrap: balance; overflow-wrap: anywhere;
+  }
+  :where(main > :is(.contact-grid, [class$="-contact-grid"]):first-child:has(
+    > div:first-child > h1:first-child + p
+  ):not(:is(.ss-hero, .ss-tool, [data-tool-output], [data-result], [data-operation], [data-capability]) *)) {
+    padding-block-start: var(--space-l);
+  }
+  :where(main > section > :is(.prose-col, [class$="-prose-col"]) > section >
+    h2:first-child:not(:is(.ss-hero, .ss-tool, [data-tool-output], [data-result], [data-operation], [data-capability]) *)) {
+    font-size: var(--step-2); font-weight: 700; line-height: 1.25; margin-block-end: var(--space-xs);
   }
   /* A full-width article leaves its heading outside the section grid.
      A page already in a container has the opposite problem, two gutters. */
@@ -291,6 +354,13 @@
   .ss-hero > .ss-tool-examples { grid-column: feature; order: 2; min-inline-size: 0; }
   .ss-hero > .ss-hero-intro { grid-column: content; order: 3; display: flex; flex-direction: column; gap: var(--ss-related); }
   .ss-hero-intro > * { margin-block: 0; max-inline-size: var(--ss-measure); }
+  /* Centre the group against the tool when a site sets justify-self: center.
+     Keep the original reading width and start edge for ordinary copy. */
+  .ss-hero > .ss-hero-intro:where(:has(> :nth-child(2))) { grid-column: feature; max-inline-size: var(--ss-measure); }
+  /* A centred caption should follow the tool's centre, not the middle of
+     the left prose track. Ordinary start-aligned copy keeps the same edge. */
+  .ss-hero > .ss-hero-intro:has(> p:only-child) { grid-column: feature; display: block; }
+  .ss-hero-intro > p:only-child { display: inline-block; vertical-align: top; }
   /* The frame fills the first screen only when its upload area can grow into that room (ToolFrame's input holding the
      Dropzone): a frame whose content cannot grow keeps its own height, never a tall box with its content centred in
      empty space (Key Finder, 2026-12-12: a 724px frame around 282px of tool read as a page still loading). */
@@ -325,9 +395,25 @@
 
   /* ── The tool: one bounded frame; input and result side by side or stacked by its own width ──────────── */
   .ss-tool { container: ss-tool ss-form / inline-size; box-sizing: border-box; padding: var(--space-s-l); border: 1px solid var(--line, color-mix(in srgb, currentColor 18%, transparent)); border-radius: var(--radius, 12px); background: var(--surface, transparent); scroll-margin-block-start: var(--space-xl); }
+  /* A card can sit on a band of the opposite lightness. Pair its ink with
+     its own surface. An unpainted frame still inherits the band's ink. */
+  :where(.ss-tool) { color: if(style(--surface: transparent): inherit; style(--surface): var(--text, inherit); else: inherit); }
   .ss-tool-body { display: grid; gap: var(--ss-group); grid-template-columns: minmax(0, 1fr); }
   .ss-tool-body:has(> .ss-tool-part:first-child > .ss-drop) { grid-template-rows: 1fr; }
   .ss-tool-body[data-split] > .ss-tool-part:last-child:empty { display: none; }
+  /* A bare result anchor stays available to screen readers but needs no
+     track or gutter until populated, even if a site sets its own grid gap. */
+  .ss-tool-body[data-split]:has(> .ss-tool-part:last-child > :where(
+    div:is(#results, [id$="-results"]):only-child:empty:not([class], [style], [role], [tabindex], [contenteditable])
+  )) {
+    & > .ss-tool-part:first-child { grid-column: 1 / -1; }
+    & > .ss-tool-part:last-child { position: absolute; }
+  }
+  /* Keep mounted status regions accessible. When there is nothing visible
+     in the second row it must not add a second gutter below the input. */
+  .ss-tool-body[data-split]:has(> .ss-tool-part:last-child > *):not(:has(
+    > .ss-tool-part:last-child > :not([hidden], input[type="hidden"], script, style, template, output:empty, [role="status"]:empty)
+  )) { row-gap: 0; }
   .ss-tool-body[data-split] > .ss-tool-part:last-child:has(> :only-child:is(p, [data-state="empty"])) { text-align: center; }
   /* Two file inputs share the space of one. Stacked, leave the main action in view.
      Side by side, keep later controls on their own full row. */
@@ -337,9 +423,12 @@
     }
   }
   @container ss-tool (min-width: 46rem) {
-    /* Only a useful second surface earns half the desk. Leave a lone action,
-       hint or empty output under the input, without hiding its status text. */
-    .ss-tool-body[data-split]:not(:has(> .ss-tool-part:last-child:empty, > .ss-tool-part:last-child > :only-child:is(.ss-action, .ss-primary, p, [data-state="empty"]))) {
+    /* Editors keep a hidden canvas or player mounted between uses. Split
+       when the result is shown. Keep idle hints and actions in flow below. */
+    .ss-tool-body[data-split]:has(> .ss-tool-part:last-child:not([hidden]) > :not(
+      [hidden], input[type="hidden"], script, style, template, [data-state="empty"],
+      .ss-action, .ss-primary, p, output:empty, [role="status"]:empty
+    )) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .ss-hero-tool .ss-tool-body:not([data-split]) > .ss-tool-part:has(> .ss-drop:first-child + .ss-drop) {
@@ -350,6 +439,23 @@
     .ss-hero-tool .ss-tool-body:not([data-split]) > .ss-tool-part > .ss-drop + .ss-drop ~ * { grid-column: 1 / -1; }
     /* A wide first-screen tool: the upload area grows with the screen. */
     .ss-hero-tool .ss-drop { min-block-size: clamp(14rem, 40svh, 26rem); }
+  }
+  /* A drag handler can wrap each picker in a plain div. Keep both targets
+     intact. A mixed input, a third upload or a separate result has its own layout. */
+  .ss-hero-tool .ss-tool-body:not([data-split]) > .ss-tool-part:first-child:has(
+    > div:first-child:not([hidden]) > .ss-drop:only-child > .ss-file > input[type="file"]
+  ):has(
+    > div:nth-child(2):not([hidden]) > .ss-drop:only-child > .ss-file > input[type="file"]
+  ):not(:has(> :nth-child(n+3) .ss-drop, > .ss-drop)) {
+    @container ss-tool (min-width: 46rem) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      & > :nth-child(n+3) { grid-column: 1 / -1; }
+      & > :nth-child(-n+2) > .ss-drop { block-size: 100%; }
+    }
+    @container ss-tool (width < 46rem) {
+      & > :nth-child(-n+2) > .ss-drop { min-block-size: clamp(8rem, 19svh, 14rem); }
+    }
   }
   /* The settings most visitors leave alone: one closed fold after the tool's content, labelled in the page's language. */
   .ss-tool-more { margin-block-start: var(--ss-related); }
@@ -567,7 +673,7 @@
   .ss-plan-features > li { display: grid; grid-template-columns: 1.25em minmax(0, 1fr); }
   .ss-plan-features > li::before { content: "\2713"; color: var(--accent, currentColor); font-weight: 700; }
   .ss-plan-action { display: flex; flex-direction: column; margin-block-start: auto; padding-block-start: var(--ss-related); }
-  .ss-plan-action > :where(a, button) { inline-size: 100%; }
+  .ss-plan-action > :where(a, button) { box-sizing: border-box; min-inline-size: 0; inline-size: 100%; overflow-wrap: anywhere; }
   .ss-plan-action > :where(span[aria-disabled="true"]:only-child:not([hidden])) { display: flex; align-items: center; min-block-size: var(--ss-control); }
   /* Count only offers shown for the selected period. Four cards can fill
      one or two rows. Five or six use up to three columns, centering the
@@ -677,7 +783,9 @@
   .ss-primary, .ss-secondary { padding-block: var(--space-3xs); text-align: center; }
   /* A card is a bounded box with room inside its edge (Slowed and Reverb's sign-in card, 2026-12-12, had its text on
      the border); the site's own padding wins. */
-  :where(main) :where(.card, [class$="-card"], [class*="-card "]) { box-sizing: border-box; padding: var(--space-m-l); }
+  /* Illustrations can draw a miniature card with a positioned inline
+     element. An inset there would enlarge the drawing over its label. */
+  :where(main) :where(.card, [class$="-card"], [class*="-card "]):not(:where([aria-hidden="true"] :is(i, span))) { box-sizing: border-box; padding: var(--space-m-l); }
   /* A recipe can change --text on a dark footer after the body computed its color.
      Keep the inherited paint when --text is just the page token (e.g. an inverse theme). */
   :where(:has(> .ss-footer)) { --ss-parent-text: var(--text); }
@@ -688,7 +796,9 @@
 
   /* ── Header and footer ─────────────────────────────────────────────────── */
   .ss-header { position: relative; z-index: 20; container: ss-header / inline-size; }
-  .ss-header-row { grid-column: feature; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--ss-group); min-block-size: 64px; container: ss-nav / inline-size; }
+  /* Inline containment ignores the links' intrinsic width. Give the row
+     its grid track even when a theme centres it with auto margins. */
+  .ss-header-row { grid-column: feature; inline-size: 100%; box-sizing: border-box; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--ss-group); min-block-size: 64px; container: ss-nav / inline-size; }
   .ss-header-row > * { flex: none; }
   /* Reserve the brand and account first. Long labels can wrap inside their own link on one navigation row.
      The full four links plus a group switch to the drawer earlier on small laptops. */
@@ -819,6 +929,12 @@ header:where(.ss-header) a:where(:not(.ss-primary, .ss-secondary, .ss-header-dro
 /* Older unlayered nav rules can expose the full row alongside the same links
    in the phone drawer. Scope this to the kit's matching pair. */
 @container ss-nav (width < 60rem) {
+  /* A site can set flex: none on its brand outside the cascade layers.
+     Let the name wrap before it pushes the account or menu off the row. */
+  [data-chrome="site"] > .ss-header-row:has(> .ss-header-actions > [data-shipsite-account]) > .ss-brand:has(> .ss-brand-name) {
+    flex-shrink: 1;
+    min-inline-size: 0;
+  }
   [data-chrome="site"] > .ss-header-row > .ss-header-nav:has(+ .ss-header-actions > .ss-header-menu:not([hidden])) {
     display: none;
   }
@@ -826,10 +942,11 @@ header:where(.ss-header) a:where(:not(.ss-primary, .ss-secondary, .ss-header-dro
     display: block;
   }
 }
-/* Some older headers pair a logo with bare text. The text has no span to
-   shrink, and a site's unlayered .brand rule can push it into the account. */
+/* Bare text beside the logo is an anonymous flex item. Match
+   the link by structure, since recipes can pin its width under any class. */
 @container ss-nav (width < 26rem) {
-  .ss-header-row:has(> .ss-header-actions > [data-shipsite-account]) > a.brand:first-child:has(> img:only-child) {
+  .ss-header-row:has(> .ss-header-actions > [data-shipsite-account]) > a:first-child:has(> img:only-child) {
+    flex-shrink: 1; min-inline-size: 0;
     gap: 4px; font-size: clamp(.875rem, 4.5cqi, 1rem); line-height: 1.2; white-space: normal; overflow-wrap: anywhere;
   }
 }

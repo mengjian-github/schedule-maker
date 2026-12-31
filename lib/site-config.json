@@ -42,7 +42,7 @@
       "copyContractRef": "copy:35b6e1daa8eaa50bfb3cf5a4eb3f5b559300c50d0b2bc5c902c12e9547ccc8c7",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-15"
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/pricing/",
@@ -1320,11 +1320,11 @@
           "href": "/pricing/"
         },
         {
-      "label": "Free schedule builder",
-      "href": "/guides/free-schedule-builder/"
-    },
-    {
-      "label": "Contact",
+          "label": "Free schedule builder",
+          "href": "/guides/free-schedule-builder/"
+        },
+        {
+          "label": "Contact",
           "href": "/contact/"
         }
       ]

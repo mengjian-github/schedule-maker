@@ -565,18 +565,18 @@ export default function ScheduleTool({
       durationMinutes: Math.max(5, parseInt(form.durationMinutes, 10) || 60),
       windowStart: form.windowStart,
       windowEnd: form.windowEnd,
-      occurrences: Math.max(1, parseInt(form.occurrences, 10) || 1),
+      occurrences: Number(form.occurrences),
       repeat: form.repeat as "every-week" | "this-week",
     };
     const result =
-      values.blockType === "flexible" ? addFlexibleBlock(blocks, values) : addFixedBlock(blocks, values, weekStart);
+      values.blockType === "flexible" ? addFlexibleBlock(blocks, values, weekStart) : addFixedBlock(blocks, values, weekStart);
     if (!result.ok) {
       setStatus({ text: result.message ?? strings.errBadTime, state: "error" });
       setErrorCode(result.errorCode ?? "bad-input");
       window.setTimeout(() => setToolState("error"), 0);
       return;
     }
-    const next = [...blocks, result.block!];
+    const next = [...blocks, ...(result.additions ?? [result.block!])];
     setBlocks(next);
     setErrorCode(undefined);
     window.setTimeout(() => setToolState("success"), 0);
@@ -648,7 +648,7 @@ export default function ScheduleTool({
 
   const downloadIcs = () => {
     import("@/lib/schedule-engine").then(({ buildIcs }) => {
-      const blob = new Blob([buildIcs(title || "My week", blocks)], { type: "text/calendar" });
+      const blob = new Blob([buildIcs(title || "My week", blocks, weekStart)], { type: "text/calendar" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `${(title || "my-week").replace(/[^\w-]+/g, "-").toLowerCase()}.ics`;
@@ -782,6 +782,7 @@ export default function ScheduleTool({
     </Fields>
   );
 
+  const unassigned = blocks.filter((block) => !days.includes(block.day));
   const result = blocks.length === 0 ? (
     status ? (
       <div data-tool-output>
@@ -813,6 +814,25 @@ export default function ScheduleTool({
           </ul>
         </section>
       ) : null}
+      {unassigned.length > 0 && (
+        <section aria-label="Unscheduled blocks" data-no-print="">
+          <p>Choose a day for each saved block before exporting your week.</p>
+          {unassigned.map((block) => (
+            <div key={block.id} className="sm-recover">
+              <label>{block.title} · {fmtRange(block.start, block.end)}
+                <select value="" onChange={(e) => {
+                  const day = e.currentTarget.value;
+                  if (days.includes(day)) setBlocks((prev) => prev.map((b) => b.id === block.id ? { ...b, day } : b));
+                }}>
+                  <option value="" disabled>Choose a day</option>
+                  {days.map((day) => <option key={day} value={day}>{day}</option>)}
+                </select>
+              </label>
+              <button type="button" className="ss-secondary" onClick={() => removeBlock(block.id)}>Remove</button>
+            </div>
+          ))}
+        </section>
+      )}
       <div data-week-grid data-sparse={new Set(ordered.map(b => b.day)).size < 4 || undefined} role="group" aria-label={strings.gridLabel}>
         {days.map((day) => {
           const items = ordered.filter(b => b.day === day);
@@ -822,7 +842,7 @@ export default function ScheduleTool({
           const sampleIsOnly = hasSample && items.length === 1;
           const dayItems = items.filter((b) => b.id !== sampleBlock.id);
           return (
-            <section className="sm-day" key={day} data-empty={hasSample ? undefined : ""}>
+            <section className="sm-day" key={day} data-empty={items.length === 0 ? "" : undefined}>
               <h3>{day}</h3>
               {dayItems.map((b, blockIndex) => (
                 <div key={b.id} data-schedule-block="" data-repeat={b.repeat ?? "every-week"} data-conflict={conflicts.has(b.id) ? "true" : undefined}
@@ -879,7 +899,7 @@ export default function ScheduleTool({
       state={toolState}
       error={errorCode}
     >
-      {blocks.length > 0 ? (
+      {blocks.length > 0 && !unassigned.length ? (
         <div className="sm-export" data-no-print="">
           <button type="button" className="ss-secondary" data-action="export-png" data-shipsite-export="png"
             onClick={() => exportPng({ title, weekStart, paperSize, blocks })}>

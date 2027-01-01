@@ -47,6 +47,8 @@
   /* A long source can widen its enclosing grid track. Keep navigation,
      tool results and tabular values under their own wrapping rules. */
   :where(main :is(p, article li > a[href]):not(nav *, table *, .ss-tool *, [data-operation] *)) { overflow-wrap: anywhere; }
+  /* Leave room for the focus ring when Tab scrolls a footer link into view. */
+  :where(.ss-footer a[href]:focus-visible) { scroll-margin-block: var(--space-2xs); }
 }
 
 @media (max-width: 480px) {
@@ -279,6 +281,12 @@
   .ss-body[data-aside] { display: flex; flex-wrap: wrap; align-items: flex-start; }
   .ss-body[data-aside] > :first-child { flex-basis: 0; flex-grow: 999; min-inline-size: 55%; }
   .ss-body[data-aside] > :last-child { flex-basis: 20rem; flex-grow: 1; }
+  /* A standalone comparison needs the full row. Keep notes, key-value pairs
+     and tables inside other components in the regular side column. */
+  .ss-body[data-aside] > :last-child:where(aside.ss-flow:has(
+    > table:only-child > :is(thead, tbody) > tr:not([hidden]) > :nth-child(3 of :is(th, td):not([hidden])),
+    > .ss-scroll:only-child > table:only-child > :is(thead, tbody) > tr:not([hidden]) > :nth-child(3 of :is(th, td):not([hidden]))
+  )) { flex-basis: 100%; overflow-x: auto; }
   /* A lone availability note belongs under the heading. A component can
      render nothing even when its React child was present in Section. */
   .ss-body[data-aside] > .ss-flow:empty { display: none; }
@@ -295,6 +303,8 @@
   ol.ss-points { counter-reset: ss-point; }
   ol.ss-points > li { counter-increment: ss-point; grid-template-columns: 1.75em minmax(0, 1fr); }
   ol.ss-points > li::before { content: counter(ss-point) "."; }
+  ol.ss-points[data-numbered] > li { grid-template-columns: minmax(0, 1fr); }
+  ol.ss-points[data-numbered] > li::before { content: none; }
   /* A site may write a title and paragraphs directly in the list item.
      Only the marker belongs in the narrow first track, even on later rows. */
   .ss-points > li:has(> :is(h2, h3, h4, p)) {
@@ -469,6 +479,37 @@
      and bound the shared label and output tracks so one long translation can't squeeze every input. */
   .ss-tool-part { display: flex; flex-direction: column; gap: var(--ss-related); min-inline-size: 0; container: ss-form / inline-size; }
   .ss-tool-part > * { margin-block: 0; }
+  /* Only stock panels opt in. A tool may place its actions inside the inputs or immediately after them. */
+  :where([data-ss-inputs]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-s, 1rem);
+    margin-block-start: var(--space-s, 1rem);
+  }
+  :where([data-ss-inputs]:has(> .capability-field + .capability-field + .capability-field)) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  :where([data-ss-inputs] > .capability-field) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs, .375rem);
+    min-inline-size: 0;
+  }
+  :where([data-ss-inputs] > .capability-field > :is(input, select, textarea)) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+  }
+  :where([data-ss-inputs] > .capability-field > :is(input:not([type=checkbox], [type=radio], [type=range], [type=color]), select, button),
+         [data-ss-inputs] > .capability-actions > button, [data-ss-inputs] + .capability-actions > button) {
+    min-block-size: var(--ss-control, 44px);
+    font: inherit;
+  }
+  :where([data-ss-inputs] > :is(.capability-field-file, .capability-field:has(input[type="file"]), .capability-actions, .capability-help)) {
+    grid-column: 1 / -1;
+  }
+  :where([data-ss-inputs] + .capability-actions) { margin-block-start: var(--space-s, 1rem); }
+
   .ss-fields { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(35%); column-gap: var(--space-s); row-gap: var(--ss-related); align-items: center; }
   .ss-field { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; row-gap: var(--space-3xs); }
   /* A Field outside Fields occupies one cell of its host grid. Keep the full
@@ -635,6 +676,19 @@
   /* A field label needs its native chooser even when styled. Only the kit
      controls, explicit upload actions and legacy drop/pick labels replace it. */
   :where(label) :where(input[type="file"]) { box-sizing: border-box; min-inline-size: 0; max-inline-size: 100%; }
+  /* In a row of actions a flex label can be wider than the whole row.
+     Let a native picker move below its caption when they cannot share a line. */
+  :where(.ss-cluster > label:has(> input[type="file"]):not(.ss-file, .ss-primary, .ss-secondary, .drop, .pick, [data-primary-upload], [role="button"])) {
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    flex-wrap: wrap;
+    /* A single caption may have flex: none, even when the site keeps
+       the row unwrapped. Leave room for the browser's chooser button. */
+    & > :where(span:first-child:has(+ input[type="file"]:last-child)) {
+      max-inline-size: max(50%, 100% - 6rem);
+      overflow-wrap: anywhere;
+    }
+  }
   :where(label:is(.ss-file, .ss-primary, .ss-secondary, .drop, .pick), label[data-primary-upload], label[role="button"], .ss-drop:not([data-native-file]):has(label, button)) :where(input[type="file"]) {
     position: absolute;
     inline-size: 1px;
@@ -789,12 +843,12 @@
      details, audio or a long button label and each sat unstyled on Slowed and Reverb, Mashup Maker, BPM Finder and Bank
      Statement Converter). Each selector is a :where() in the kit's layer, so any rule of the site's own wins.
      Tables read in aligned rows, and on a narrow screen a table too wide for it scrolls inside its own box instead of
-     being cut at the screen's edge (a table the page wraps in .ss-scroll scrolls there already). */
-  :where(main, .ss-section, .ss-container, .ss-tool) :where(table) { border-collapse: collapse; inline-size: 100%; }
-  :where(main, .ss-section, .ss-container, .ss-tool) :where(caption) { padding-block-end: var(--space-2xs); text-align: start; font-weight: 600; }
-  :where(main, .ss-section, .ss-container, .ss-tool) :where(th, td) { padding: var(--space-2xs) var(--space-s); text-align: start; vertical-align: top; border-block-end: 1px solid var(--line, color-mix(in srgb, currentColor 15%, transparent)); }
-  :where(main, .ss-section, .ss-container, .ss-tool) :where(thead th) { vertical-align: bottom; }
-  :where(main, .ss-section, .ss-container, .ss-tool) :where(th) { font-weight: 600; }
+     being cut at the screen's edge. A standalone .ss-scroll also owns table spacing on custom document pages. */
+  :where(main, .ss-section, .ss-container, .ss-tool, .ss-scroll) :where(table) { border-collapse: collapse; inline-size: 100%; }
+  :where(main, .ss-section, .ss-container, .ss-tool, .ss-scroll) :where(caption) { padding-block-end: var(--space-2xs); text-align: start; font-weight: 600; }
+  :where(main, .ss-section, .ss-container, .ss-tool, .ss-scroll) :where(th, td) { padding: var(--space-2xs) var(--space-s); text-align: start; vertical-align: top; border-block-end: 1px solid var(--line, color-mix(in srgb, currentColor 15%, transparent)); }
+  :where(main, .ss-section, .ss-container, .ss-tool, .ss-scroll) :where(thead th) { vertical-align: bottom; }
+  :where(main, .ss-section, .ss-container, .ss-tool, .ss-scroll) :where(th) { font-weight: 600; }
   @media (max-width: 47.99rem) {
     :where(main, .ss-section, .ss-container, .ss-tool) :where(table:not(.ss-scroll > table)) { display: block; max-inline-size: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
     :where(.ss-flow table) { overflow-wrap: break-word; }

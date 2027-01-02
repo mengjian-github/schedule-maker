@@ -125,6 +125,11 @@
       ]
     },
     {
+      "id": "weekly-example",
+      "title": "Build your weekly schedule",
+      "body": "A weekly schedule works best when every commitment lands on its own day and time. The week below is the kind of grid you can build here: lectures, meetings and shifts sit where they belong, and the gaps between them show you when the week is actually yours. Fixed items — classes and meetings with a set start time — are entered once with a day and two times. Repeating items — routines and recurring blocks like gym sessions or a weekly stand-up — use the same grid with the Every week setting, so they come back on next week's copy without being typed again. Ready to try it with your own week? Scroll up to the schedule tool and add your first block."
+    },
+    {
       "id": "start",
       "title": "One last check",
       "body": "Try a sample to see the layout, then exit the example and build your own Monday. Keep the first test small enough to compare the grid with a print preview line by line."

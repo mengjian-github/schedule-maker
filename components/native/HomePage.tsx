@@ -45,6 +45,13 @@ export default function HomePage() {
             className={index === 0 ? "ss-home-lede" : undefined}
           >
             {sectionChildren(section)}
+            {section.id === "how-it-works" ? (
+              <p className="ss-example-note">
+                <strong>Example, not a button.</strong> Sentences above such as “Add Break on Monday from 10:30 to
+                11:00” describe sample entries. To add that break for real, use the “Add Break on Monday,
+                10:30–11:00” button in the schedule tool at the top of this page.
+              </p>
+            ) : null}
             {section.id === "export" ? (
               <a className="ss-quiet" href="#your-data">How your schedule data is handled</a>
             ) : null}

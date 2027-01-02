@@ -284,6 +284,18 @@ body .ss-contact-form .ss-contact-actions { margin:0; display:flex; flex-wrap:wr
 .ss-contact-actions { margin-top: 4px; }
 .ss-contact-status { min-height: 1.4em; font-size: 14px; color: var(--ink-soft, #555); }
 
+/* The how-it-works sentences are examples; say so where visitors click them. */
+.ss-example-note {
+  max-inline-size: 72ch;
+  padding: 10px 14px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
 /* Pricing */
 .ss-plan-soon { font-weight: 600; border: 1px dashed var(--line, #d8d2c4); border-radius: var(--radius, 8px); padding: 12px; text-align: center; }
 

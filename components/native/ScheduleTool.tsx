@@ -609,6 +609,52 @@ export default function ScheduleTool({
     }
   }, [ready, form, blocks, weekStart, strings, loaded, reveal]);
 
+  // The how-it-works copy says “Add Break on Monday from 10:30 to 11:00” and
+  // visitors click that sentence expecting an action. This button gives them a
+  // real control in the tool, reusing the same engine call and status flow as
+  // the form's Add button — no separate implementation.
+  const addBreakExample = useCallback(() => {
+    if (!loaded) {
+      setToolState("error");
+      setErrorCode("loading");
+      setStatus({ text: strings.loadingHint, state: "error" });
+      return;
+    }
+    const values: FormValues = {
+      blockTitle: "Break",
+      day: "Monday",
+      blockType: "fixed",
+      start: "10:30",
+      end: "11:00",
+      durationMinutes: 30,
+      windowStart: form.windowStart,
+      windowEnd: form.windowEnd,
+      occurrences: 1,
+      repeat: "every-week",
+    };
+    setToolState("working");
+    const result = addFixedBlock(blocks, values, weekStart);
+    if (!result.ok) {
+      setStatus({ text: result.message ?? strings.errBadTime, state: "error" });
+      setErrorCode(result.errorCode ?? "bad-input");
+      window.setTimeout(() => setToolState("error"), 0);
+      return;
+    }
+    const next = [...blocks, result.block!];
+    setBlocks(next);
+    setErrorCode(undefined);
+    window.setTimeout(() => setToolState("success"), 0);
+    reveal();
+    const dayCollisions = findCollisions(next, "Monday").filter((c) =>
+      c.between.some((b) => b.id === result.block!.id),
+    );
+    setStatus(
+      dayCollisions.length
+        ? { text: dayCollisions[0].reason, state: "error" }
+        : { text: result.message ?? strings.statusAdded.replace("{block}", fmtBlock(result.block!)), state: "ok" },
+    );
+  }, [blocks, weekStart, strings, loaded, reveal, form.windowStart, form.windowEnd]);
+
   const removeBlock = (id: string) => {
     setBlocks((b) => b.filter((x) => x.id !== id));
     setStatus(null);
@@ -773,6 +819,10 @@ export default function ScheduleTool({
         <button type="button" className="ss-secondary sm-sample-btn" data-action="load-sample" data-shipsite-sample
           aria-pressed={sampleOpen} onClick={loadSample}>
           {sampleOpen ? "Sample loaded · Reload" : "Try a sample"}
+        </button>
+        <button type="button" className="ss-secondary sm-quick-break" data-action="add-break"
+          onClick={addBreakExample}>
+          Add Break on Monday, 10:30–11:00
         </button>
       </div>
     </Fields>

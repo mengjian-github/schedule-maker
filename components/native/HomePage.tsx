@@ -25,6 +25,56 @@ function sectionChildren(section: HomeSection): ReactNode {
   );
 }
 
+const WEEKLY_EXAMPLE: { day: string; rows: { time: string; label: string }[] }[] = [
+  { day: "Mon", rows: [{ time: "09:00–10:30", label: "Writing" }, { time: "10:30–11:00", label: "Break" }, { time: "16:00–17:00", label: "Gym" }] },
+  { day: "Tue", rows: [{ time: "09:00–09:50", label: "Economics" }, { time: "13:00–14:30", label: "Reading" }, { time: "19:00–20:00", label: "Team meeting" }] },
+  { day: "Wed", rows: [{ time: "09:00–09:50", label: "Economics" }, { time: "13:00–15:50", label: "Chemistry lab" }, { time: "16:00–21:00", label: "Shift" }] },
+  { day: "Thu", rows: [{ time: "10:00–11:30", label: "Study block" }, { time: "14:00–15:00", label: "Office hours" }] },
+  { day: "Fri", rows: [{ time: "09:00–09:50", label: "Economics" }, { time: "11:00–12:00", label: "Review" }] },
+];
+
+function WeeklyExampleGrid() {
+  return (
+    <div className="ss-weekly-example">
+      <p className="ss-example-note">
+        <strong>Example, not a button.</strong> This is a sample week, laid out Monday to Friday the way
+        Schedule Maker draws your own. To place these blocks — or your own classes, meetings and shifts —
+        use the schedule tool at the top of the page: <a href="#tool">open the weekly schedule builder</a>.
+      </p>
+      <table>
+        <caption className="ss-small">A sample week: fixed classes and meetings, plus repeating routines.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Day</th>
+            <th scope="col">Scheduled blocks</th>
+          </tr>
+        </thead>
+        <tbody>
+          {WEEKLY_EXAMPLE.map((day) => (
+            <tr key={day.day}>
+              <th scope="row">{day.day}</th>
+              <td>
+                <ul>
+                  {day.rows.map((row) => (
+                    <li key={row.label}>
+                      <strong>{row.label}</strong> · {row.time}
+                    </li>
+                  ))}
+                </ul>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>
+        Economics appears on Monday, Wednesday and Friday as a fixed, weekly block; Break and the gym are
+        routines that repeat every week; the Thursday study block is a one-off. Mixing them on one grid is
+        what makes a calendar-style schedule easy to read at a glance.
+      </p>
+    </div>
+  );
+}
+
 export default function HomePage() {
   const strings = uiStringsFor(siteConfig.language).scheduleTool;
   return (
@@ -55,6 +105,7 @@ export default function HomePage() {
             {section.id === "export" ? (
               <a className="ss-quiet" href="#your-data">How your schedule data is handled</a>
             ) : null}
+            {section.id === "weekly-example" ? <WeeklyExampleGrid /> : null}
           </Section>
         ))}
 
